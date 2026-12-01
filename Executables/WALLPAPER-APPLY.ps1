@@ -99,7 +99,7 @@ if (Test-Path $themePath) {
     & icacls.exe $themePath /reset 2>$null
 
     $content = Get-Content $themePath -Raw
-    $content = $content -replace 'Wallpaper=%%SystemRoot%%.*', "Wallpaper=$env:SystemRoot\web\wallpaper\Windows\ame_wallpaper_4K.bmp"
+    $content = $content -replace 'Wallpaper=%SystemRoot%[^\r\n]*', "Wallpaper=$env:SystemRoot\web\wallpaper\Windows\ame_wallpaper_4K.bmp"
     $content = $content -replace 'SystemMode=.*', 'SystemMode=Dark'
     $content = $content -replace 'AppMode=.*', 'AppMode=Light'
     $content | Set-Content $themePath -Force
@@ -222,14 +222,12 @@ $startMenuFolders = @(
     "$env:ProgramData\Microsoft\Windows\Start Menu\Programs\Windows Accessories\System Tools",
     "$env:ProgramData\Microsoft\Windows\Start Menu\Programs\Windows Administrative Tools",
     "$env:ProgramData\Microsoft\Windows\Start Menu\Programs\Windows Ease of Access",
-    "$env:ProgramData\Microsoft\Windows\Start Menu\Programs\Windows PowerShell",
     "$env:ProgramData\Microsoft\Windows\Start Menu\Programs\Accessories",
     "$env:ProgramData\Microsoft\Windows\Start Menu\Programs\Accessories\Windows PowerShell",
     "$env:APPDATA\Microsoft\Windows\Start Menu\Programs\Windows Accessories",
     "$env:APPDATA\Microsoft\Windows\Start Menu\Programs\Windows Accessories\System Tools",
     "$env:APPDATA\Microsoft\Windows\Start Menu\Programs\Windows Administrative Tools",
     "$env:APPDATA\Microsoft\Windows\Start Menu\Programs\Windows Ease of Access",
-    "$env:APPDATA\Microsoft\Windows\Start Menu\Programs\Windows PowerShell",
     "$env:APPDATA\Microsoft\Windows\Start Menu\Programs\Accessories",
     "$env:APPDATA\Microsoft\Windows\Start Menu\Programs\Accessories\Windows PowerShell"
 )
@@ -305,7 +303,7 @@ $bloatFolders = @(
     'OneNote', 'Outlook', 'Paint 3D', 'Photos', 'Skype',
     'School Essentials',
     'Windows Accessories', 'Windows Administrative Tools',
-    'Windows Ease of Access', 'Windows PowerShell',
+    'Windows Ease of Access',
     'Windows System', 'Windows System Tools'
 )
 foreach ($base in $startMenuDirs) {
@@ -323,7 +321,7 @@ $bloatShortcuts = @(
     'Alarms & Clock.lnk', 'Calculator.lnk', 'Calendar.lnk', 'Camera.lnk',
     'Mail.lnk', 'Maps.lnk', 'Movies & TV.lnk', 'Groove Music.lnk',
     'People.lnk', 'Phone Link.lnk', 'Sticky Notes.lnk', 'Weather.lnk',
-    'Windows Security.lnk', 'Power Automate.lnk', 'To Do.lnk',
+    'Power Automate.lnk', 'To Do.lnk',
     'Copilot.lnk', 'Microsoft Teams.lnk', 'Clipchamp.lnk',
     'Word.lnk', 'Excel.lnk', 'PowerPoint.lnk', 'OneNote.lnk',
     'Outlook.lnk', 'Publisher.lnk', 'Access.lnk',

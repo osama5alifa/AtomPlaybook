@@ -15,19 +15,19 @@ actions:
   - !taskKill: {name: 'smartscreen', errorAction: Ignore}
 
   # DELETE USER-MODE DEFENDER SERVICES
-  - !service: {name: 'WinDefend', operation: delete, errorAction: Ignore}
-  - !service: {name: 'Sense', operation: delete, errorAction: Ignore}
-  - !service: {name: 'WdNisSvc', operation: delete, errorAction: Ignore}
-  - !service: {name: 'SecurityHealthService', operation: delete, errorAction: Ignore}
-  - !service: {name: 'SgrmBroker', operation: delete, errorAction: Ignore}
-  - !service: {name: 'SgrmAgent', operation: delete, errorAction: Ignore}
-  - !service: {name: 'MsSecCore', operation: delete, errorAction: Ignore}
-  - !service: {name: 'webthreatdefusersvc', operation: delete, errorAction: Ignore}
-  - !service: {name: 'webthreatdefsvc', operation: delete, errorAction: Ignore}
-  - !service: {name: 'MDCoreSvc', operation: delete, errorAction: Ignore}
+  - !service: {name: 'WinDefend', operation: delete, deleteUsingRegistry: true, errorAction: Ignore}
+  - !service: {name: 'Sense', operation: delete, deleteUsingRegistry: true, errorAction: Ignore}
+  - !service: {name: 'WdNisSvc', operation: delete, deleteUsingRegistry: true, errorAction: Ignore}
+  - !service: {name: 'SecurityHealthService', operation: delete, deleteUsingRegistry: true, errorAction: Ignore}
+  - !service: {name: 'SgrmBroker', operation: delete, deleteUsingRegistry: true, errorAction: Ignore}
+  - !service: {name: 'SgrmAgent', operation: delete, deleteUsingRegistry: true, errorAction: Ignore}
+  - !service: {name: 'MsSecCore', operation: delete, deleteUsingRegistry: true, errorAction: Ignore}
+  - !service: {name: 'webthreatdefusersvc', operation: delete, deleteUsingRegistry: true, errorAction: Ignore}
+  - !service: {name: 'webthreatdefsvc', operation: delete, deleteUsingRegistry: true, errorAction: Ignore}
+  - !service: {name: 'MDCoreSvc', operation: delete, deleteUsingRegistry: true, errorAction: Ignore}
   # Driver service keys - removes the load path without touching WRP files by default
-  - !service: {name: 'WdFilter', operation: delete, errorAction: Ignore}
-  - !service: {name: 'WdBoot', operation: delete, errorAction: Ignore}
+  - !service: {name: 'WdFilter', operation: delete, device: true, deleteUsingRegistry: true, errorAction: Ignore}
+  - !service: {name: 'WdBoot', operation: delete, device: true, deleteUsingRegistry: true, errorAction: Ignore}
 
   # DELETE DEFENDER SCHEDULED TASKS
   - !scheduledTask: {path: '\Microsoft\Windows\Windows Defender\Windows Defender Cache Maintenance', operation: delete, errorAction: Ignore}
@@ -50,9 +50,9 @@ actions:
   - !registryValue: {path: 'HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\AppHost', value: 'EnableWebContentEvaluation', type: REG_DWORD, data: '0', errorAction: Ignore}
   - !registryValue: {path: 'HKCU\SOFTWARE\Microsoft\Edge', value: 'SmartScreenEnabled', type: REG_SZ, data: '0', errorAction: Ignore}
 
-  # DISABLE HVCI / KERNEL GUARD
-  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Control\DeviceGuard\Scenarios\HypervisorEnforcedCodeIntegrity', value: 'Enabled', type: REG_DWORD, data: '0', errorAction: Ignore}
-  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Control\CI\Config', value: 'VulnerableDriverBlocklistEnable', type: REG_DWORD, data: '0', errorAction: Ignore}
+  # DISABLE HVCI / KERNEL GUARD - Tiny only; Lite and Standard keep them for anti-cheats
+  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Control\DeviceGuard\Scenarios\HypervisorEnforcedCodeIntegrity', value: 'Enabled', type: REG_DWORD, data: '0', errorAction: Ignore, option: profile-tiny}
+  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Control\CI\Config', value: 'VulnerableDriverBlocklistEnable', type: REG_DWORD, data: '0', errorAction: Ignore, option: profile-tiny}
   - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Control\CI\Policy', value: 'VerifiedAndReputablePolicyState', type: REG_DWORD, data: '0', errorAction: Ignore}
 
   # DISABLE DEFENDER AUTOLOGGER

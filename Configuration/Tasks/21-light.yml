@@ -1,6 +1,6 @@
 ---
 title: AtomOS Lite
-description: Flagship tier - stability guardrails kept, updates paused but servicing intact
+description: Flagship tier - stability guardrails kept, updates deferred, no restore points or hibernation
 privilege: TrustedInstaller
 actions:
 
@@ -12,11 +12,10 @@ actions:
   # ===============================================================
   # 1. GUARDRAIL SERVICES
   # The shared spine disables everything that is not needed to run a
-  # game. Lite puts back the four services that keep a daily driver
-  # recoverable: restore points, time sync, drive optimisation and
-  # Windows Hello.
+  # game. Lite puts back what a daily driver needs: time sync, drive
+  # optimisation and Windows Hello. Restore points and VSS stay off.
   # ===============================================================
-  - !service: {name: 'VSS', operation: change, startup: 3, errorAction: Ignore}
+  - !service: {name: 'VSS', operation: change, startup: 4, errorAction: Ignore}
   - !service: {name: 'W32Time', operation: change, startup: 2, errorAction: Ignore}
   - !service: {name: 'defragsvc', operation: change, startup: 3, errorAction: Ignore}
   - !service: {name: 'WbioSrvc', operation: change, startup: 3, errorAction: Ignore}
@@ -24,7 +23,13 @@ actions:
   # Brightness slider needs this service
   - !service: {name: 'DisplayEnhancementService', operation: change, startup: 3, errorAction: Ignore}
 
-  - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\SystemRestore', value: 'DisableSR', type: REG_DWORD, data: '0', errorAction: Ignore}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\SystemRestore', value: 'DisableSR', type: REG_DWORD, data: '1', errorAction: Ignore}
+
+  # Hibernation off: hiberfil.sys takes several GB and Fast Startup is already off
+  - !run: {exe: 'powercfg', args: '/h off', errorAction: Ignore}
+
+  # Game Bar kept: no background recording; Game Bar and manual capture still work
+  - !registryValue: {path: 'HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\GameDVR', value: 'HistoricalCaptureEnabled', type: REG_DWORD, data: '0', errorAction: Ignore, option: store-xbox-keep}
 
   # ===============================================================
   # 2. WINDOWS UPDATE - paused, not broken

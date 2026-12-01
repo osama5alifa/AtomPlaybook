@@ -1,6 +1,13 @@
 @echo off
 title Disable Paging File - Advanced Warning
 
+net session >nul 2>&1
+if %errorlevel% neq 0 (
+    echo Requesting administrator rights...
+    powershell -NoProfile -Command "Start-Process -FilePath '%~f0' -Verb RunAs"
+    exit /b
+)
+
 echo ===============================================
 echo   WARNING: DISABLING THE WINDOWS PAGING FILE
 echo ===============================================
@@ -24,15 +31,15 @@ if errorlevel 2 (
 echo.
 echo Disabling paging file...
 
-:: Disable automatic page file management
-wmic computersystem where name="%computername%" set AutomaticManagedPagefile=False >nul 2>&1
-
-:: Remove existing page file
-wmic pagefileset where name="C:\\pagefile.sys" delete >nul 2>&1
-
-:: Extra registry hardening
+:: An empty list means no paging file at all (this also ends automatic management)
 reg add "HKLM\SYSTEM\CurrentControlSet\Control\Session Manager\Memory Management" ^
-/v PagingFiles /t REG_MULTI_SZ /d "" /f >nul 2>&1
+/v PagingFiles /t REG_MULTI_SZ /d "" /f >nul
+if %errorlevel% neq 0 (
+    echo.
+    echo FAILED: the paging file setting could not be written.
+    pause
+    exit /b 1
+)
 
 echo.
 echo Paging file has been disabled.

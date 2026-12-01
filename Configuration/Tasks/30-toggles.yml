@@ -24,6 +24,9 @@ actions:
   - !service: {name: 'BluetoothAudioSvc', operation: change, startup: 4, errorAction: Ignore, option: '!keep-bluetooth'}
   - !service: {name: 'BthMini', operation: change, startup: 4, errorAction: Ignore, option: '!keep-bluetooth'}
   - !service: {name: 'BthRadUsb', operation: change, startup: 4, errorAction: Ignore, option: '!keep-bluetooth'}
+  # Radio on/off switch and the pairing flow
+  - !service: {name: 'RmSvc', operation: change, startup: 4, errorAction: Ignore, option: '!keep-bluetooth'}
+  - !service: {name: 'DevicesFlowUserSvc', operation: change, startup: 4, errorAction: Ignore, option: '!keep-bluetooth'}
 
   # ===============================================================
   # PRINTING AND SCANNING
@@ -37,6 +40,9 @@ actions:
   - !service: {name: 'PrintDeviceConfigurationService', operation: change, startup: 4, errorAction: Ignore, option: '!keep-printing'}
   - !service: {name: 'LPTEnum', operation: change, startup: 4, errorAction: Ignore, option: '!keep-printing'}
   - !service: {name: 'Parallel', operation: change, startup: 4, errorAction: Ignore, option: '!keep-printing'}
+  - !service: {name: 'McpManagementService', operation: change, startup: 4, errorAction: Ignore, option: '!keep-printing'}
+  # Device setup serves both printers and Bluetooth devices: off only when both are unticked
+  - !service: {name: 'DsmSvc', operation: change, startup: 4, errorAction: Ignore, options: [profile-tiny, profile-light, '!keep-printing', '!keep-bluetooth']}
 
   # ===============================================================
   # WINDOWS SEARCH - service, UI packages and index cache
@@ -53,3 +59,5 @@ actions:
   - !appx: {name: '*MiniSearchUI*', type: app, errorAction: Ignore, option: '!keep-search'}
   - !appx: {name: '*FESearchUI*', type: app, errorAction: Ignore, option: '!keep-search'}
   - !appx: {operation: clearCache, name: '*Windows.Search*', errorAction: Ignore, option: '!keep-search'}
+  # Windows 11 search lives in Client.CBS, which the packages above do not cover
+  - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Image File Execution Options\SearchHost.exe', value: 'Debugger', type: REG_SZ, data: '%SystemRoot%\System32\taskkill.exe', builds: ['>=22000'], errorAction: Ignore, option: '!keep-search'}

@@ -70,6 +70,18 @@ actions:
   - !registryValue: {path: 'HKLM\SOFTWARE\Policies\Microsoft\Windows NT\SystemRestore', value: 'DisableConfig', type: REG_DWORD, data: '1', errorAction: Ignore}
 
   # ===============================================================
+  # OLD WINDOWS PARTS - WordPad, IE mode, PowerShell ISE
+  # Removed before the component cleanup so their space is reclaimed.
+  # A capability that is absent on a build is simply skipped.
+  # ===============================================================
+  - !powerShell:
+    command: |
+      Get-WindowsCapability -Online -ErrorAction SilentlyContinue |
+          Where-Object { $_.State -eq 'Installed' -and $_.Name -match '^(Microsoft\.Windows\.WordPad|Browser\.InternetExplorer|Microsoft\.Windows\.PowerShell\.ISE)~' } |
+          ForEach-Object { Remove-WindowsCapability -Online -Name $_.Name -ErrorAction SilentlyContinue | Out-Null }
+    errorAction: Ignore
+
+  # ===============================================================
   # 6. COMPONENT STORE - safe cleanup before compression
   # StartComponentCleanup only. No /ResetBase: that would make every
   # installed update permanent and uninstallable.

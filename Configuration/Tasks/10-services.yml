@@ -12,9 +12,9 @@ actions:
   # TELEMETRY / DIAGNOSTICS
   - !service: {name: 'DiagTrack', operation: change, startup: 4, errorAction: Ignore}
   - !service: {name: 'dmwappushservice', operation: change, startup: 4, errorAction: Ignore}
-  # Tiny drops the notification platform; Lite and Standard keep it working
-  - !service: {name: 'WpnService', operation: change, startup: 4, errorAction: Ignore, option: profile-tiny}
-  - !service: {name: 'WpnUserService', operation: change, startup: 4, errorAction: Ignore, option: profile-tiny}
+  # Tiny and Lite drop the notification platform; Standard keeps it working
+  - !service: {name: 'WpnService', operation: change, startup: 4, errorAction: Ignore, options: [profile-tiny, profile-light]}
+  - !service: {name: 'WpnUserService', operation: change, startup: 4, errorAction: Ignore, options: [profile-tiny, profile-light]}
   - !service: {name: 'diagnosticshub.standardcollector.service', operation: change, startup: 4, errorAction: Ignore}
   - !service: {name: 'diagsvc', operation: change, startup: 4, errorAction: Ignore}
   - !service: {name: 'WdiServiceHost', operation: change, startup: 4, errorAction: Ignore}
@@ -31,7 +31,6 @@ actions:
 
   # CLOUD / SYNC / PUSH
   - !service: {name: 'OneSyncSvc', operation: change, startup: 4, errorAction: Ignore}
-  - !service: {name: 'DataUsageSvc', operation: change, startup: 4, errorAction: Ignore}
   - !service: {name: 'Dssvc', operation: change, startup: 4, errorAction: Ignore}
   - !service: {name: 'DsSvc', operation: change, startup: 4, errorAction: Ignore}
   - !service: {name: 'CloudIdSvc', operation: change, startup: 4, errorAction: Ignore}
@@ -74,7 +73,7 @@ actions:
   - !service: {name: 'MessagingService', operation: change, startup: 4, errorAction: Ignore}
   - !service: {name: 'Semgrsvc', operation: change, startup: 4, errorAction: Ignore}
   - !service: {name: 'WarpJITSvc', operation: change, startup: 4, errorAction: Ignore}
-  - !service: {name: 'McpManagementService', operation: change, startup: 4, errorAction: Ignore}
+  # McpManagementService and DsmSvc are printer setup services: see 30-toggles
 
   # NETWORK (user-mode only)
   - !service: {name: 'SSDPSRV', operation: change, startup: 4, errorAction: Ignore}
@@ -83,7 +82,7 @@ actions:
   - !service: {name: 'NetTcpPortSharing', operation: change, startup: 4, errorAction: Ignore}
   - !service: {name: 'KtmRm', operation: change, startup: 4, errorAction: Ignore}
   - !service: {name: 'MSDTC', operation: change, startup: 4, errorAction: Ignore}
-  - !service: {name: 'RmSvc', operation: change, startup: 4, errorAction: Ignore}
+  # RmSvc switches the radios on and off: see 30-toggles
   - !service: {name: 'LanmanWorkstation', operation: change, startup: 3, errorAction: Ignore}
   - !service: {name: 'LanmanServer', operation: change, startup: 3, errorAction: Ignore}
   - !service: {name: 'lmhosts', operation: change, startup: 4, errorAction: Ignore}
@@ -105,7 +104,6 @@ actions:
   - !service: {name: 'AppVClient', operation: change, startup: 4, errorAction: Ignore}
   - !service: {name: 'AJRouter', operation: change, startup: 4, errorAction: Ignore}
   - !service: {name: 'AppIDSvc', operation: change, startup: 3, errorAction: Ignore}
-  - !service: {name: 'DsmSvc', operation: change, startup: 4, errorAction: Ignore}
   - !service: {name: 'DialogBlockingService', operation: change, startup: 4, errorAction: Ignore}
   - !service: {name: 'MsKeyboardFilter', operation: change, startup: 4, errorAction: Ignore}
   - !service: {name: 'icssvc', operation: change, startup: 4, errorAction: Ignore}
