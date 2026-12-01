@@ -17,13 +17,12 @@ actions:
   - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Control\Session Manager\Memory Management', value: 'FeatureSettingsOverrideMask', type: REG_DWORD, data: '3', errorAction: Ignore}
 
   # ===============================================================
-  # 2. MEMORY COMPRESSION - ON
-  # 0.0.8 disabled it and Tiny kept that; on a 4-8 GB machine it makes
-  # RAM usage look high (compressed pages are the cheapest RAM saving
-  # Windows has). Re-enabled here, and explicitly, so a re-run undoes
-  # an older install that disabled it.
+  # 2. SYSMAIN - OFF
+  # Tiny keeps SysMain fully disabled, so memory compression and page
+  # combining are not requested: those commands switch SysMain back on.
+  # 70-final disables it once more at the end.
   # ===============================================================
-  - !powerShell: {command: 'Enable-MMAgent -MemoryCompression', errorAction: Ignore}
+  - !service: {name: 'SysMain', operation: change, startup: 4, errorAction: Ignore}
 
   # ===============================================================
   # 3. HIBERNATION

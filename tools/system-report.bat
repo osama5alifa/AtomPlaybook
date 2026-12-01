@@ -39,14 +39,15 @@ $enabled = @($services | Where-Object { $_.StartMode -ne 'Disabled' })
 $automatic = @($enabled | Where-Object { $_.StartMode -eq 'Auto' }).Count
 $manual = @($enabled | Where-Object { $_.StartMode -eq 'Manual' }).Count
 $running = @($services | Where-Object { $_.State -eq 'Running' }).Count
-$uptime = [math]::Round(((Get-Date) - $os.LastBootUpTime).TotalMinutes)
+# The uptime counter is not affected by clock or time zone changes after boot.
+$uptime = [math]::Floor((Get-CimInstance Win32_PerfFormattedData_PerfOS_System).SystemUpTime / 60)
 
 $summary = @(
     '================ SUMMARY ================'
     "Date                 : $(Get-Date -Format 'yyyy-MM-dd HH:mm:ss')"
     "Windows              : $($os.Caption) (build $($os.BuildNumber))"
     "Minutes since boot   : $uptime"
-    ''
+    $(if ($uptime -lt 10) { 'NOTE: wait 10 minutes after boot before comparing results.' } else { '' })
     "RAM installed        : $totalMB MB"
     "RAM in use           : $usedMB MB ($([math]::Round(100 * $usedMB / $totalMB))%)"
     "RAM without script   : about $($usedMB - $ownMB) MB"

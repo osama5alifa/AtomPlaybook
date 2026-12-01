@@ -172,6 +172,9 @@ actions:
     runas: currentUserElevated
     errorAction: Ignore
 
+  # Tiny: last word on SysMain, in case an earlier step switched it back on
+  - !service: {name: 'SysMain', operation: change, startup: 4, errorAction: Ignore, option: profile-tiny}
+
   # WRITE A VERIFICATION REPORT — proves what actually landed.
   # Inline on purpose: the extraction folder may already be deleted here.
   - !status: {status: 'AtomOS: verifying the result...'}
@@ -193,6 +196,8 @@ actions:
       $co = ((& compact.exe /CompactOS:query 2>$null) -join ' ')
       $r += ("CompactOS          : " + $(if ($co -match 'Always') { 'ALWAYS' } else { 'not set' }))
       $r += ("Memory compression : " + (Get-MMAgent).MemoryCompression)
+      $r += ("Windows Update     : " + $(if (Get-Service -Name wuauserv -ErrorAction SilentlyContinue) { 'service present' } else { 'removed' }))
+      $r += ("SysMain start type : " + (Get-Service -Name SysMain -ErrorAction SilentlyContinue).StartType)
       $r += ("Edge               : " + $(if (Test-Path "${env:ProgramFiles(x86)}\Microsoft\Edge\Application\msedge.exe") { 'PRESENT' } else { 'absent' }))
       $r += ("OneDrive setup     : " + $(if (Test-Path "$env:SystemRoot\System32\OneDriveSetup.exe") { 'PRESENT' } else { 'absent' }))
       $r += ("Copilot packages   : " + $(@(Get-AppxPackage -AllUsers *Copilot*).Count))

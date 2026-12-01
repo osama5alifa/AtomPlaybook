@@ -90,7 +90,7 @@ actions:
   - !status: {status: 'AtomOS: removing Microsoft Edge...'}
   - !task: {path: 'Tasks\17-edge.yml'}
 
-  - !status: {status: 'AtomOS: freezing Windows Update...', option: profile-tiny}
+  - !status: {status: 'AtomOS: removing Windows Update...', option: profile-tiny}
   - !task: {path: 'Tasks\18-updates.yml'}
 
   - !status: {status: 'AtomOS: applying identity and wallpaper...'}

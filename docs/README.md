@@ -126,7 +126,7 @@ These apply to **every profile** unless stated otherwise.
 | **Pinned items and shortcuts are cleared** | Taskbar pins, jump lists, recent items, and a list of Start menu shortcuts including Office. |
 | **Microsoft Edge is removed** | Even if you choose no other browser. |
 | **System identity is changed** | Registered owner and manufacturer become "Project Atom" and drive C: is renamed. |
-| **Tiny is destructive** | No Defender, Store, Windows Update, paging file or recovery environment. Windows component files are deleted. Going back needs a Windows reinstall. |
+| **Tiny is destructive** | No Defender, Store, paging file or recovery environment, and Windows Update is removed permanently. Windows component files are deleted. Going back needs a Windows reinstall. |
 | **Security is reduced** | Elevation prompts are silent on Tiny and Lite. Tiny also turns off CPU mitigations and virtualization-based security. Removing Defender cannot be undone by the playbook. |
 
 ## Wizard options
@@ -202,10 +202,10 @@ Everything above, plus:
 | Area | Change |
 | --- | --- |
 | Removed | Defender (with drivers and program folders), Microsoft Store, Xbox, Game Bar, WordPad, IE mode, PowerShell ISE |
-| Windows Update | Frozen: policies set, services disabled, scheduled tasks removed. Delivery Optimization off |
+| Windows Update | Removed permanently: services and tasks deleted, update programs blocked, settings page hidden, no update servers or driver downloads. Windows Installer, DISM and background transfer stay, so EXE and MSI installers work. Delivery Optimization off |
 | Security | Virtualization-based security, Memory Integrity, driver blocklist, early-launch anti-malware, SEHOP, XFG and Spectre/Meltdown mitigations off |
 | Hypervisor | Off |
-| Memory and disk | No paging file, no crash dumps, no hibernation, CompactOS plus LZX compression, component store trimmed, Storage Sense and automatic maintenance off |
+| Memory and disk | SysMain, memory compression and page combining off, no paging file, no crash dumps, no hibernation, CompactOS plus LZX compression, component store trimmed, Storage Sense and automatic maintenance off |
 | Recovery | Recovery environment disabled and deleted, System Restore off |
 | Input and display | Smaller mouse and keyboard queues, keyboard thread priority raised, legacy exclusive fullscreen preferred |
 | Latency stack | All of it (see below) |
@@ -233,7 +233,7 @@ Everything every profile does, plus:
 | --- | --- |
 | Timer | A 0.5 ms system timer program starts at logon; Windows is told to honour timer requests globally |
 | Scheduler | Multimedia scheduler favours games, network throttling off, services grouped into fewer processes |
-| Memory | Kernel stays pageable, large file cache off, identical memory pages combined |
+| Memory | Kernel stays pageable, large file cache off, identical memory pages combined (Lite) |
 | Power | CPU cores stay unparked, PCIe, USB, SATA and NVMe power saving off, power throttling and modern standby off. On PCs without a battery the screen and system never sleep |
 | Graphics | GPU timeout 10 seconds with recovery on, hardware accelerated GPU scheduling on |
 | Process priority | Higher priority for the font host, text input and shell infrastructure processes |
@@ -270,7 +270,7 @@ Standard does not run the latency stack, the timer program or compression.
 | Game Mode | off | off if removed | off if removed |
 | Notification pop-ups | off | off | off |
 | Notification services | off | off | on |
-| Windows Update | frozen | notify, deferred | Windows default |
+| Windows Update | removed and blocked permanently | notify, deferred | Windows default |
 | Elevation prompts (UAC) | silent | silent | Windows default |
 | Virtualization-based security, Memory Integrity | off | Windows default | Windows default |
 | SEHOP and XFG exploit protection | off | default | default |
@@ -285,7 +285,8 @@ Standard does not run the latency stack, the timer program or compression.
 | New restore points | off | off | switched on, but the cleanup sets their disk space to zero |
 | Volume Shadow Copy service | disabled | disabled | manual |
 | Time synchronisation | disabled | automatic | automatic |
-| SysMain (prefetching) | disabled | disabled | automatic |
+| SysMain (prefetching) | disabled | on (page combining switches it on) | automatic |
+| Memory page combining | off | on | unchanged |
 | Windows Search | off unless ticked | off unless ticked | kept |
 | Bluetooth | off unless ticked | off unless ticked | kept |
 | Printing | off unless ticked | off unless ticked | kept |
@@ -368,7 +369,7 @@ Stops Defender processes, removes its services and filter drivers, scheduled tas
 | Timer | Global timer resolution requests allowed (a Windows 11 behaviour) |
 | Multimedia scheduler | 10% of CPU reserved for background work, network throttling off, lazy mode off, games given high GPU, CPU and disk priority |
 | Service hosting | Services share host processes, which lowers the process count |
-| Memory | Kernel pageable, large system cache off, page combining on |
+| Memory | Kernel pageable, large system cache off, page combining on (Lite) |
 | Power | Minimum CPU 5%, maximum 100%, core parking off, PCIe link power saving off, power throttling, energy estimation, fast startup, modern standby and away mode off |
 | Device power | USB selective suspend, PCIe, SATA and NVMe power saving off |
 | Desktops | No standby, screen timeout or lid action when no battery is present |
@@ -382,7 +383,7 @@ Stops Defender processes, removes its services and filter drivers, scheduled tas
 
 ### Tiny layer (`20-tiny`)
 
-Hypervisor and CPU mitigations off, memory compression requested (it may depend on the SysMain service, which is disabled), hibernation off, paging file and crash dumps off, recovery environment and System Restore off, old Windows parts removed, component cleanup, Delivery Optimization, Storage Sense and automatic maintenance off, input tweaks, exclusive fullscreen preferred, maintenance tasks deleted.
+Hypervisor and CPU mitigations off, SysMain kept off (so no memory compression or page combining), hibernation off, paging file and crash dumps off, recovery environment and System Restore off, old Windows parts removed, component cleanup, Delivery Optimization, Storage Sense and automatic maintenance off, input tweaks, exclusive fullscreen preferred, maintenance tasks deleted.
 
 ### Lite layer (`21-light`)
 
@@ -408,9 +409,16 @@ Hides the taskbar search box, Task View, Copilot, Chat, widgets and news; uses l
 
 Stops and uninstalls Edge and its updater, removes packages, files, tasks and registry entries, sets policies that block reinstall and updates, deletes the Edge link handlers, places a placeholder file, blocks the folders with permissions and adds several Microsoft delivery and telemetry hosts to the hosts file. Because the updater is blocked, WebView2 may not install or update, and the hosts entries can affect Store or update downloads.
 
-### Update freeze (`18-updates`, Tiny)
+### Windows Update removal (`18-updates`, Tiny)
 
-Disables automatic updates by policy, disables the update, orchestration, repair and transfer services, deletes update tasks.
+| Step | Effect |
+| --- | --- |
+| Policies | Automatic updates off, update server pointed at the PC itself, update access and settings page disabled, no driver downloads |
+| Services | Update, orchestration, repair and health services disabled and deleted. Background transfer (BITS) set to manual |
+| Tasks | Update task folders and the update health tools deleted |
+| Programs | Update client, worker, repair, notification and upgrade programs are blocked from starting |
+
+Kept on purpose: Windows Installer, the modules installer (DISM) and cryptographic services. Features that Windows downloads through Windows Update (for example .NET Framework 3.5, language packs and optional features) can no longer be installed online. There is no way back except reinstalling Windows.
 
 ### Wallpaper (`19-wallpaper`, all profiles)
 
@@ -584,7 +592,7 @@ Startup type the playbook leaves behind. "unchanged" means the playbook does not
 | `AutoTimeUpdater` | Time zone updater (not present on most builds) | Disabled | Disabled | Disabled |
 | `AxInstSV` | ActiveX installer | Disabled | Disabled | Disabled |
 | `BcastDVRUserService` | Game recording and broadcast | Disabled | Disabled if Store removed | Disabled if Store removed |
-| `BITS` | Background file transfer | Disabled | unchanged | Manual |
+| `BITS` | Background file transfer | Manual | unchanged | Manual |
 | `BluetoothAudioSvc` | Bluetooth audio (vendor) | Disabled if Bluetooth unticked | Disabled if Bluetooth unticked | unchanged |
 | `BluetoothUserService` | Bluetooth per user | Disabled if Bluetooth unticked | Disabled if Bluetooth unticked | unchanged |
 | `BTAGService` | Bluetooth audio gateway | Disabled if Bluetooth unticked | Disabled if Bluetooth unticked | unchanged |
@@ -681,6 +689,7 @@ Startup type the playbook leaves behind. "unchanged" means the playbook does not
 | `scfilter` | Smart card filter driver | Disabled | Disabled | Disabled |
 | `SCPolicySvc` | Smart card removal policy | Disabled | Disabled | Disabled |
 | `SecurityHealthService` | Windows Security health | Removed | Removed if Defender removed | Removed if Defender removed |
+| `sedsvc` | Windows remediation (update repair) | Removed | unchanged | unchanged |
 | `Semgrsvc` | Payments and NFC | Disabled | Disabled | Disabled |
 | `Sense` | Defender advanced threat protection | Removed | Removed if Defender removed | Removed if Defender removed |
 | `SensorDataService` | Sensor data | Disabled | Disabled | Disabled |
@@ -701,7 +710,7 @@ Startup type the playbook leaves behind. "unchanged" means the playbook does not
 | `StateRepository` | App state repository | unchanged | unchanged | Automatic |
 | `stisvc` | Scanners and cameras (image acquisition) | Disabled if Printing unticked | Disabled if Printing unticked | unchanged |
 | `svsvc` | Spot verifier | Disabled | Disabled | Disabled |
-| `SysMain` | Prefetching and memory optimisation | Disabled | Disabled | Automatic |
+| `SysMain` | Prefetching and memory optimisation | Disabled | Disabled, then switched back on by page combining | Automatic |
 | `TapiSrv` | Telephony | Disabled | Disabled | Disabled |
 | `Telemetry` | Vendor telemetry service | Disabled | Disabled | Disabled |
 | `terminpt` | Remote Desktop input driver | Disabled | Disabled | Disabled |
@@ -713,16 +722,17 @@ Startup type the playbook leaves behind. "unchanged" means the playbook does not
 | `TrustedInstaller` | Windows modules installer | unchanged | unchanged | Manual |
 | `TsUsbGD` | Remote Desktop USB driver | Disabled | Disabled | Disabled |
 | `tzautoupdate` | Automatic time zone | Disabled | Disabled | Disabled |
+| `uhssvc` | Update health tools | Removed | unchanged | unchanged |
 | `UmRdpService` | Remote Desktop port redirector | Disabled | Disabled | Disabled |
 | `UnistoreSvc` | User data storage | Disabled | Disabled | Disabled |
 | `usbprint` | USB printer driver | Disabled if Printing unticked | Disabled if Printing unticked | unchanged |
 | `UserDataSvc` | User data access | Disabled | Disabled | Disabled |
-| `UsoSvc` | Update orchestrator | Disabled | unchanged | Automatic |
+| `UsoSvc` | Update orchestrator | Removed | unchanged | Automatic |
 | `VacSvc` | Mixed reality audio | Disabled | Disabled | Disabled |
 | `VaultSvc` | Credential manager | Manual | Manual | Manual |
 | `VSS` | Volume Shadow Copy (restore points, backups) | Disabled | Disabled | Manual |
 | `W32Time` | Time synchronisation | Disabled | Automatic | Automatic |
-| `WaaSMedicSvc` | Windows Update repair | Disabled | Manual | Manual |
+| `WaaSMedicSvc` | Windows Update repair | Removed | Manual | Manual |
 | `WalletService` | Wallet | Disabled | Disabled | Disabled |
 | `WarpJITSvc` | Software graphics compiler | Disabled | Disabled | Disabled |
 | `wbengine` | Block level backup | Disabled | Disabled | Disabled |
@@ -750,7 +760,7 @@ Startup type the playbook leaves behind. "unchanged" means the playbook does not
 | `WSAIFabricSvc` | Windows AI fabric | Disabled | Disabled | unchanged |
 | `WSearch` | Windows Search indexing | Disabled if Search unticked | Disabled if Search unticked | unchanged |
 | `WSService` | Windows Store service (older builds) | Disabled | Disabled if Store removed | Disabled if Store removed |
-| `wuauserv` | Windows Update | Disabled | unchanged | Manual |
+| `wuauserv` | Windows Update | Removed | unchanged | Manual |
 | `XblAuthManager` | Xbox sign-in | Disabled | Disabled if Store removed | Disabled if Store removed |
 | `XblGameSave` | Xbox cloud saves | Disabled | Disabled if Store removed | Disabled if Store removed |
 | `XboxGipSvc` | Xbox accessory management | Disabled | Disabled if Store removed | Disabled if Store removed |
@@ -1423,7 +1433,7 @@ In execution order. "yes" always runs for that profile, "-" never, and "if ..." 
 | Registry | `HKLM\SYSTEM\CurrentControlSet\Control\Session Manager\Memory Management` : `DisablePagingExecutive` = `0` (REG_DWORD) | yes | yes | - |
 | Registry | `HKLM\SYSTEM\CurrentControlSet\Control\Session Manager\Memory Management` : `LargeSystemCache` = `0` (REG_DWORD) | yes | yes | - |
 | Registry | delete value `DisablePageCombining` in `HKLM\SYSTEM\CurrentControlSet\Control\Session Manager\Memory Management` | yes | yes | - |
-| Command | Turn on memory page combining | yes | yes | - |
+| Command | Turn on memory page combining | - | yes | - |
 | Command | Power plan: minimum processor state 5% | yes | yes | - |
 | Command | Power plan: maximum processor state 100% | yes | yes | - |
 | Command | Power plan: keep all CPU cores unparked | yes | yes | - |
@@ -1497,7 +1507,7 @@ In execution order. "yes" always runs for that profile, "-" never, and "if ..." 
 | Command | Turn off the hypervisor at boot | yes | - | - |
 | Registry | `HKLM\SYSTEM\CurrentControlSet\Control\Session Manager\Memory Management` : `FeatureSettingsOverride` = `3` (REG_DWORD) | yes | - | - |
 | Registry | `HKLM\SYSTEM\CurrentControlSet\Control\Session Manager\Memory Management` : `FeatureSettingsOverrideMask` = `3` (REG_DWORD) | yes | - | - |
-| Command | Enable memory compression | yes | - | - |
+| Service | `SysMain` set to Disabled | yes | - | - |
 | Command | Turn off hibernation | yes | - | - |
 | Registry | `HKLM\SYSTEM\CurrentControlSet\Control\Power` : `HibernateEnabledDefault` = `0` (REG_DWORD) | yes | - | - |
 | Command | Remove the paging file and crash dumps | yes | - | - |
@@ -1796,7 +1806,7 @@ In execution order. "yes" always runs for that profile, "-" never, and "if ..." 
 
 </details>
 
-### Update freeze (`18-updates.yml`, 9 actions)
+### Windows Update removal (`18-updates.yml`, 42 actions)
 
 <details>
 <summary>Show actions</summary>
@@ -1804,14 +1814,47 @@ In execution order. "yes" always runs for that profile, "-" never, and "if ..." 
 | Type | Action | Tiny | Lite | Standard |
 | --- | --- | --- | --- | --- |
 | Registry | `HKLM\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate\AU` : `NoAutoUpdate` = `1` (REG_DWORD) | yes | - | - |
+| Registry | `HKLM\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate\AU` : `UseWUServer` = `1` (REG_DWORD) | yes | - | - |
+| Registry | `HKLM\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate` : `WUServer` = `http://127.0.0.1` (REG_SZ) | yes | - | - |
+| Registry | `HKLM\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate` : `WUStatusServer` = `http://127.0.0.1` (REG_SZ) | yes | - | - |
+| Registry | `HKLM\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate` : `UpdateServiceUrlAlternate` = `http://127.0.0.1` (REG_SZ) | yes | - | - |
+| Registry | `HKLM\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate` : `DoNotConnectToWindowsUpdateInternetLocations` = `1` (REG_DWORD) | yes | - | - |
+| Registry | `HKLM\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate` : `DisableWindowsUpdateAccess` = `1` (REG_DWORD) | yes | - | - |
+| Registry | `HKLM\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate` : `SetDisableUXWUAccess` = `1` (REG_DWORD) | yes | - | - |
+| Registry | `HKLM\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate` : `ExcludeWUDriversInQualityUpdate` = `1` (REG_DWORD) | yes | - | - |
+| Registry | `HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\DriverSearching` : `SearchOrderConfig` = `0` (REG_DWORD) | yes | - | - |
+| Registry | `HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\Explorer` : `SettingsPageVisibility` = `hide:windowsupdate` (REG_SZ) | yes | - | - |
 | Registry | `HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\WindowsUpdate\Auto Update` : `AUOptions` = `1` (REG_DWORD) | yes | - | - |
 | Registry | `HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\WindowsUpdate\Auto Update` : `NoAutoUpdate` = `1` (REG_DWORD) | yes | - | - |
 | Service | `wuauserv` set to Disabled | yes | - | - |
 | Service | `UsoSvc` set to Disabled | yes | - | - |
 | Service | `WaaSMedicSvc` set to Disabled | yes | - | - |
-| Service | `BITS` set to Disabled | yes | - | - |
-| Task | delete `\Microsoft\Windows\WindowsUpdate\Scheduled Start` | yes | - | - |
-| Task | delete `\Microsoft\Windows\WindowsUpdate\sih` | yes | - | - |
+| Service | `uhssvc` set to Disabled | yes | - | - |
+| Service | `sedsvc` set to Disabled | yes | - | - |
+| Service | `wuauserv` removed | yes | - | - |
+| Service | `UsoSvc` removed | yes | - | - |
+| Service | `WaaSMedicSvc` removed | yes | - | - |
+| Service | `uhssvc` removed | yes | - | - |
+| Service | `sedsvc` removed | yes | - | - |
+| Service | `BITS` set to Manual | yes | - | - |
+| Task | deleteFolder `\Microsoft\Windows\WindowsUpdate` | yes | - | - |
+| Task | deleteFolder `\Microsoft\Windows\UpdateOrchestrator` | yes | - | - |
+| Task | deleteFolder `\Microsoft\Windows\WaaSMedic` | yes | - | - |
+| Task | deleteFolder `\Microsoft\Windows\rempl` | yes | - | - |
+| Command | Delete protected update tasks and the update health tools | yes | - | - |
+| Registry | `HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Image File Execution Options\UsoClient.exe` : `Debugger` = `%SystemRoot%\System32\taskkill.exe` (REG_SZ) | yes | - | - |
+| Registry | `HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Image File Execution Options\MoUsoCoreWorker.exe` : `Debugger` = `%SystemRoot%\System32\taskkill.exe` (REG_SZ) | yes | - | - |
+| Registry | `HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Image File Execution Options\usocoreworker.exe` : `Debugger` = `%SystemRoot%\System32\taskkill.exe` (REG_SZ) | yes | - | - |
+| Registry | `HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Image File Execution Options\wuauclt.exe` : `Debugger` = `%SystemRoot%\System32\taskkill.exe` (REG_SZ) | yes | - | - |
+| Registry | `HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Image File Execution Options\WaaSMedicAgent.exe` : `Debugger` = `%SystemRoot%\System32\taskkill.exe` (REG_SZ) | yes | - | - |
+| Registry | `HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Image File Execution Options\SIHClient.exe` : `Debugger` = `%SystemRoot%\System32\taskkill.exe` (REG_SZ) | yes | - | - |
+| Registry | `HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Image File Execution Options\upfc.exe` : `Debugger` = `%SystemRoot%\System32\taskkill.exe` (REG_SZ) | yes | - | - |
+| Registry | `HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Image File Execution Options\MusNotification.exe` : `Debugger` = `%SystemRoot%\System32\taskkill.exe` (REG_SZ) | yes | - | - |
+| Registry | `HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Image File Execution Options\MusNotificationUx.exe` : `Debugger` = `%SystemRoot%\System32\taskkill.exe` (REG_SZ) | yes | - | - |
+| Registry | `HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Image File Execution Options\MusNotifyIcon.exe` : `Debugger` = `%SystemRoot%\System32\taskkill.exe` (REG_SZ) | yes | - | - |
+| Registry | `HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Image File Execution Options\MoNotificationUx.exe` : `Debugger` = `%SystemRoot%\System32\taskkill.exe` (REG_SZ) | yes | - | - |
+| Registry | `HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Image File Execution Options\Windows10UpgraderApp.exe` : `Debugger` = `%SystemRoot%\System32\taskkill.exe` (REG_SZ) | yes | - | - |
+| Registry | `HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Image File Execution Options\UpdateAssistant.exe` : `Debugger` = `%SystemRoot%\System32\taskkill.exe` (REG_SZ) | yes | - | - |
 
 </details>
 
@@ -2024,7 +2067,7 @@ In execution order. "yes" always runs for that profile, "-" never, and "if ..." 
 
 </details>
 
-### Final stage (`70-final.yml`, 41 actions)
+### Final stage (`70-final.yml`, 42 actions)
 
 <details>
 <summary>Show actions</summary>
@@ -2070,6 +2113,7 @@ In execution order. "yes" always runs for that profile, "-" never, and "if ..." 
 | Command | Rename drive C: to Project Atom | yes | yes | yes |
 | Command | Re-register winget if missing | yes | yes | yes |
 | Command | Delete broken, Terminal and Edge shortcuts | yes | yes | yes |
+| Service | `SysMain` set to Disabled | yes | - | - |
 | Command | Write C:\AtomOS-Report.txt | yes | yes | yes |
 | Command | Restart Explorer | yes | yes | yes |
 

@@ -45,7 +45,8 @@ actions:
   - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Control\Session Manager\Memory Management', value: 'DisablePagingExecutive', type: REG_DWORD, data: '0', errorAction: Ignore}
   - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Control\Session Manager\Memory Management', value: 'LargeSystemCache', type: REG_DWORD, data: '0', errorAction: Ignore}
   - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Control\Session Manager\Memory Management', value: 'DisablePageCombining', operation: delete, errorAction: Ignore}
-  - !powerShell: {command: 'Enable-MMAgent -PageCombining', errorAction: Ignore}
+  # Lite only: this switches SysMain back on, which Tiny does not want
+  - !powerShell: {command: 'Enable-MMAgent -PageCombining', errorAction: Ignore, option: profile-light}
 
   # ===============================================================
   # 4. POWER AND IDLE STATES
