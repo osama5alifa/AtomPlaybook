@@ -1,5 +1,5 @@
 ---
-title: AtomOS v0.0.9
+title: AtomOS v0.1.0
 description: Profile-driven Windows tuning - AtomOS Tiny / Lite / Standard
 privilege: TrustedInstaller
 actions:
@@ -12,7 +12,11 @@ actions:
     command: |
       $os  = Get-CimInstance Win32_OperatingSystem
       $key = 'HKLM:\SOFTWARE\Project Atom'
+      # Read before writing: New-Item -Force empties an existing key. The key only
+      # exists if an earlier AtomOS ran here (used by Restore-AntiCheat.ps1).
+      $previous = Test-Path $key
       New-Item -Path $key -Force | Out-Null
+      Set-ItemProperty -Path $key -Name 'PreviousInstall' -Value ([int]$previous) -Type DWord  -Force
       Set-ItemProperty -Path $key -Name 'DetectedBuild'   -Value ([int]$os.BuildNumber) -Type DWord  -Force
       Set-ItemProperty -Path $key -Name 'DetectedVersion' -Value ([string]$os.Version)  -Type String -Force
       Set-ItemProperty -Path $key -Name 'DetectedCaption' -Value ([string]$os.Caption)  -Type String -Force
@@ -51,24 +55,27 @@ actions:
   # ---------------------------------------------------------------
   # 2. ECOSYSTEM REMOVALS - gated by profile or by explicit choice
   # ---------------------------------------------------------------
-  - !status: {status: 'AtomOS: removing Store and Xbox...'}
+  - !status: {status: 'AtomOS: removing Store and Xbox...', options: [profile-tiny, store-xbox-remove]}
   - !task: {path: 'Tasks\12-store-xbox.yml', options: [profile-tiny, store-xbox-remove]}
 
-  - !status: {status: 'AtomOS: removing Windows Defender...'}
+  - !status: {status: 'AtomOS: removing Windows Defender...', options: [profile-tiny, defender-disable]}
   - !task: {path: 'Tasks\13-defender.yml', options: [profile-tiny, defender-disable]}
 
   # ---------------------------------------------------------------
   # 3. PROFILE LAYERS - exactly one radio option is active
   # ---------------------------------------------------------------
-  - !status: {status: 'AtomOS: applying the latency stack...'}
+  - !status: {status: 'AtomOS: applying the latency stack...', options: [profile-tiny, profile-light]}
   - !task: {path: 'Tasks\23-tuned.yml', options: [profile-tiny, profile-light]}
 
   - !task: {path: 'Tasks\20-tiny.yml', option: profile-tiny}
   - !task: {path: 'Tasks\21-light.yml', option: profile-light}
   - !task: {path: 'Tasks\22-standard.yml', option: profile-standard}
 
+  # Upgrades only, with Defender kept (the task file checks that choice itself)
+  - !task: {path: 'Tasks\25-anticheat.yml', options: [profile-light, profile-standard]}
+
   # Optional hardware services - disabled by default on Tiny and Lite only
-  - !status: {status: 'AtomOS: applying hardware service toggles...'}
+  - !status: {status: 'AtomOS: applying hardware service toggles...', options: [profile-tiny, profile-light]}
   - !task: {path: 'Tasks\30-toggles.yml', option: profile-tiny}
   - !task: {path: 'Tasks\30-toggles.yml', option: profile-light}
 
@@ -100,10 +107,10 @@ actions:
   - !status: {status: 'AtomOS: applying gaming and scheduler tuning...'}
   - !task: {path: 'Tasks\41-gaming.yml'}
 
-  - !status: {status: 'AtomOS: installing the 0.5 ms timer daemon...'}
+  - !status: {status: 'AtomOS: installing the 0.5 ms timer daemon...', options: [profile-tiny, profile-light]}
   - !task: {path: 'Tasks\42-timer.yml', options: [profile-tiny, profile-light]}
 
-  - !status: {status: 'AtomOS: installing your browser...'}
+  - !status: {status: 'AtomOS: installing your browser...', options: [browser-brave, browser-firefox, browser-chrome]}
   - !task: {path: 'Tasks\50-browser.yml', options: [browser-brave, browser-firefox, browser-chrome]}
 
   # ---------------------------------------------------------------

@@ -38,19 +38,14 @@ actions:
   - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Control', value: 'SvcHostSplitThresholdInKB', type: REG_DWORD, data: '4294967295', errorAction: Ignore}
 
   # ===============================================================
-  # 3. MEMORY MANAGER - hardware aware
-  # LargeSystemCache and page combining only pay off above 16 GB. On a
-  # smaller machine they cause paging stalls, so they are conditional.
+  # 3. MEMORY MANAGER - lowest RAM use
+  # The kernel stays pageable, no large file cache, and identical pages
+  # are combined. Written explicitly so a re-run undoes 0.0.9.
   # ===============================================================
-  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Control\Session Manager\Memory Management', value: 'DisablePagingExecutive', type: REG_DWORD, data: '1', errorAction: Ignore}
-  - !powerShell:
-    command: >-
-      $ram = [math]::Round((Get-CimInstance Win32_ComputerSystem).TotalPhysicalMemory / 1GB);
-      if ($ram -ge 16) {
-        Set-ItemProperty -Path 'HKLM:\SYSTEM\CurrentControlSet\Control\Session Manager\Memory Management' -Name 'LargeSystemCache' -Value 1 -Type DWord -Force -ErrorAction SilentlyContinue;
-        Set-ItemProperty -Path 'HKLM:\SYSTEM\CurrentControlSet\Control\Session Manager\Memory Management' -Name 'DisablePageCombining' -Value 1 -Type DWord -Force -ErrorAction SilentlyContinue
-      }
-    errorAction: Ignore
+  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Control\Session Manager\Memory Management', value: 'DisablePagingExecutive', type: REG_DWORD, data: '0', errorAction: Ignore}
+  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Control\Session Manager\Memory Management', value: 'LargeSystemCache', type: REG_DWORD, data: '0', errorAction: Ignore}
+  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Control\Session Manager\Memory Management', value: 'DisablePageCombining', operation: delete, errorAction: Ignore}
+  - !powerShell: {command: 'Enable-MMAgent -PageCombining', errorAction: Ignore}
 
   # ===============================================================
   # 4. POWER AND IDLE STATES
@@ -136,16 +131,50 @@ actions:
   # ===============================================================
   # 8. VIRTUALISATION-BASED SECURITY
   # VBS/HVCI add a hypervisor layer to every kernel transition. Off is a
-  # measurable latency and RAM win. Hypervisor launch itself is left
-  # alone on Lite so WSL2, Docker and Hyper-V keep working.
+  # measurable latency and RAM win, so Tiny turns them off. Lite leaves
+  # them to Windows, because anti-cheat games can require them.
   # ===============================================================
-  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Control\DeviceGuard', value: 'EnableVirtualizationBasedSecurity', type: REG_DWORD, data: '0', errorAction: Ignore}
-  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Control\DeviceGuard', value: 'HyperVVirtualizationBasedSecurityOptout', type: REG_DWORD, data: '1', errorAction: Ignore}
-  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Control\DeviceGuard', value: 'RequirePlatformSecurityFeatures', type: REG_DWORD, data: '0', errorAction: Ignore}
-  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Control\DeviceGuard\Scenarios\CredentialGuard', value: 'Enabled', type: REG_DWORD, data: '0', errorAction: Ignore}
-  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Control\DeviceGuard\Scenarios\SystemGuard', value: 'Enabled', type: REG_DWORD, data: '0', errorAction: Ignore}
-  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Control\DeviceGuard\Scenarios\KernelShadowStacks', value: 'Enabled', type: REG_DWORD, data: '0', errorAction: Ignore}
-  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Control\Lsa', value: 'LsaCfgFlags', type: REG_DWORD, data: '0', errorAction: Ignore}
-  - !registryValue: {path: 'HKLM\SOFTWARE\Policies\Microsoft\Windows\DeviceGuard', value: 'EnableVirtualizationBasedSecurity', type: REG_DWORD, data: '0', errorAction: Ignore}
-  - !registryValue: {path: 'HKLM\SOFTWARE\Policies\Microsoft\Windows\DeviceGuard\Scenarios\HypervisorEnforcedCodeIntegrity', value: 'Enabled', type: REG_DWORD, data: '0', errorAction: Ignore}
-  - !registryValue: {path: 'HKLM\SOFTWARE\Policies\Microsoft\Windows\DeviceGuard\Scenarios\CredentialGuard', value: 'Enabled', type: REG_DWORD, data: '0', errorAction: Ignore}
+  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Control\DeviceGuard', value: 'EnableVirtualizationBasedSecurity', type: REG_DWORD, data: '0', errorAction: Ignore, option: profile-tiny}
+  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Control\DeviceGuard', value: 'HyperVVirtualizationBasedSecurityOptout', type: REG_DWORD, data: '1', errorAction: Ignore, option: profile-tiny}
+  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Control\DeviceGuard', value: 'RequirePlatformSecurityFeatures', type: REG_DWORD, data: '0', errorAction: Ignore, option: profile-tiny}
+  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Control\DeviceGuard\Scenarios\CredentialGuard', value: 'Enabled', type: REG_DWORD, data: '0', errorAction: Ignore, option: profile-tiny}
+  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Control\DeviceGuard\Scenarios\SystemGuard', value: 'Enabled', type: REG_DWORD, data: '0', errorAction: Ignore, option: profile-tiny}
+  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Control\DeviceGuard\Scenarios\KernelShadowStacks', value: 'Enabled', type: REG_DWORD, data: '0', errorAction: Ignore, option: profile-tiny}
+  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Control\Lsa', value: 'LsaCfgFlags', type: REG_DWORD, data: '0', errorAction: Ignore, option: profile-tiny}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Policies\Microsoft\Windows\DeviceGuard', value: 'EnableVirtualizationBasedSecurity', type: REG_DWORD, data: '0', errorAction: Ignore, option: profile-tiny}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Policies\Microsoft\Windows\DeviceGuard\Scenarios\HypervisorEnforcedCodeIntegrity', value: 'Enabled', type: REG_DWORD, data: '0', errorAction: Ignore, option: profile-tiny}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Policies\Microsoft\Windows\DeviceGuard\Scenarios\CredentialGuard', value: 'Enabled', type: REG_DWORD, data: '0', errorAction: Ignore, option: profile-tiny}
+
+  # ===============================================================
+  # 9. PROCESS AND RAM FLOOR
+  # Costs phone/nearby share, built-in VPN, the data usage page and
+  # folder sharing from this PC. A service that does not exist on a build
+  # is skipped by AME. Revert: PostInstall\3 Reverts\restore-lean-services.bat
+  # ===============================================================
+  # Phone and nearby share
+  - !service: {name: 'CDPSvc', operation: change, startup: 4, errorAction: Ignore}
+  - !service: {name: 'CDPUserSvc', operation: change, startup: 4, errorAction: Ignore}
+  # Built-in VPN
+  - !service: {name: 'RasMan', operation: change, startup: 4, errorAction: Ignore}
+  - !service: {name: 'SstpSvc', operation: change, startup: 4, errorAction: Ignore}
+  # Folder and printer sharing from this PC (connecting to other PCs still works)
+  - !service: {name: 'LanmanServer', operation: change, startup: 4, errorAction: Ignore}
+  # Data usage accounting
+  - !service: {name: 'DusmSvc', operation: change, startup: 4, errorAction: Ignore}
+  - !service: {name: 'Ndu', operation: change, startup: 4, errorAction: Ignore}
+  # Windows 11 background services
+  - !service: {name: 'InventorySvc', operation: change, startup: 4, errorAction: Ignore}
+  - !service: {name: 'whesvc', operation: change, startup: 4, errorAction: Ignore}
+  - !service: {name: 'WSAIFabricSvc', operation: change, startup: 4, errorAction: Ignore}
+
+  # Telemetry launchers: Windows starts taskkill instead, which simply exits
+  - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Image File Execution Options\CompatTelRunner.exe', value: 'Debugger', type: REG_SZ, data: '%SystemRoot%\System32\taskkill.exe', errorAction: Ignore}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Image File Execution Options\DeviceCensus.exe', value: 'Debugger', type: REG_SZ, data: '%SystemRoot%\System32\taskkill.exe', errorAction: Ignore}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Image File Execution Options\AggregatorHost.exe', value: 'Debugger', type: REG_SZ, data: '%SystemRoot%\System32\taskkill.exe', errorAction: Ignore}
+
+  # Force Store apps not to run in the background (2 = deny). Skipped when
+  # search is kept, because Start search is itself a Store app.
+  - !registryValue: {path: 'HKLM\SOFTWARE\Policies\Microsoft\Windows\AppPrivacy', value: 'LetAppsRunInBackground', type: REG_DWORD, data: '2', errorAction: Ignore, option: '!keep-search'}
+
+  # Game Bar presence writer process: only when Game Bar is being removed
+  - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\WindowsRuntime\ActivatableClassId\Windows.Gaming.GameBar.PresenceServer.Internal.PresenceWriter', value: 'ActivationType', type: REG_DWORD, data: '0', errorAction: Ignore, options: [profile-tiny, store-xbox-remove]}

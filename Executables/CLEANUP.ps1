@@ -263,7 +263,9 @@ $edgeSetupPaths = @(
 foreach ($pattern in $edgeSetupPaths) {
     $setup = Get-Item $pattern | Select-Object -First 1
     if ($setup) {
-        $proc = Start-Process $setup.FullName -ArgumentList '--uninstall --system-level --verbose-logging' -PassThru -NoNewWindow
+        # --force-uninstall: without it the uninstaller opens a survey web page, which pops up
+        # "no app associated" and "Internet Explorer 11 is no longer supported" dialogs.
+        $proc = Start-Process $setup.FullName -ArgumentList '--uninstall --system-level --verbose-logging --force-uninstall' -PassThru -NoNewWindow
         if (-not $proc.WaitFor(30000)) { $proc.Kill(); Write-Host "Edge uninstall timed out" }
     }
 }

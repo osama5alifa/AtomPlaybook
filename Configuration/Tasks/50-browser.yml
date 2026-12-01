@@ -6,41 +6,11 @@ actions:
 
   - !status: {status: 'Installing the selected browser...'}
 
-  # winget ships as Desktop App Installer and is preserved by every profile.
-  # If it is missing (stripped image), the step logs and continues - the
-  # browser can be installed later from the PostInstall toolkit.
-  - !powerShell:
-    command: |
-      if (-not (Get-Command winget -ErrorAction SilentlyContinue)) {
-          Write-Output 'AtomOS: winget is not available; browser install skipped.'
-          return
-      }
-      winget install --id Brave.Brave -e --silent --accept-package-agreements --accept-source-agreements --disable-interactivity
-    runas: currentUserElevated
-    errorAction: Ignore
-    option: browser-brave
-
-  - !powerShell:
-    command: |
-      if (-not (Get-Command winget -ErrorAction SilentlyContinue)) {
-          Write-Output 'AtomOS: winget is not available; browser install skipped.'
-          return
-      }
-      winget install --id Mozilla.Firefox -e --silent --accept-package-agreements --accept-source-agreements --disable-interactivity
-    runas: currentUserElevated
-    errorAction: Ignore
-    option: browser-firefox
-
-  - !powerShell:
-    command: |
-      if (-not (Get-Command winget -ErrorAction SilentlyContinue)) {
-          Write-Output 'AtomOS: winget is not available; browser install skipped.'
-          return
-      }
-      winget install --id Google.Chrome -e --silent --accept-package-agreements --accept-source-agreements --disable-interactivity
-    runas: currentUserElevated
-    errorAction: Ignore
-    option: browser-chrome
+  # Install-Browser.ps1 tries winget, then the vendor installer shipped in
+  # PostInstall, and records the result under HKLM\SOFTWARE\Project Atom.
+  - !run: {exeDir: true, exe: 'PowerShell.exe', args: '-NoProfile -ExecutionPolicy Bypass -File Install-Browser.ps1 -Browser brave', wait: true, runas: currentUserElevated, errorAction: Ignore, option: browser-brave}
+  - !run: {exeDir: true, exe: 'PowerShell.exe', args: '-NoProfile -ExecutionPolicy Bypass -File Install-Browser.ps1 -Browser firefox', wait: true, runas: currentUserElevated, errorAction: Ignore, option: browser-firefox}
+  - !run: {exeDir: true, exe: 'PowerShell.exe', args: '-NoProfile -ExecutionPolicy Bypass -File Install-Browser.ps1 -Browser chrome', wait: true, runas: currentUserElevated, errorAction: Ignore, option: browser-chrome}
 
   # Record the choice for AtomToolBox and for support triage.
   - !registryValue: {path: 'HKLM\SOFTWARE\Project Atom', value: 'Browser', type: REG_SZ, data: 'brave', errorAction: Ignore, option: browser-brave}

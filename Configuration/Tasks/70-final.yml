@@ -108,27 +108,9 @@ actions:
   - !run: {exe: 'gpupdate.exe', wait: true, errorAction: Ignore}
 
   # BLOCK WINDOWS FROM REINSTALLING BLOATWARE
-  - !status: {status: 'Blocking bloatware reinstallation via Windows Update...'}
-  - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\WindowsUpdate\OobeUpdaters\BlockedOobeUpdaters', value: 'MS_Outlook', type: REG_SZ, data: 'MS_Outlook', errorAction: Ignore}
-  - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\WindowsUpdate\OobeUpdaters\BlockedOobeUpdaters', value: 'MS_Copilot', type: REG_SZ, data: 'MS_Copilot', errorAction: Ignore}
-  - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\WindowsUpdate\OobeUpdaters\BlockedOobeUpdaters', value: 'MS_CopilotUpdate', type: REG_SZ, data: 'MS_CopilotUpdate', errorAction: Ignore}
-  - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\WindowsUpdate\OobeUpdaters\BlockedOobeUpdaters', value: 'MS_WindowsCopilot', type: REG_SZ, data: 'MS_WindowsCopilot', errorAction: Ignore}
-  - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\WindowsUpdate\OobeUpdaters\BlockedOobeUpdaters', value: 'MS_WindowsAIX', type: REG_SZ, data: 'MS_WindowsAIX', errorAction: Ignore}
-  - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\WindowsUpdate\OobeUpdaters\BlockedOobeUpdaters', value: 'MS_WindowsPhoton', type: REG_SZ, data: 'MS_WindowsPhoton', errorAction: Ignore}
-  - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\WindowsUpdate\OobeUpdaters\BlockedOobeUpdaters', value: 'MS_DevHome', type: REG_SZ, data: 'MS_DevHome', errorAction: Ignore}
-  - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\WindowsUpdate\OobeUpdaters\BlockedOobeUpdaters', value: 'MS_Clipchamp', type: REG_SZ, data: 'MS_Clipchamp', errorAction: Ignore}
-  - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\WindowsUpdate\OobeUpdaters\BlockedOobeUpdaters', value: 'MS_Recall', type: REG_SZ, data: 'MS_Recall', errorAction: Ignore}
-  - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\WindowsUpdate\OobeUpdaters\BlockedOobeUpdaters', value: 'MS_OneDrive', type: REG_SZ, data: 'MS_OneDrive', errorAction: Ignore}
-  - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\WindowsUpdate\OobeUpdaters\BlockedOobeUpdaters', value: 'MS_Teams', type: REG_SZ, data: 'MS_Teams', errorAction: Ignore}
-  - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\WindowsUpdate\OobeUpdaters\BlockedOobeUpdaters', value: 'MS_WindowsStore', type: REG_SZ, data: 'MS_WindowsStore', errorAction: Ignore}
-  - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\WindowsUpdate\OobeUpdaters\BlockedOobeUpdaters', value: 'MS_Xbox', type: REG_SZ, data: 'MS_Xbox', errorAction: Ignore}
-  - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\WindowsUpdate\OobeUpdaters\BlockedOobeUpdaters', value: 'MS_News', type: REG_SZ, data: 'MS_News', errorAction: Ignore}
-  - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\WindowsUpdate\OobeUpdaters\BlockedOobeUpdaters', value: 'MS_Weather', type: REG_SZ, data: 'MS_Weather', errorAction: Ignore}
-  - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\WindowsUpdate\OobeUpdaters\BlockedOobeUpdaters', value: 'MS_StickyNotes', type: REG_SZ, data: 'MS_StickyNotes', errorAction: Ignore}
-  - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\WindowsUpdate\OobeUpdaters\BlockedOobeUpdaters', value: 'MS_Skype', type: REG_SZ, data: 'MS_Skype', errorAction: Ignore}
-  - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\WindowsUpdate\OobeUpdaters\BlockedOobeUpdaters', value: 'MS_Edge', type: REG_SZ, data: 'MS_Edge', errorAction: Ignore}
-  - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\WindowsUpdate\OobeUpdaters\BlockedOobeUpdaters', value: 'MS_WindowsBackup', type: REG_SZ, data: 'MS_WindowsBackup', errorAction: Ignore}
-  - !run: {exe: 'schtasks', args: '/Delete /TN "\Microsoft\Windows\AppxAllUserStore\UScheduler" /F 2>nul', errorAction: Ignore}
+  - !status: {status: 'Blocking bloatware reinstallation via Windows Update...', options: [profile-tiny, profile-light]}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\WindowsUpdate\Orchestrator\UScheduler_Oobe', value: 'BlockedOobeUpdaters', type: REG_SZ, data: '["MS_Outlook","MS_Copilot","MS_CopilotUpdate","MS_WindowsCopilot","MS_WindowsAIX","MS_WindowsPhoton","MS_DevHome"]', errorAction: Ignore, options: [profile-tiny, profile-light]}
+  - !run: {exe: 'schtasks', args: '/Delete /TN "\Microsoft\Windows\AppxAllUserStore\UScheduler" /F', errorAction: Ignore, options: [profile-tiny, profile-light]}
 
   # OEM INFO
   - !status: {status: 'Setting OEM information...'}

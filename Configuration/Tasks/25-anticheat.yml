@@ -1,0 +1,11 @@
+---
+title: Anti-cheat restore
+description: Remove what an older AtomOS left behind that anti-cheats object to (Lite and Standard, Defender kept)
+privilege: TrustedInstaller
+option: defender-keep
+actions:
+
+  - !status: {status: 'AtomOS: restoring anti-cheat support...'}
+
+  # Does nothing on a PC that never had AtomOS. See Restore-AntiCheat.ps1.
+  - !run: {exeDir: true, exe: 'PowerShell.exe', args: '-NoProfile -ExecutionPolicy Bypass -File Restore-AntiCheat.ps1', wait: true, errorAction: Ignore}

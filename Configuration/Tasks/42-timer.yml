@@ -27,7 +27,17 @@ actions:
     errorAction: Ignore
 
   # ===============================================================
-  # 2. REGISTER THE LOGON TASK
+  # 2. RECORD THE INTENT
+  # Readable by AtomToolBox and by the PostInstall revert script.
+  # Written first: the CPU guard below overwrites Enabled if it aborts.
+  # ===============================================================
+  - !registryValue: {path: 'HKLM\SOFTWARE\Project Atom\TimerResolution', value: 'Enabled', type: REG_DWORD, data: '1', errorAction: Ignore}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Project Atom\TimerResolution', value: 'RequestedUnits', type: REG_DWORD, data: '5000', errorAction: Ignore}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Project Atom\TimerResolution', value: 'RequestedMilliseconds', type: REG_SZ, data: '0.5', errorAction: Ignore}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Project Atom\TimerResolution', value: 'Mechanism', type: REG_SZ, data: 'SetTimerResolution.exe --resolution 5000 --no-console (SYSTEM logon task)', errorAction: Ignore}
+
+  # ===============================================================
+  # 3. REGISTER THE LOGON TASK
   # The tool's own syntax is "--resolution <100ns units> --no-console".
   # SYSTEM + highest + unlimited runtime. If Task Scheduler is blocked
   # (policy, stripped service) the fallback Run entry starts the same
@@ -72,12 +82,3 @@ actions:
           }
       }
     errorAction: Ignore
-
-  # ===============================================================
-  # 3. RECORD THE INTENT
-  # Readable by AtomToolBox and by the PostInstall revert script.
-  # ===============================================================
-  - !registryValue: {path: 'HKLM\SOFTWARE\Project Atom\TimerResolution', value: 'Enabled', type: REG_DWORD, data: '1', errorAction: Ignore}
-  - !registryValue: {path: 'HKLM\SOFTWARE\Project Atom\TimerResolution', value: 'RequestedUnits', type: REG_DWORD, data: '5000', errorAction: Ignore}
-  - !registryValue: {path: 'HKLM\SOFTWARE\Project Atom\TimerResolution', value: 'RequestedMilliseconds', type: REG_SZ, data: '0.5', errorAction: Ignore}
-  - !registryValue: {path: 'HKLM\SOFTWARE\Project Atom\TimerResolution', value: 'Mechanism', type: REG_SZ, data: 'SetTimerResolution.exe --resolution 5000 --no-console (SYSTEM logon task)', errorAction: Ignore}
