@@ -36,3 +36,22 @@ actions:
   # ===============================================================
   - !registryValue: {path: 'HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\BackgroundAccessApplications', value: 'GlobalUserDisabled', type: REG_DWORD, data: '0', errorAction: Ignore}
   - !registryValue: {path: 'HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\Search', value: 'BackgroundAppGlobalToggle', type: REG_DWORD, data: '1', errorAction: Ignore}
+
+  # ===============================================================
+  # SEARCH APP PACKAGES
+  # An earlier run with Search unticked removed the search packages
+  # (30-toggles). The program files stay in C:\Windows\SystemApps, so register
+  # them again when they are missing. Nothing happens if they are present.
+  # ===============================================================
+  - !powerShell:
+    command: |
+      $apps = Join-Path $env:SystemRoot 'SystemApps'
+      foreach ($dir in @(Get-ChildItem -LiteralPath $apps -Directory -ErrorAction SilentlyContinue | Where-Object { $_.Name -like 'Microsoft.Windows.Search_*' -or $_.Name -like 'MicrosoftWindows.Client.CBS_*' })) {
+          $name = ($dir.Name -split '_')[0]
+          $manifest = Join-Path $dir.FullName 'AppxManifest.xml'
+          if ((Test-Path -LiteralPath $manifest) -and -not (Get-AppxPackage -Name $name -ErrorAction SilentlyContinue)) {
+              Add-AppxPackage -DisableDevelopmentMode -Register $manifest -ErrorAction SilentlyContinue
+          }
+      }
+    runas: currentUserElevated
+    errorAction: Ignore

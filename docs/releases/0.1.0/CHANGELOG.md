@@ -57,6 +57,6 @@ These apply to fresh installations. An upgraded PC keeps old values.
 
 ## 8. Search and toolkit
 
-- New `31-search.yml`, called from `main.yml` when Search is ticked and always on Standard: `WSearch`, `UserDataSvc`, `UnistoreSvc`, `PimIndexMaintenanceSvc`, `CDPSvc`, `CDPUserSvc`, `WpnService` and `WpnUserService` go back to the Windows startup type; the `SearchHost.exe` block of an earlier run is deleted; the background apps setting is turned back on.
+- New `31-search.yml`, called from `main.yml` when Search is ticked and always on Standard: `WSearch`, `UserDataSvc`, `UnistoreSvc`, `PimIndexMaintenanceSvc`, `CDPSvc`, `CDPUserSvc`, `WpnService` and `WpnUserService` go back to the Windows startup type; the `SearchHost.exe` block of an earlier run is deleted; the background apps setting is turned back on; the Search app packages are registered again from `C:\Windows\SystemApps` if an earlier run removed them.
 - `16-ui.yml`: the taskbar shows the search icon when search is kept.
 - `PostInstall`: `AtomToolBox-Setup-0.2.5.exe` removed, `AtomToolBox (GitHub).url` added. `Executables\Install-AtomToolBox.ps1` removed (no action ran it). `60-postinstall.yml`: progress text changed.

@@ -77,7 +77,7 @@ Counts cover `main.yml` and the task files on 2026-12-01.
 | `!appx` (181) | Removes packages or clears their cache | Errors ignored | None | None |
 | `!registryKey` (74) | Adds or deletes a key | Errors ignored | None | None |
 | `!run` (45) | Starts a program or script | Errors ignored | None in the playbook | None |
-| `!powerShell` (41) | Runs inline PowerShell | Errors ignored | None in the playbook | None |
+| `!powerShell` (42) | Runs inline PowerShell | Errors ignored | None in the playbook | None |
 | `!taskKill` (37) | Stops processes | Errors ignored | None | None |
 | `!scheduledTask` (23) | Deletes a task or task folder | Errors ignored | None | None |
 | `!cmd` (15) | Runs a command line | Errors ignored | None. `weight` only sets progress size | None |
@@ -172,7 +172,7 @@ The file `40-networking` writes the value `DisableSMB1`. Whether Windows reads t
 | `21-light` | Blocks the old Help window, restores a few services, enables long file paths, keeps restore points and shadow copies off, turns hibernation off, Game Bar background recording off, deferred update policy, crash settings |
 | `22-standard` | Blocks the old Help window, restores service startup types, elevation prompts, System Restore and crash settings. Writes no power settings |
 | `30-toggles` | Bluetooth, printing and search, as in [01 §5](01_PRODUCT.md#5-options-and-their-effects) |
-| `31-search` | Runs when Search is ticked, and always on Standard. Sets `WSearch` to Automatic and the services Start search relies on to their Windows startup type: `UserDataSvc`, `UnistoreSvc`, `PimIndexMaintenanceSvc` (Manual), `CDPSvc`, `CDPUserSvc`, `WpnService`, `WpnUserService` (Automatic). Deletes the `SearchHost.exe` block left by an earlier run. Turns the background apps setting back on, because Start search is a Store app. Cause of the earlier failure not confirmed on a live system |
+| `31-search` | Runs when Search is ticked, and always on Standard. Sets `WSearch` to Automatic and the services Start search relies on to their Windows startup type: `UserDataSvc`, `UnistoreSvc`, `PimIndexMaintenanceSvc` (Manual), `CDPSvc`, `CDPUserSvc`, `WpnService`, `WpnUserService` (Automatic). Deletes the `SearchHost.exe` block left by an earlier run. Turns the background apps setting back on, because Start search is a Store app. Registers the Search app packages again from `C:\Windows\SystemApps` if an earlier run with Search unticked removed them. Cause of the earlier failure not confirmed on a live system |
 | `19-wallpaper` | Runs `WALLPAPER-APPLY.ps1` and turns off Spotlight |
 | `42-timer` | Copies `SetTimerResolution.exe` to `C:\Windows\Atom`, registers a SYSTEM logon task that requests 0.5 ms (a `Run` entry if the task cannot be registered), starts it, and removes it if it uses more than 5% of total CPU. How far one program's request affects others depends on the Windows version; not verified |
 | `60-postinstall` | Copies the toolkit to the Desktop |
