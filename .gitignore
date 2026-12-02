@@ -26,3 +26,9 @@ __pycache__/
 # Local helpers
 build.bat
 validate.bat
+
+# Local assistant instructions (holds a local path)
+CLAUDE.md
+
+# Old documents: kept on this PC only, never uploaded
+docs/archive/

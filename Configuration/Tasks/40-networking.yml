@@ -74,10 +74,10 @@ actions:
   - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Services\LanmanServer\Parameters', value: 'AutoShareWks', type: REG_DWORD, data: '0', errorAction: Ignore}
 
   # SYSTEM BEHAVIOR
-  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Control', value: 'WaitToKillServiceTimeout', type: REG_SZ, data: '2000', errorAction: Ignore}
-  - !registryValue: {path: 'HKCU\Control Panel\Desktop', value: 'WaitToKillAppTimeout', type: REG_SZ, data: '2000', errorAction: Ignore}
-  - !registryValue: {path: 'HKCU\Control Panel\Desktop', value: 'HungAppTimeout', type: REG_SZ, data: '1000', errorAction: Ignore}
-  - !registryValue: {path: 'HKCU\Control Panel\Desktop', value: 'AutoEndTasks', type: REG_SZ, data: '1', errorAction: Ignore}
+  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Control', value: 'WaitToKillServiceTimeout', type: REG_SZ, data: '2000', errorAction: Ignore, options: [profile-tiny, profile-standard]}
+  - !registryValue: {path: 'HKCU\Control Panel\Desktop', value: 'WaitToKillAppTimeout', type: REG_SZ, data: '2000', errorAction: Ignore, options: [profile-tiny, profile-standard]}
+  - !registryValue: {path: 'HKCU\Control Panel\Desktop', value: 'HungAppTimeout', type: REG_SZ, data: '1000', errorAction: Ignore, options: [profile-tiny, profile-standard]}
+  - !registryValue: {path: 'HKCU\Control Panel\Desktop', value: 'AutoEndTasks', type: REG_SZ, data: '1', errorAction: Ignore, options: [profile-tiny, profile-standard]}
   - !registryValue: {path: 'HKCU\Control Panel\Desktop', value: 'MenuShowDelay', type: REG_SZ, data: '0', errorAction: Ignore}
   - !registryValue: {path: 'HKCU\Control Panel\Desktop', value: 'LowLevelHooksTimeout', type: REG_DWORD, data: '1000', errorAction: Ignore}
   - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Control\ContentIndex', value: 'StartupDelay', type: REG_DWORD, data: '0', errorAction: Ignore}

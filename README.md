@@ -2,131 +2,154 @@
 
 <img src="https://pub-9bfd8baebd2648a7918dc48ef27bafd0.r2.dev/Banner4.png" alt="AtomOS" width="100%" />
 
-**Windows, rebuilt for latency.**
-
-[![Version](https://img.shields.io/badge/version-0.1.0-2f81f7?style=for-the-badge)](../../releases)
-[![Windows](https://img.shields.io/badge/Windows-10%20%7C%2011-0078D6?style=for-the-badge&logo=windows)](https://www.microsoft.com/windows)
-[![AME Wizard](https://img.shields.io/badge/AME%20Wizard-compatible-F59E0B?style=for-the-badge)](https://ameliorated.io)
-[![Builds](https://img.shields.io/badge/supported%20builds-20-22C55E?style=for-the-badge)](#supported-builds)
-[![License](https://img.shields.io/badge/license-MIT-8B5CF6?style=for-the-badge)](LICENSE)
-
-[Download](../../releases) · [Full tweak reference](docs/README.md) · [Documentation](https://www.atom-os.com/docs) · [Website](https://www.atom-os.com/) · [Issues](../../issues)
-
 </div>
 
----
+# Atom Playbook
 
-AtomOS is an [AME Wizard](https://ameliorated.io) playbook for Windows 10 and 11. It removes the bloat Windows ships with, cuts the background services, and holds the system timer at 0.5 ms so frame times stay consistent.
+Atom Playbook (`AtomOS`) is an AME Wizard playbook for Windows 10 and 11, for people who want a lighter, lower-latency PC, mainly for games. It removes preinstalled apps, OneDrive and Microsoft Edge, turns off background services and telemetry, and applies performance settings. Much of this is permanent. Read [Caveats](#6-caveats) first.
 
-## What it does
+| Fact | Value |
+|---|---|
+| Version | `0.1.0`, 2026-12-01 |
+| Platform | Windows 10 and 11, x64, 20 supported builds from 19044 to 28000 |
+| Stack | AME Wizard playbook: XML manifest, YAML task files, Windows PowerShell 5.1, batch and registry files |
+| Licence | [MIT](LICENSE) |
+| Download | [GitHub releases](https://github.com/osama5alifa/AtomPlaybook/releases) · [Website](https://www.atom-os.com/) |
+| Docs | [Index](docs/README.md) · [Product](docs/01_PRODUCT.md) · [Architecture](docs/02_ARCHITECTURE_AND_CORE.md) · [Operations](docs/03_BUILD_AND_OPERATIONS.md) · [Changelog](CHANGELOG.md) |
 
-- Makes Windows lighter and faster.
-- Removes apps and services most people never use.
-- Turns off telemetry, ads and Copilot.
-- Gives you three levels: Tiny, Lite and Standard.
-- Works on Windows 10 and Windows 11.
-- Changes can be undone.
+## 1. How it works
 
-## Profiles
+1. You open the `.apbx` in [AME Wizard](https://ameliorated.io). The wizard checks the build and the requirements.
+2. You pick a profile, a browser, the features to keep, and what happens to the Store, Xbox and Defender.
+3. The playbook runs its task files with TrustedInstaller rights. Failed actions are skipped without a message.
+4. It writes `C:\AtomOS-Report.txt`, and the PC restarts.
+
+## 2. What it does
+
+- **Three profiles:** Tiny, Lite (default) and Standard.
+- **Actions:** 1102 actions in `main.yml` and 24 task files ([full list](docs/reference/ACTIONS.md)).
+- **Services:** sets or removes 182 services ([table](docs/reference/SERVICES.md)).
+- **Apps:** removes packages by name pattern, plus OneDrive and Edge on every profile.
+- **Privacy:** turns off telemetry, advertising ID, suggestions, location, activity history and Copilot.
+- **Latency (Tiny, Lite):** 0.5 ms timer program, scheduler, power, graphics and network settings.
+- **Disk:** disables reserved storage, cleans up, compresses system files on Tiny and Lite.
+- **Toolkit:** copies manual tools and revert scripts to the Desktop.
 
 | | **Tiny** | **Lite** (default) | **Standard** |
 | --- | --- | --- | --- |
-| **Intent** | Dedicated gaming box | Daily driver | Clean Windows |
-| Telemetry and ads | removed | removed | removed |
-| Defender | **removed** (drivers included) | your choice | your choice |
-| Store and Xbox | **removed** | your choice | your choice |
-| Microsoft Edge | removed | removed | removed |
-| Search / Bluetooth / Printing | removed unless ticked | removed unless ticked | kept |
-| Windows Update | **frozen** | paused, servicing intact | untouched |
-| Timer daemon (0.5 ms) | yes | yes | no |
-| VBS / Memory Integrity | **off** | kept | kept |
+| Intent | Dedicated gaming box | Daily driver | Clean Windows |
+| Defender | removed | your choice | your choice |
+| Store and Xbox | removed | your choice | your choice |
+| Windows Update | removed permanently | notify, deferred | Windows default |
 | Anti-cheat games (Valorant, FACEIT) | not supported | with Keep Defender | with Keep Defender |
-| Hypervisor | **off** | available | available |
-| CPU mitigations | **off** | on | on |
-| Pagefile | **disabled** | system managed | system managed |
-| Hibernation | **off** | **off** | untouched |
-| WinRE | **removed** | kept | kept |
-| Restore points | off | off | existing ones deleted |
-| Built-in VPN, nearby share, phone link | off | off | kept |
-| Sharing this PC's files, data usage page | off | off | kept |
-| Notification services | off | off | on |
-| WordPad, IE mode, PowerShell ISE | **removed** | kept | kept |
-| Reserved storage | off | off | off |
+| 0.5 ms timer | yes | yes | no |
+| Virtualization-based security | off | Windows default | Windows default |
+| Paging file | none | Windows managed | Windows managed |
+| Recovery environment | removed | kept | kept |
 | Compression | CompactOS + LZX | CompactOS | none |
-| UAC | silent | silent | Windows default |
 
-Tiny is the extreme tier and is not supported. It is also the only profile that removes the pagefile and the recovery environment, both of which are deliberate, documented trades.
+Every row: [profile comparison](docs/reference/PROFILE_COMPARISON.md). Tiny is the extreme tier and is not supported.
 
-Tiny also deletes the staged component payload of every app it removes (WinSxS, WindowsApps, AppRepository) and drops the update rollback copies. That is where Windows 11 keeps the extra gigabytes. Restoring them needs a repair install.
+## 3. What it never does
 
-## Supported builds
+- It never removes App Installer (winget).
+- It never installs AtomToolBox by itself. The installer is placed on the Desktop.
+- It never turns off virtualization-based security, Memory Integrity, the hypervisor or CPU mitigations on Lite or Standard.
+- It never uses its own kernel driver (`UseKernelDriver` is `false`).
+- It never creates a backup of your files before it deletes them.
 
-20 builds, `19044` through `28000`.
+## 4. Options
 
-| Family | Builds |
+| Option | Default | Effect |
+|---|---|---|
+| Profile: Tiny, Lite, Standard | Lite | How much is removed and changed |
+| Browser: None, Brave, Firefox, Chrome | Brave | Installs the browser silently. Edge is removed in every case |
+| Keep Bluetooth | Unticked | Unticked turns Bluetooth off on Tiny and Lite |
+| Keep Printing | Unticked | Unticked turns printing and scanning off on Tiny and Lite |
+| Keep Windows Search | Unticked | Unticked turns search off on Tiny and Lite |
+| Store and Xbox: Keep, Remove | Keep | Tiny always removes them |
+| Defender: Keep, Remove | Keep | Tiny always removes it |
+
+Details and undo: [01 §5](docs/01_PRODUCT.md#5-options-and-their-effects).
+
+## 5. Requirements and install
+
+**Requirements**
+
+- Windows 10 or 11, x64, on a [supported build](docs/02_ARCHITECTURE_AND_CORE.md#71-supported-builds).
+- AME Wizard.
+- An internet connection, the Windows Security protection toggles switched off, no third-party antivirus, and the PC plugged in.
+- No pending reboot or Windows updates.
+- A backup of your files, or a virtual machine snapshot.
+- For anti-cheat games: TPM 2.0, Secure Boot, virtualization and IOMMU enabled in the BIOS, as the game requires.
+
+**Install**
+
+1. Back up your files. A fresh Windows installation or a snapshot is recommended.
+2. Install Windows updates and restart.
+3. Open AME Wizard and drag in the `.apbx`.
+4. Choose your options and start. Keep the window open. Tiny takes longest because of its compression pass.
+5. After the restart, read `C:\AtomOS-Report.txt`.
+
+Upgrading from 0.0.9: see [01 §4.6](docs/01_PRODUCT.md#46-upgrading-from-009).
+
+## 6. Caveats
+
+These apply to **every profile** unless stated otherwise.
+
+| Warning | Detail |
 | --- | --- |
-| Windows 10 21H2 / 22H2 | `19044`, `19045` |
-| Windows 11 21H2 | `22000` |
-| Windows 11 22H2 | `22621`, `22631` |
-| Windows 11 23H2 | `23620` |
-| Windows 11 24H2 | `26100` |
-| Windows 11 25H2 | `26200` |
-| **Windows 11 26H2** | **`26300`** |
-| Windows 11 26H1 and insiders | `27000` – `28000` |
+| **OneDrive files are deleted** | The `OneDrive` folder in every user profile under `C:\Users` is deleted permanently, without the Recycle Bin. Anything not uploaded is lost. If OneDrive backup moved Desktop, Documents or Pictures into that folder, those go too. Copy your files elsewhere first |
+| **Restore points are deleted** | All shadow copies and restore points are removed |
+| **Old Windows and caches are deleted** | `Windows.old`, installer package cache (repair or uninstall of some runtimes and developer tools may fail), event logs, temporary files and update caches |
+| **Apps are removed by name pattern** | Includes installed apps whose package name matches, for example Spotify, Disney, Teams, Terminal, and anything containing `Widget` or `Copilot`. On Tiny and Lite with Search unticked, also anything containing `AI.` (this includes OpenAI apps) |
+| **Pinned items and shortcuts are cleared** | Taskbar pins, jump lists, recent items, and a list of Start menu shortcuts including Office |
+| **Microsoft Edge is removed** | Even if you choose no other browser |
+| **System identity is changed** | Registered owner and manufacturer become "Project Atom" and drive C: is renamed |
+| **Tiny is destructive** | No Defender, Store, paging file or recovery environment, and Windows Update is removed permanently. Windows component files are deleted. Going back needs a Windows reinstall |
+| **Security is reduced** | Elevation prompts are silent on Tiny and Lite. Tiny also turns off CPU mitigations and virtualization-based security. Removing Defender cannot be undone by the playbook |
 
-Windows 11 26H1 (build 28000) is a separate device-scoped release and is supported as its own branch.
+- There is no full uninstall. Some changes have [revert scripts](docs/01_PRODUCT.md#72-revert-scripts).
+- Upgrades from 0.0.9 and anti-cheat games are not verified. See [VERIFICATION](docs/releases/0.1.0/VERIFICATION.md).
+- The cleanup script does not wait for several programs it starts. See [02 §4.1](docs/02_ARCHITECTURE_AND_CORE.md#41-cleanupps1).
 
-## Requirements
+## 7. Build and layout
 
-- Windows 10 or Windows 11 on a supported build, x64
-- [AME Wizard](https://ameliorated.io)
-- An internet connection (the browser step uses winget, then the vendor installer)
-- For anti-cheat games: TPM 2.0, Secure Boot, virtualization and IOMMU enabled in the BIOS, as the game requires
-- No pending reboot or pending Windows updates
-- A backup, or a VM snapshot
-
-## Install
-
-1. Back up, or take a VM snapshot.
-2. Install [AME Wizard](https://ameliorated.io).
-3. Drag the `.apbx` in, pick a profile, and wait (Tiny adds a 30-60 minute LZX pass).
-4. Reboot, then read `C:\AtomOS-Report.txt`.
-
-The `.apbx` is a zip archive with the password `malte`, an AME convention rather than a secret. You can open it and read every YAML file before running it.
-
-## Build
-
-`validate.bat` runs `tools\check-options.ps1`. `build.bat` checks and then packs the `.apbx` with 7-Zip. `tools\measure.ps1` records processes, RAM and disk on an installed system.
-
-## Upgrading from 0.0.9
-
-0.1.0 can be applied on top of 0.0.9. It does not switch back on what 0.0.9 removed or turned off, with one exception: on Lite or Standard with Keep Defender, the settings that block anti-cheats are removed. A PC that ran Tiny should be reinstalled before using it for anti-cheat games.
-
-## Verify
-
-Every run writes `C:\AtomOS-Report.txt` before the final restart:
-
-```
-Reserved storage   : DISABLED
-Pagefile           : ABSENT
-WinRE              : DISABLED
-CompactOS          : ALWAYS
-Edge               : absent
-OneDrive setup     : absent
-Copilot packages   : 0
-App Installer      : present
-winget             : yes
-Atom tasks         : 1
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File tools\build_apbx.ps1
 ```
 
-Anything reading `PRESENT`, `still enabled` or `not set` names the step that did not land.
+The build runs the check first and replaces an existing package of the same version. See [03](docs/03_BUILD_AND_OPERATIONS.md).
 
-## Rollback
+| Path | Contents |
+|---|---|
+| `playbook.conf` | Version, supported builds, requirements, wizard pages |
+| `Configuration\` | `main.yml` and the task files |
+| `Executables\` | PowerShell and batch scripts used by the actions |
+| `PostInstall\` | Toolkit copied to the Desktop |
+| `Images\` | Wizard icons and wallpaper |
+| `tools\` | Check, build and measurement scripts |
+| `docs\` | Documentation |
 
-Scripts in `PostInstall\3 Reverts\` undo common changes. `restore-lean-services.bat` brings back VPN, nearby share, sharing, notifications, background apps, search, restore and hibernation; `uncompact.bat` undoes compression; `timer.bat` removes the timer daemon. `PostInstall\0 Start\10 Enable Paging File...bat` restores the pagefile. Defender removal needs a repair install.
+## 8. Release files
 
-## License
+| File | Size | SHA-256 |
+|---|---|---|
+| `AtomPlayBookv0.1.0.apbx` | 135093290 | `20c8c484df074db463ab7bae455ca86d8698cdab1654e444466f61db6ebfa780` |
 
-[MIT](LICENSE). Not affiliated with Microsoft or Ameliorated LLC. Windows is a trademark of Microsoft Corporation.
+This file was built on 2026-12-01 22:54 and matches the source in this repository. Details: [VERIFICATION](docs/releases/0.1.0/VERIFICATION.md).
 
-Credits: [AME Wizard](https://ameliorated.io), [7-Zip](https://7-zip.org/), and AtomToolBox.
+## 9. Troubleshooting
+
+| Problem | Fix |
+|---|---|
+| The wizard refuses to start | Meet the requirements in §5 |
+| No browser after installation | Check `BrowserInstall` under `HKLM\SOFTWARE\Project Atom`, then run an installer from `PostInstall\4 Essentials\Browsers Installers` |
+| Network icon or Wi-Fi does not work | Run `Fix Network Icon (Enable Network Services).bat` or `Fix WiFi.bat` in `PostInstall\3 Reverts` |
+| VPN, folder sharing or notifications are missing | Run `restore-lean-services.bat` |
+| Crashes on Tiny when memory is full | Run the paging file script in `PostInstall\0 Start` |
+| An anti-cheat game does not start | Not possible on Tiny. On Lite or Standard check Keep Defender and the BIOS settings |
+
+[Issues](https://github.com/osama5alifa/AtomPlaybook/issues)
+
+Not affiliated with Microsoft or Ameliorated LLC. Windows is a trademark of Microsoft Corporation. Credits: [AME Wizard](https://ameliorated.io), [7-Zip](https://7-zip.org/) and AtomToolBox.
