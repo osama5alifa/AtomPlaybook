@@ -10,6 +10,7 @@ Applies to version `0.1.0`.
 | Removed | The service entry is deleted |
 | unchanged | The playbook does not touch it |
 | ... if ... | Depends on a wizard choice. Otherwise unchanged |
+| A (B if ...) | A, or B when the choice is made |
 
 A service that does not exist on your build is skipped. Windows ignores capitals in service names.
 Five services appear twice in the task files with different capitals, so there are 187 spellings for 182 services.
@@ -46,8 +47,8 @@ The one difference is `SysMain` on Lite: a PowerShell action switches it back on
 | `bthserv` | Bluetooth support | Disabled if Bluetooth unticked | Disabled if Bluetooth unticked | unchanged |
 | `camsvc` | Camera and microphone permission service | Manual | Manual | Manual |
 | `cbdhsvc` | Clipboard history and sync | Disabled | Disabled | Disabled |
-| `CDPSvc` | Connected devices (nearby share, phone) | Disabled | Disabled | unchanged |
-| `CDPUserSvc` | Connected devices per user | Disabled | Disabled | unchanged |
+| `CDPSvc` | Connected devices (nearby share, phone) | Disabled (Automatic if Search ticked) | Disabled (Automatic if Search ticked) | Automatic |
+| `CDPUserSvc` | Connected devices per user | Disabled (Automatic if Search ticked) | Disabled (Automatic if Search ticked) | Automatic |
 | `ClipSVC` | Store client licenses | Manual | Manual if Store removed | Manual |
 | `CloudBackupRestoreSvc` | Cloud backup and restore | Disabled | Disabled | Disabled |
 | `CloudIdSvc` | Cloud identity | Disabled | Disabled | Disabled |
@@ -110,7 +111,7 @@ The one difference is `SysMain` on Lite: a PowerShell action switches it back on
 | `PenService` | Pen service | Disabled | Disabled | Disabled |
 | `perceptionsimulation` | Perception simulation | Disabled | Disabled | Disabled |
 | `PhoneSvc` | Phone service | Disabled | Disabled | Disabled |
-| `PimIndexMaintenanceSvc` | Contact data indexing | Disabled | Disabled | Disabled |
+| `PimIndexMaintenanceSvc` | Contact data indexing | Disabled (Manual if Search ticked) | Disabled (Manual if Search ticked) | Manual |
 | `pla` | Performance logs and alerts | Disabled | Disabled | Disabled |
 | `PNRPsvc` | Peer name resolution | Disabled | Disabled | Disabled |
 | `PrintDeviceConfigurationService` | Printer configuration | Disabled if Printing unticked | Disabled if Printing unticked | unchanged |
@@ -163,9 +164,9 @@ The one difference is `SysMain` on Lite: a PowerShell action switches it back on
 | `tzautoupdate` | Automatic time zone | Disabled | Disabled | Disabled |
 | `uhssvc` | Update health tools | Removed | unchanged | unchanged |
 | `UmRdpService` | Remote Desktop port redirector | Disabled | Disabled | Disabled |
-| `UnistoreSvc` | User data storage | Disabled | Disabled | Disabled |
+| `UnistoreSvc` | User data storage | Disabled (Manual if Search ticked) | Disabled (Manual if Search ticked) | Manual |
 | `usbprint` | USB printer driver | Disabled if Printing unticked | Disabled if Printing unticked | unchanged |
-| `UserDataSvc` | User data access | Disabled | Disabled | Disabled |
+| `UserDataSvc` | User data access | Disabled (Manual if Search ticked) | Disabled (Manual if Search ticked) | Manual |
 | `UsoSvc` | Update orchestrator | Removed | unchanged | Automatic |
 | `VacSvc` | Mixed reality audio | Disabled | Disabled | Disabled |
 | `VaultSvc` | Credential manager | Manual | Manual | Manual |
@@ -194,10 +195,10 @@ The one difference is `SysMain` on Lite: a PowerShell action switches it back on
 | `WMPNetworkSvc` | Media Player network sharing | Disabled | Disabled | Disabled |
 | `WpcMonSvc` | Parental controls | Disabled | Disabled | Disabled |
 | `WPDBusEnum` | Portable device enumerator | Disabled | Disabled | Disabled |
-| `WpnService` | Notification platform | Disabled | Disabled | unchanged |
-| `WpnUserService` | Per-user notifications | Disabled | Disabled | unchanged |
+| `WpnService` | Notification platform | Disabled (Automatic if Search ticked) | Disabled (Automatic if Search ticked) | Automatic |
+| `WpnUserService` | Per-user notifications | Disabled (Automatic if Search ticked) | Disabled (Automatic if Search ticked) | Automatic |
 | `WSAIFabricSvc` | Windows AI fabric | Disabled | Disabled | unchanged |
-| `WSearch` | Windows Search indexing | Disabled if Search unticked | Disabled if Search unticked | unchanged |
+| `WSearch` | Windows Search indexing | Disabled (Automatic if Search ticked) | Disabled (Automatic if Search ticked) | Automatic |
 | `WSService` | Windows Store service (older builds) | Disabled | Disabled if Store removed | Disabled if Store removed |
 | `wuauserv` | Windows Update | Removed | unchanged | Manual |
 | `XblAuthManager` | Xbox sign-in | Disabled | Disabled if Store removed | Disabled if Store removed |

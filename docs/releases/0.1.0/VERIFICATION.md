@@ -2,16 +2,18 @@
 
 | Item | Value |
 |---|---|
-| File | `AtomPlayBookv0.1.0.apbx` (repository root, ignored by git; published on the GitHub releases page) |
-| Size | 135093290 |
-| SHA-256 | `20c8c484df074db463ab7bae455ca86d8698cdab1654e444466f61db6ebfa780` |
-| Built | 2026-12-01 22:54 (file time) |
+| File | `AtomPlayBookv0.1.0.apbx` (repository root, ignored by git) |
+| Size | Not recorded: rebuild pending |
+| SHA-256 | Not recorded: rebuild pending |
+| Built | Rebuild pending |
 | Signed | no |
 | Antivirus scan | not run |
 
+The package built on 2026-12-01 22:54 (135093290 bytes, SHA-256 `20c8c484df074db463ab7bae455ca86d8698cdab1654e444466f61db6ebfa780`) is older than the source. It lacks the Keep Search fix and still holds the AtomToolBox installer. Replace this table and the checks below after the next build.
+
 ## Passed
 
-Run on 2026-12-02 against the file above.
+Run on 2026-12-02 against the 22:54 package, which matched the source of that time.
 
 | Check | Result |
 |---|---|
@@ -50,6 +52,7 @@ The cause of the `BITS` differences was not found.
 
 ## Not verified
 
+- Keep Windows Search on a live system: search with Search ticked on Tiny and Lite, and on Standard. The cause of the reported failure is not confirmed; `31-search.yml` is based on the code only.
 - Tiny RAM and process figures at 10 minutes or more after boot.
 - Upgrade from 0.0.9.
 - Anti-cheat games on real hardware.

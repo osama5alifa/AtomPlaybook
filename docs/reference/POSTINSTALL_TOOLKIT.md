@@ -65,11 +65,11 @@ Scripts in this folder can undo the playbook's safety limits. For example `BCDEd
 
 What each script restores is in [01 §7](../01_PRODUCT.md#7-reports-state-and-undo).
 
-## 6. `4 Essentials`, `Advanced` and the installer
+## 6. `4 Essentials`, `Advanced` and the AtomToolBox shortcut
 
 | Item | What it is |
 | --- | --- |
 | `4 Essentials\Browsers Installers` | Browser installers. `Brave.exe` and `Google Chrome.exe` are the winget fallback |
 | `Advanced\PowerPlans` | Power plan files (`.pow`) and a script to import them by double-click |
 | `Advanced\TimerResolution` | Global timer registry file, timer program, sleep measuring tool, benchmark script, notes and a latency checker |
-| `AtomToolBox-Setup-0.2.5.exe` | AtomToolBox installer. Not installed automatically |
+| `AtomToolBox (GitHub).url` | Internet shortcut to https://github.com/osama5alifa/AtomToolBox. The playbook does not install AtomToolBox |

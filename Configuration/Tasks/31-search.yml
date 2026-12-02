@@ -1,0 +1,38 @@
+---
+title: Keep Windows Search working
+description: Search kept (ticked on Tiny and Lite, always on Standard) - turn the search services back on and undo earlier search blocks
+privilege: TrustedInstaller
+actions:
+
+  - !status: {status: 'Keeping Windows Search working...'}
+
+  # ===============================================================
+  # SERVICES
+  # The shared spine (10-services) and the latency stack (23-tuned) turn off
+  # services that Start search relies on: contact and user data, connected
+  # devices and push notifications. When search is kept they go back to the
+  # Windows startup type. Standard always keeps search.
+  # ===============================================================
+  - !service: {name: 'WSearch', operation: change, startup: 2, errorAction: Ignore}
+  - !service: {name: 'UserDataSvc', operation: change, startup: 3, errorAction: Ignore}
+  - !service: {name: 'UnistoreSvc', operation: change, startup: 3, errorAction: Ignore}
+  - !service: {name: 'PimIndexMaintenanceSvc', operation: change, startup: 3, errorAction: Ignore}
+  - !service: {name: 'CDPSvc', operation: change, startup: 2, errorAction: Ignore}
+  - !service: {name: 'CDPUserSvc', operation: change, startup: 2, errorAction: Ignore}
+  - !service: {name: 'WpnService', operation: change, startup: 2, errorAction: Ignore}
+  - !service: {name: 'WpnUserService', operation: change, startup: 2, errorAction: Ignore}
+
+  # ===============================================================
+  # BLOCKS FROM AN EARLIER RUN WITH SEARCH UNTICKED
+  # ===============================================================
+  - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Image File Execution Options\SearchHost.exe', value: 'Debugger', operation: delete, errorAction: Ignore}
+
+  # ===============================================================
+  # BACKGROUND APPS
+  # Start search is itself a Store app (SearchApp, SearchHost). The policy that
+  # denies background apps is already skipped when search is kept (23-tuned).
+  # 15-performance also turns the user setting off for every profile; put it
+  # back so the search app can run.
+  # ===============================================================
+  - !registryValue: {path: 'HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\BackgroundAccessApplications', value: 'GlobalUserDisabled', type: REG_DWORD, data: '0', errorAction: Ignore}
+  - !registryValue: {path: 'HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\Search', value: 'BackgroundAppGlobalToggle', type: REG_DWORD, data: '1', errorAction: Ignore}

@@ -79,6 +79,11 @@ actions:
   - !task: {path: 'Tasks\30-toggles.yml', option: profile-tiny}
   - !task: {path: 'Tasks\30-toggles.yml', option: profile-light}
 
+  # Search kept (ticked on Tiny and Lite, always on Standard): turn on every service
+  # Start search needs and undo earlier blocks. Must run after 10, 15, 23 and 30.
+  - !status: {status: 'AtomOS: keeping Windows Search working...', options: [keep-search, profile-standard]}
+  - !task: {path: 'Tasks\31-search.yml', options: [keep-search, profile-standard]}
+
   # ---------------------------------------------------------------
   # 4. SHELL, EDGE, UPDATES, IDENTITY
   # ---------------------------------------------------------------
