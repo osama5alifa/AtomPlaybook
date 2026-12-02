@@ -10,7 +10,7 @@ This page describes the current source, which matches the built `0.1.0` package 
 |---|---|---|---|
 | Manifest | `playbook.conf` | Name, version, supported builds, requirements, wizard pages | `Images\` |
 | Entry file | `Configuration\main.yml` | Records state, stops processes, runs the task files and applies profile conditions | `playbook.conf` option names |
-| Task files (24) | `Configuration\Tasks\*.yml` | Services, registry values, app removal, scheduled tasks, commands | `Executables\`, `PostInstall\` |
+| Task files (25) | `Configuration\Tasks\*.yml` | Services, registry values, app removal, scheduled tasks, commands | `Executables\`, `PostInstall\` |
 | Scripts | `Executables\` | Cleanup, wallpaper, browser install, anti-cheat restore, toolkit copy | Windows PowerShell |
 | Toolkit | `PostInstall\` | Manual tools copied to the Desktop. Source of the timer program and fallback browser installers | none |
 | Images | `Images\` | Browser icons, wallpaper, playbook picture | none |
@@ -18,7 +18,7 @@ This page describes the current source, which matches the built `0.1.0` package 
 
 AME Wizard runs the actions with TrustedInstaller rights unless an action says otherwise. `60-postinstall.yml` asks for `Admin`. Some actions run as the signed-in user with elevation (`runas: currentUserElevated`).
 
-Three scripts in `Executables\` are packaged but run by no action: `APPX-REMOVER.ps1`, `Install-AtomToolBox.ps1` and `WALLPAPER.bat`.
+Two scripts in `Executables\` are packaged but run by no action: `APPX-REMOVER.ps1` and `WALLPAPER.bat`.
 
 ## 2. Startup sequence
 
@@ -40,17 +40,18 @@ Three scripts in `Executables\` are packaged but run by no action: `APPX-REMOVER
 | 8 | `20-tiny`, `21-light` or `22-standard` | the chosen profile |
 | 9 | `25-anticheat` | Lite or Standard with Keep Defender |
 | 10 | `30-toggles` | Tiny, Lite |
-| 11 | `16-ui` | all profiles |
-| 12 | `17-edge` | all profiles |
-| 13 | `18-updates` | Tiny (condition at the top of the file) |
-| 14 | `19-wallpaper` | all profiles |
-| 15 | `24-shrink` | Tiny |
-| 16 | `40-networking`, `41-gaming` | all profiles |
-| 17 | `42-timer` | Tiny, Lite |
-| 18 | `50-browser` | when a browser is chosen |
-| 19 | `60-postinstall` | all profiles |
-| 20 | `72-compact` | Tiny, Lite |
-| 21 | `70-final` | all profiles |
+| 11 | `31-search` | Tiny or Lite with Search ticked; Standard |
+| 12 | `16-ui` | all profiles |
+| 13 | `17-edge` | all profiles |
+| 14 | `18-updates` | Tiny (condition at the top of the file) |
+| 15 | `19-wallpaper` | all profiles |
+| 16 | `24-shrink` | Tiny |
+| 17 | `40-networking`, `41-gaming` | all profiles |
+| 18 | `42-timer` | Tiny, Lite |
+| 19 | `50-browser` | when a browser is chosen |
+| 20 | `60-postinstall` | all profiles |
+| 21 | `72-compact` | Tiny, Lite |
+| 22 | `70-final` | all profiles |
 
 `72-compact` runs before `70-final` because the final stage deletes `%TEMP%`, where AME extracts the task files.
 
@@ -71,8 +72,8 @@ Counts cover `main.yml` and the task files on 2026-12-01.
 
 | Step type | What it does | Severity | Timeout | Cleanup |
 |---|---|---|---|---|
-| `!registryValue` (455) | Writes or deletes a registry value | Errors ignored | None | None |
-| `!service` (231) | Changes startup type or deletes a service | Errors ignored | None | None |
+| `!registryValue` (459) | Writes or deletes a registry value | Errors ignored | None | None |
+| `!service` (239) | Changes startup type or deletes a service | Errors ignored | None | None |
 | `!appx` (181) | Removes packages or clears their cache | Errors ignored | None | None |
 | `!registryKey` (74) | Adds or deletes a key | Errors ignored | None | None |
 | `!run` (45) | Starts a program or script | Errors ignored | None in the playbook | None |
@@ -137,7 +138,7 @@ All profiles run it. Tiny runs it a second time with `-FullWinSxS -Extreme`. Err
 | `11-appx` | Saves the list of installed packages, removes packages by name pattern, clears Start menu and search caches, marks removed apps as deprovisioned, stops OneDrive, disables file sync, deletes the OneDrive installer |
 | `14-privacy` | Lowest diagnostic data level, no advertising ID, suggestions, Spotlight content or silent app installs. Location off. App permission policies set to 0, which leaves permissions to the user. No activity or clipboard history, Ink data collection, Cortana, web search, Wi-Fi Sense, biometrics, Windows Backup, Copilot or AI data collection. Removes Steps Recorder and Windows Media Player |
 | `15-performance` | Processor scheduling value 38 (favours the foreground program), background apps off, fewer visual effects, no menu or startup delay, no mouse acceleration, fastest key repeat, GPU throttling off, an NVIDIA HDCP value (protected video playback can be affected). Tiny and Standard: short hang and close timeouts, programs closed at shutdown (unsaved work can be lost) and shorter input queues |
-| `16-ui` | Hides the taskbar search box, Task View, Copilot, Chat, widgets and news. Large combined taskbar buttons. Clears pinned items, jump lists and recent files. Explorer changes, notification pop-ups off, dark mode without transparency, classic context menu, Recycle Bin icon hidden, extensions and hidden files shown, some Start menu folders removed, battery percentage shown, PowerShell shortcut kept |
+| `16-ui` | Hides the taskbar search box (shows the search icon when search is kept), Task View, Copilot, Chat, widgets and news. Large combined taskbar buttons. Clears pinned items, jump lists and recent files. Explorer changes, notification pop-ups off, dark mode without transparency, classic context menu, Recycle Bin icon hidden, extensions and hidden files shown, some Start menu folders removed, battery percentage shown, PowerShell shortcut kept |
 | `40-networking` | TCP/IP window and connection values, NetBIOS point-to-point mode, multicast name resolution off, SMB values, `DisableSMB1`, administrative shares off, `netsh` global settings and CTCP. Adapter: interrupt moderation, energy saving, wake-on-LAN, flow control and offload coalescing off; receive side scaling on. Tiny and Standard: shutdown timeouts |
 | `41-gaming` | Socket receive and send buffers 16 KB, fast-path thresholds 1 KB |
 
@@ -171,6 +172,7 @@ The file `40-networking` writes the value `DisableSMB1`. Whether Windows reads t
 | `21-light` | Blocks the old Help window, restores a few services, enables long file paths, keeps restore points and shadow copies off, turns hibernation off, Game Bar background recording off, deferred update policy, crash settings |
 | `22-standard` | Blocks the old Help window, restores service startup types, elevation prompts, System Restore and crash settings. Writes no power settings |
 | `30-toggles` | Bluetooth, printing and search, as in [01 §5](01_PRODUCT.md#5-options-and-their-effects) |
+| `31-search` | Runs when Search is ticked, and always on Standard. Sets `WSearch` to Automatic and the services Start search relies on to their Windows startup type: `UserDataSvc`, `UnistoreSvc`, `PimIndexMaintenanceSvc` (Manual), `CDPSvc`, `CDPUserSvc`, `WpnService`, `WpnUserService` (Automatic). Deletes the `SearchHost.exe` block left by an earlier run. Turns the background apps setting back on, because Start search is a Store app. Cause of the earlier failure not confirmed on a live system |
 | `19-wallpaper` | Runs `WALLPAPER-APPLY.ps1` and turns off Spotlight |
 | `42-timer` | Copies `SetTimerResolution.exe` to `C:\Windows\Atom`, registers a SYSTEM logon task that requests 0.5 ms (a `Run` entry if the task cannot be registered), starts it, and removes it if it uses more than 5% of total CPU. How far one program's request affects others depends on the Windows version; not verified |
 | `60-postinstall` | Copies the toolkit to the Desktop |

@@ -9,6 +9,8 @@ actions:
   # TASKBAR — REMOVE ALL ICONS
   # Search box: hide (0=no icon, 1=search icon, 2=search bar)
   - !registryValue: {path: 'HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\Search', value: 'SearchboxTaskbarMode', type: REG_DWORD, data: 0, errorAction: Ignore}
+  # Search kept: show the search icon, so the user can see it is there
+  - !registryValue: {path: 'HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\Search', value: 'SearchboxTaskbarMode', type: REG_DWORD, data: 1, errorAction: Ignore, options: [keep-search, profile-standard]}
   # Task View button: hidden
   - !registryValue: {path: 'HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\Advanced', value: 'ShowTaskViewButton', type: REG_DWORD, data: 0, errorAction: Ignore}
   # Copilot button: hidden

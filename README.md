@@ -27,7 +27,7 @@ Atom Playbook (`AtomOS`) is an AME Wizard playbook for Windows 10 and 11, for pe
 ## 2. What it does
 
 - **Three profiles:** Tiny, Lite (default) and Standard.
-- **Actions:** 1102 actions in `main.yml` and 24 task files ([full list](docs/reference/ACTIONS.md)).
+- **Actions:** 1114 actions in `main.yml` and 25 task files ([full list](docs/reference/ACTIONS.md)).
 - **Services:** sets or removes 182 services ([table](docs/reference/SERVICES.md)).
 - **Apps:** removes packages by name pattern, plus OneDrive and Edge on every profile.
 - **Privacy:** turns off telemetry, advertising ID, suggestions, location, activity history and Copilot.
@@ -53,7 +53,7 @@ Every row: [profile comparison](docs/reference/PROFILE_COMPARISON.md). Tiny is t
 ## 3. What it never does
 
 - It never removes App Installer (winget).
-- It never installs AtomToolBox by itself. The installer is placed on the Desktop.
+- It never installs AtomToolBox. A shortcut to its GitHub page is placed on the Desktop.
 - It never turns off virtualization-based security, Memory Integrity, the hypervisor or CPU mitigations on Lite or Standard.
 - It never uses its own kernel driver (`UseKernelDriver` is `false`).
 - It never creates a backup of your files before it deletes them.
@@ -66,7 +66,7 @@ Every row: [profile comparison](docs/reference/PROFILE_COMPARISON.md). Tiny is t
 | Browser: None, Brave, Firefox, Chrome | Brave | Installs the browser silently. Edge is removed in every case |
 | Keep Bluetooth | Unticked | Unticked turns Bluetooth off on Tiny and Lite |
 | Keep Printing | Unticked | Unticked turns printing and scanning off on Tiny and Lite |
-| Keep Windows Search | Unticked | Unticked turns search off on Tiny and Lite |
+| Keep Windows Search | Unticked | Unticked turns search off on Tiny and Lite. Ticked turns on the services Start search needs. Standard always keeps search |
 | Store and Xbox: Keep, Remove | Keep | Tiny always removes them |
 | Defender: Keep, Remove | Keep | Tiny always removes it |
 
@@ -135,9 +135,9 @@ The build runs the check first and replaces an existing package of the same vers
 
 | File | Size | SHA-256 |
 |---|---|---|
-| `AtomPlayBookv0.1.0.apbx` | 135093290 | `20c8c484df074db463ab7bae455ca86d8698cdab1654e444466f61db6ebfa780` |
+| `AtomPlayBookv0.1.0.apbx` | Not recorded: rebuild pending | Not recorded: rebuild pending |
 
-This file was built on 2026-12-01 22:54 and matches the source in this repository. Details: [VERIFICATION](docs/releases/0.1.0/VERIFICATION.md).
+The package built on 2026-12-01 22:54 is older than this source: it lacks the Keep Search fix and still holds the AtomToolBox installer. Build again, then record size and SHA-256 here and in [VERIFICATION](docs/releases/0.1.0/VERIFICATION.md).
 
 ## 9. Troubleshooting
 

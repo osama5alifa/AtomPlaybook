@@ -1,5 +1,5 @@
 ﻿title: PostInstall Toolkit
-description: Copy the PostInstall toolkit to the desktop. AtomToolBox is installed manually from it.
+description: Copy the PostInstall toolkit to the desktop. It holds a shortcut to AtomToolBox on GitHub.
 privilege: Admin
 actions:
   - !status: {status: 'Copying PostInstall folder to Desktop...'}
@@ -14,5 +14,5 @@ actions:
     errorAction: Ignore
 
   # AtomToolBox is deliberately NOT installed by the playbook.
-  # The installer is inside the PostInstall folder on the Desktop; run it manually.
-  - !status: {status: 'AtomToolBox is in the PostInstall folder - install it manually when you want it.'}
+  # The PostInstall folder on the Desktop holds a shortcut to its GitHub page.
+  - !status: {status: 'AtomToolBox: a shortcut to its GitHub page is in the PostInstall folder.'}

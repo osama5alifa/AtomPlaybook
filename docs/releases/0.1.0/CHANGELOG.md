@@ -54,3 +54,9 @@ Made after commit `78c54f1` and part of the built package. Only the `SharedAcces
 - `23-tuned.yml`: the Modern Standby override applies to Tiny only.
 
 These apply to fresh installations. An upgraded PC keeps old values.
+
+## 8. Search and toolkit
+
+- New `31-search.yml`, called from `main.yml` when Search is ticked and always on Standard: `WSearch`, `UserDataSvc`, `UnistoreSvc`, `PimIndexMaintenanceSvc`, `CDPSvc`, `CDPUserSvc`, `WpnService` and `WpnUserService` go back to the Windows startup type; the `SearchHost.exe` block of an earlier run is deleted; the background apps setting is turned back on.
+- `16-ui.yml`: the taskbar shows the search icon when search is kept.
+- `PostInstall`: `AtomToolBox-Setup-0.2.5.exe` removed, `AtomToolBox (GitHub).url` added. `Executables\Install-AtomToolBox.ps1` removed (no action ran it). `60-postinstall.yml`: progress text changed.

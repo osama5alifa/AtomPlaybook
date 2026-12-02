@@ -1,7 +1,7 @@
 # Atom Playbook 0.1.0
 
 An AME Wizard playbook that makes Windows 10 and 11 lighter and tunes it for low latency.
-These notes describe the package built on 2026-12-01 at 22:54.
+These notes describe the package built from the current source.
 
 ## What is new
 
@@ -13,6 +13,8 @@ These notes describe the package built on 2026-12-01 at 22:54.
 - Lite keeps connection sharing and the WSL file service on demand, so WSL2 and Hyper-V networking can start. It also keeps Windows default shutdown timeouts and input queues, enables long file paths and does not override Modern Standby.
 - If winget fails, the browser is installed with the vendor installer.
 - The Edge uninstaller no longer opens popups.
+- Keep Windows Search now turns on the search services, allows background apps again and shows the search icon. Standard does the same. Not tested on a live system.
+- The AtomToolBox installer is replaced by a shortcut to its GitHub page in the PostInstall folder. The package is smaller.
 
 ## Before you install
 
@@ -27,4 +29,4 @@ These notes describe the package built on 2026-12-01 at 22:54.
 
 | File | Size | SHA-256 |
 |---|---|---|
-| `AtomPlayBookv0.1.0.apbx` | 135093290 | `20c8c484df074db463ab7bae455ca86d8698cdab1654e444466f61db6ebfa780` |
+| `AtomPlayBookv0.1.0.apbx` | Not recorded: rebuild pending | Not recorded: rebuild pending |

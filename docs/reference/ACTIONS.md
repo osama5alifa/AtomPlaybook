@@ -4,7 +4,7 @@ Applies to version `0.1.0`.
 
 ## 1. How to read the tables
 
-The tables list 1102 actions from `main.yml` and 24 task files, in file order. Progress messages and task calls are not listed.
+The tables list 1114 actions from `main.yml` and 25 task files, in file order. Progress messages and task calls are not listed.
 
 | Cell | Meaning |
 | --- | --- |
@@ -920,7 +920,30 @@ The wording of command rows is a summary and was not checked by script. Executio
 
 </details>
 
-## 15. Interface (`16-ui.yml`, 51 actions)
+## 15. Keep Windows Search working (`31-search.yml`, 11 actions)
+
+Runs only when Search is ticked, and always on Standard.
+
+<details>
+<summary>Show actions</summary>
+
+| Type | Action | Tiny | Lite | Standard |
+| --- | --- | --- | --- | --- |
+| Service | `WSearch` set to Automatic | if Search ticked | if Search ticked | yes |
+| Service | `UserDataSvc` set to Manual | if Search ticked | if Search ticked | yes |
+| Service | `UnistoreSvc` set to Manual | if Search ticked | if Search ticked | yes |
+| Service | `PimIndexMaintenanceSvc` set to Manual | if Search ticked | if Search ticked | yes |
+| Service | `CDPSvc` set to Automatic | if Search ticked | if Search ticked | yes |
+| Service | `CDPUserSvc` set to Automatic | if Search ticked | if Search ticked | yes |
+| Service | `WpnService` set to Automatic | if Search ticked | if Search ticked | yes |
+| Service | `WpnUserService` set to Automatic | if Search ticked | if Search ticked | yes |
+| Registry | delete value `Debugger` in `HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Image File Execution Options\SearchHost.exe` | if Search ticked | if Search ticked | yes |
+| Registry | `HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\BackgroundAccessApplications` : `GlobalUserDisabled` = `0` (REG_DWORD) | if Search ticked | if Search ticked | yes |
+| Registry | `HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\Search` : `BackgroundAppGlobalToggle` = `1` (REG_DWORD) | if Search ticked | if Search ticked | yes |
+
+</details>
+
+## 16. Interface (`16-ui.yml`, 52 actions)
 
 <details>
 <summary>Show actions</summary>
@@ -928,6 +951,7 @@ The wording of command rows is a summary and was not checked by script. Executio
 | Type | Action | Tiny | Lite | Standard |
 | --- | --- | --- | --- | --- |
 | Registry | `HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\Search` : `SearchboxTaskbarMode` = `0` (REG_DWORD) | yes | yes | yes |
+| Registry | `HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\Search` : `SearchboxTaskbarMode` = `1` (REG_DWORD) | if Search ticked | if Search ticked | yes |
 | Registry | `HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\Advanced` : `ShowTaskViewButton` = `0` (REG_DWORD) | yes | yes | yes |
 | Registry | `HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\Advanced` : `ShowCopilotButton` = `0` (REG_DWORD) | yes | yes | yes |
 | Registry | `HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\Advanced` : `TaskbarMn` = `0` (REG_DWORD) | yes | yes | yes |
@@ -981,7 +1005,7 @@ The wording of command rows is a summary and was not checked by script. Executio
 
 </details>
 
-## 16. Edge removal (`17-edge.yml`, 63 actions)
+## 17. Edge removal (`17-edge.yml`, 63 actions)
 
 <details>
 <summary>Show actions</summary>
@@ -1054,7 +1078,7 @@ The wording of command rows is a summary and was not checked by script. Executio
 
 </details>
 
-## 17. Windows Update removal (`18-updates.yml`, 42 actions)
+## 18. Windows Update removal (`18-updates.yml`, 42 actions)
 
 <details>
 <summary>Show actions</summary>
@@ -1106,7 +1130,7 @@ The wording of command rows is a summary and was not checked by script. Executio
 
 </details>
 
-## 18. Wallpaper (`19-wallpaper.yml`, 10 actions)
+## 19. Wallpaper (`19-wallpaper.yml`, 10 actions)
 
 <details>
 <summary>Show actions</summary>
@@ -1126,7 +1150,7 @@ The wording of command rows is a summary and was not checked by script. Executio
 
 </details>
 
-## 19. Component trim (`24-shrink.yml`, 1 action)
+## 20. Component trim (`24-shrink.yml`, 1 action)
 
 <details>
 <summary>Show actions</summary>
@@ -1137,7 +1161,7 @@ The wording of command rows is a summary and was not checked by script. Executio
 
 </details>
 
-## 20. Network and system (`40-networking.yml`, 95 actions)
+## 21. Network and system (`40-networking.yml`, 95 actions)
 
 <details>
 <summary>Show actions</summary>
@@ -1242,7 +1266,7 @@ The wording of command rows is a summary and was not checked by script. Executio
 
 </details>
 
-## 21. Gaming buffers (`41-gaming.yml`, 4 actions)
+## 22. Gaming buffers (`41-gaming.yml`, 4 actions)
 
 <details>
 <summary>Show actions</summary>
@@ -1256,7 +1280,7 @@ The wording of command rows is a summary and was not checked by script. Executio
 
 </details>
 
-## 22. Timer (`42-timer.yml`, 7 actions)
+## 23. Timer (`42-timer.yml`, 7 actions)
 
 <details>
 <summary>Show actions</summary>
@@ -1273,7 +1297,7 @@ The wording of command rows is a summary and was not checked by script. Executio
 
 </details>
 
-## 23. Browser (`50-browser.yml`, 6 actions)
+## 24. Browser (`50-browser.yml`, 6 actions)
 
 <details>
 <summary>Show actions</summary>
@@ -1289,7 +1313,7 @@ The wording of command rows is a summary and was not checked by script. Executio
 
 </details>
 
-## 24. Toolkit (`60-postinstall.yml`, 1 action)
+## 25. Toolkit (`60-postinstall.yml`, 1 action)
 
 <details>
 <summary>Show actions</summary>
@@ -1300,7 +1324,7 @@ The wording of command rows is a summary and was not checked by script. Executio
 
 </details>
 
-## 25. Compression (`72-compact.yml`, 5 actions)
+## 26. Compression (`72-compact.yml`, 5 actions)
 
 <details>
 <summary>Show actions</summary>
@@ -1315,7 +1339,7 @@ The wording of command rows is a summary and was not checked by script. Executio
 
 </details>
 
-## 26. Final stage (`70-final.yml`, 42 actions)
+## 27. Final stage (`70-final.yml`, 42 actions)
 
 <details>
 <summary>Show actions</summary>

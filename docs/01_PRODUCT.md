@@ -37,8 +37,9 @@ Rules that must stay true. Changing one needs the owner's approval.
 | L8 | Edge is removed on every profile, even when the browser choice is None | `Configuration\main.yml` |
 | L9 | These are intended: OneDrive removal including each user's folder, the cleanup deletions, restore point removal, the component trim on Tiny, and the limited scope of Standard | `Executables\CLEANUP.ps1`, `24-shrink.yml`, `main.yml` |
 | L10 | The playbook does not install AtomToolBox | `60-postinstall.yml` |
+| L11 | When Windows Search is kept, every service Start search needs is turned on | `Configuration\Tasks\31-search.yml` |
 
-L1 to L3 and L9 record owner statements of 2026-12-01.
+L1 to L3, L9 and L11 record owner statements of 2026-12-01 and 2026-12-02.
 
 ## 4. Profiles, modes and tiers
 
@@ -130,7 +131,7 @@ One step exists only for upgrades: on Lite or Standard with **Keep Defender**, s
 | Browser (page 2) | None, Brave, Firefox, Chrome | Brave | Silent install with winget, then the vendor installer if winget fails. Edge is removed in every case | Yes, uninstall the browser |
 | Bluetooth (page 3) | Ticked, unticked | Unticked | Unticked on Tiny and Lite: Bluetooth services and drivers, radio switch and pairing flow disabled | Partly. `bluetooth.bat` restores two services |
 | Printing (page 3) | Ticked, unticked | Unticked | Unticked on Tiny and Lite: spooler, scan, print and printer setup services disabled. Print to PDF stops too | Partly. `printer.bat` restores the spooler |
-| Windows Search (page 3) | Ticked, unticked | Unticked | Unticked on Tiny and Lite: search service disabled, search app packages removed, Windows 11 search host blocked, Store apps stopped from running in the background | Partly. Removed packages are not restored |
+| Windows Search (page 3) | Ticked, unticked | Unticked | Unticked on Tiny and Lite: search service disabled, search app packages removed, Windows 11 search host blocked, Store apps stopped from running in the background. Ticked, and always on Standard: the search service and the services Start search relies on (user and contact data, connected devices, push notifications) are turned on, search blocks from an earlier run are removed, background apps are allowed again, and the taskbar shows the search icon | Partly. Removed packages are not restored |
 | Store and Xbox (page 4) | Keep, Remove | Keep | See below. Tiny always removes them | Partly. `search-store.bat` restores services. Removed packages are not verified as restorable |
 | Defender (page 5) | Keep, Remove | Keep | Remove deletes Defender services, driver service entries, tasks, SmartScreen and the Security app. Tiny always removes Defender | No. Needs a repair install |
 
