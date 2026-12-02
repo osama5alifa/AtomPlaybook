@@ -22,6 +22,12 @@ actions:
   - !service: {name: 'WaaSMedicSvc', operation: change, startup: 3, errorAction: Ignore}
   # Brightness slider needs this service
   - !service: {name: 'DisplayEnhancementService', operation: change, startup: 3, errorAction: Ignore}
+  # WSL2 and Hyper-V networking, and WSL files in Explorer. Manual: they run only when used
+  - !service: {name: 'SharedAccess', operation: change, startup: 3, errorAction: Ignore}
+  - !service: {name: 'P9RdrService', operation: change, startup: 3, errorAction: Ignore}
+
+  # Paths longer than 260 characters, for source trees and package managers
+  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Control\FileSystem', value: 'LongPathsEnabled', type: REG_DWORD, data: '1', errorAction: Ignore}
 
   - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\SystemRestore', value: 'DisableSR', type: REG_DWORD, data: '1', errorAction: Ignore}
 
