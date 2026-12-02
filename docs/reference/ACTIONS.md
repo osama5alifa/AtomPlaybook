@@ -4,7 +4,7 @@ Applies to version `0.1.0`.
 
 ## 1. How to read the tables
 
-The tables list 1114 actions from `main.yml` and 25 task files, in file order. Progress messages and task calls are not listed.
+The tables list 1115 actions from `main.yml` and 25 task files, in file order. Progress messages and task calls are not listed.
 
 | Cell | Meaning |
 | --- | --- |
@@ -920,7 +920,7 @@ The wording of command rows is a summary and was not checked by script. Executio
 
 </details>
 
-## 15. Keep Windows Search working (`31-search.yml`, 11 actions)
+## 15. Keep Windows Search working (`31-search.yml`, 12 actions)
 
 Runs only when Search is ticked, and always on Standard.
 
@@ -940,6 +940,7 @@ Runs only when Search is ticked, and always on Standard.
 | Registry | delete value `Debugger` in `HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Image File Execution Options\SearchHost.exe` | if Search ticked | if Search ticked | yes |
 | Registry | `HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\BackgroundAccessApplications` : `GlobalUserDisabled` = `0` (REG_DWORD) | if Search ticked | if Search ticked | yes |
 | Registry | `HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\Search` : `BackgroundAppGlobalToggle` = `1` (REG_DWORD) | if Search ticked | if Search ticked | yes |
+| Command | Register the Search app packages from `C:\Windows\SystemApps` again if they are missing | if Search ticked | if Search ticked | yes |
 
 </details>
 
