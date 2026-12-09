@@ -1,0 +1,22 @@
+Windows Registry Editor Version 5.00
+
+[HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\nvlddmkm]
+"DisablePreemption"=-
+"DisableCudaContextPreemption"=-
+"EnableCEPreemption"=-
+"DisablePreemptionOnS3S4"=-
+"ComputePreemption"=-
+"EnableMidGfxPreemption"=-
+"EnableMidGfxPreemptionVGPU"=-
+"EnableMidBufferPreemptionForHighTdrTimeout"=-
+"EnableMidBufferPreemption"=-
+"EnableAsyncMidBufferPreemption"=-
+
+[HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\nvlddmkm\Global\NVTweak]
+"DisplayPowerSaving"=-
+
+[HKEY_LOCAL_MACHINE\SOFTWARE\NVIDIA Corporation\Global\NVTweak]
+"DisplayPowerSaving"=-
+
+[HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Control\GraphicsDrivers\Scheduler]
+"EnablePreemption"=dword:00000001

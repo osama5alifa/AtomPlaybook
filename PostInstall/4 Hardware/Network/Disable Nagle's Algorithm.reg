@@ -1,0 +1,11 @@
+Windows Registry Editor Version 5.00
+
+; Windows reads the two TCP values per network adapter, so this file alone does little.
+; For every connected adapter use: Optimize Network Adapter.bat
+
+[HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\Tcpip\Parameters\Interfaces]
+"TcpAckFrequency"=dword:00000001
+"TCPNoDelay"=dword:00000001
+
+[HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\MSMQ\Parameters]
+"TCPNoDelay"=dword:00000001

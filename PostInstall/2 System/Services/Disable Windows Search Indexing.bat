@@ -1,0 +1,16 @@
+@echo off
+title Disable Windows Search Indexing
+echo Disabling Windows Search Indexing...
+set "_f=%~f0"
+set "_a=%*"
+fltmc >nul 2>&1 || (
+  echo Asking for administrator rights...
+  powershell -NoProfile -Command "$q=[string][char]34; Start-Process cmd.exe -Verb RunAs -ArgumentList ('/c '+$q+$q+$env:_f+$q+' '+$env:_a+$q)" || pause
+  exit /b
+)
+sc config WSearch start= disabled >nul
+sc stop WSearch >nul 2>&1
+reg add "HKLM\SOFTWARE\Policies\Microsoft\Windows\Windows Search" /v "AllowCortana" /t REG_DWORD /d 0 /f >nul
+reg add "HKLM\SOFTWARE\Policies\Microsoft\Windows\Windows Search" /v "DisableWebSearch" /t REG_DWORD /d 1 /f >nul
+echo Windows Search Indexing disabled.
+pause

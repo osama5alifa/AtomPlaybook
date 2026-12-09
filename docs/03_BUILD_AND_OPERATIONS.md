@@ -1,6 +1,6 @@
 # Atom Playbook: build and operations
 
-Applies to version `0.1.0`.
+Applies to version `0.1.1`.
 
 ## 1. Toolchain and commands
 
@@ -36,7 +36,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools\build_apbx.ps1
 | Command | Checks | Expected |
 |---|---|---|
 | `tools\check-options.ps1` | Wizard page limits, defaults and images; option names; task and script references; one-line action syntax; PowerShell parse; batch line endings; `.reg` headers; Edge uninstall switches | `Checked 13 option names, 219 script files: 0 error(s), 2 warning(s).` Both warnings are `.reg` headers in bundled third-party files |
-| `tools\measure.ps1 -Label "0.1.0 Tiny"` | RAM, committed memory, processes, disk, services | A report on the Desktop. Run as administrator, 10 minutes after boot, on the same VM size. No fixed target |
+| `tools\measure.ps1 -Label "0.1.1 Tiny"` | RAM, committed memory, processes, disk, services | A report on the Desktop. Run as administrator, 10 minutes after boot, on the same VM size. No fixed target |
 
 The check does not install anything. No automated test runs the playbook.
 
@@ -46,7 +46,7 @@ A release needs a virtual machine test: each profile on a supported build, the r
 
 1. Set the version in `playbook.conf` (the `Version` element) and the title in `Configuration\main.yml`. Set the `UpgradableFrom` element if it changes.
 2. Run the check.
-3. Run the build. It packs `playbook.conf`, `Configuration`, `Executables`, `Images` and `PostInstall` into `AtomPlayBookv0.1.0.apbx` (the name follows the version) and tests the archive. Documents are not packed.
+3. Run the build. It packs `playbook.conf`, `Configuration`, `Executables`, `Images` and `PostInstall` into `AtomPlayBookv0.1.1.apbx` (the name follows the version) and tests the archive. Documents are not packed.
 4. Test the package in a virtual machine.
 5. Record size and SHA-256, and write the release records (§7).
 6. Publish the package on the GitHub releases page.
@@ -95,8 +95,8 @@ How to add a new script:
 
 | File | Location | How the checksum is made |
 |---|---|---|
-| `AtomPlayBookv0.1.0.apbx` | Repository root (ignored by git) | `Get-FileHash AtomPlayBookv0.1.0.apbx -Algorithm SHA256` |
-| Release records | `docs\releases\0.1.0\`, one folder per version | `RELEASE_NOTES.md`, `CHANGELOG.md`, `VERIFICATION.md` |
+| `AtomPlayBookv0.1.1.apbx` | Repository root (ignored by git) | `Get-FileHash AtomPlayBookv0.1.1.apbx -Algorithm SHA256` |
+| Release records | `docs\releases\0.1.1\`, one folder per version | `RELEASE_NOTES.md`, `CHANGELOG.md`, `VERIFICATION.md` |
 
 ## 8. Credentials and rotation
 

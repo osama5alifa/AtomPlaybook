@@ -1,0 +1,20 @@
+Windows Registry Editor Version 5.00
+
+[HKEY_CURRENT_USER\SOFTWARE\Microsoft\Windows\CurrentVersion\CloudStore\Store\Cache\MicrosoftAccount]
+"Enabled"=-
+
+[HKEY_CURRENT_USER\SOFTWARE\Microsoft\IdentityCRL\ExtendedProperties]
+"PublishToAAD"=-
+
+[HKEY_CURRENT_USER\SOFTWARE\Microsoft\IdentityCRL\Settings]
+"EnableDevice"=-
+
+[HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\IdentityCRL\Settings]
+"EnableDevice"=-
+
+[HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\System]
+"AllowMicrosoftAccountToBeSignedIn"=-
+
+[HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\PolicyManager\default\System\AllowMicrosoftAccountConnection]
+"value"=dword:00000001
+

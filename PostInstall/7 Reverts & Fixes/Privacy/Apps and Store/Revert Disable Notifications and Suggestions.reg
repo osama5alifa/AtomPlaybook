@@ -1,0 +1,25 @@
+Windows Registry Editor Version 5.00
+
+[HKEY_CURRENT_USER\SOFTWARE\Microsoft\Windows\CurrentVersion\Notifications\Settings]
+"ShowAllNotificationsOnLockScreen"=-
+"ShowAlarms"=-
+"ShowWeather"=-
+"ShowReminders"=-
+"ShowCalls"=-
+"ShowMessages"=-
+"ShowVoicemail"=-
+"ShowEmails"=-
+"ShowSuggestions"=-
+"ShowQuietHoursFirstRun"=-
+"ToastsDisabled"=-
+
+[HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\CloudContent]
+"DisableSoftLanding"=-
+"DisableWindowsConsumerFeatures"=-
+
+[HKEY_CURRENT_USER\SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\Advanced]
+"EnableBalloonTips"=-
+
+[HKEY_CURRENT_USER\SOFTWARE\Microsoft\Windows\CurrentVersion\PushNotifications]
+"ToastEnabled"=-
+

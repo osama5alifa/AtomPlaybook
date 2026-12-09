@@ -43,18 +43,14 @@ actions:
   - !appx: {name: 'Microsoft.MicrosoftEdgeDev*', type: family, errorAction: Ignore}
 
   # REMOVE EDGE FILES - ALL LOCATIONS
+  # Do not delete System32\MicrosoftEdge*.exe: they belong to the Windows web engine
+  # (edgehtml), which draws the Windows 10 search window. They are not the browser.
   - !powerShell:
     command: >-
       $paths = @(
         "$env:SystemDrive\Users\Public\Desktop\Microsoft Edge.lnk",
         "$env:ProgramData\Microsoft\Windows\Start Menu\Programs\Microsoft Edge.lnk",
         "$env:APPDATA\Microsoft\Windows\Start Menu\Programs\Microsoft Edge.lnk",
-        "$env:SystemRoot\system32\MicrosoftEdgeBCHost.exe",
-        "$env:SystemRoot\system32\MicrosoftEdgeCP.exe",
-        "$env:SystemRoot\system32\MicrosoftEdgeDevTools.exe",
-        "$env:SystemRoot\system32\MicrosoftEdgeSH.exe",
-        "$env:SystemRoot\system32\ie_storagetrusted.exe",
-        "$env:SystemRoot\system32\MicrosoftEdgeCPBroker.exe",
         "${env:ProgramFiles(x86)}\Microsoft\Edge",
         "${env:ProgramFiles(x86)}\Microsoft\EdgeUpdate",
         "${env:ProgramFiles(x86)}\Microsoft\EdgeCore",
@@ -99,6 +95,55 @@ actions:
           Remove-Item $d -Recurse -Force -ErrorAction SilentlyContinue
         }
       }
+    errorAction: Ignore
+
+  # KEEP WEBVIEW2 FOR WINDOWS 11 SEARCH
+  # The Windows 11 search window (SearchHost) draws its page with WebView2.
+  # WebView2 is not the Edge browser: it is the runtime in EdgeWebView, whose
+  # files are hardlinks, so deleting EdgeCore above leaves it intact. The
+  # updater uninstall can still remove it or its registration ('pv'). Runs only
+  # on Windows 11 when search is kept (31-search writes KeepSearch=1). If the
+  # runtime or its registration is missing, install the Microsoft standalone
+  # runtime, then delete the updater it brings. Edge itself stays removed.
+  - !powerShell:
+    command: |
+      $atom = 'HKLM:\SOFTWARE\Project Atom'
+      $keep = (Get-ItemProperty -Path $atom -ErrorAction SilentlyContinue).KeepSearch -eq 1
+      if ([Environment]::OSVersion.Version.Build -lt 22000 -or -not $keep) { return }
+      $root = "${env:ProgramFiles(x86)}\Microsoft\EdgeWebView\Application"
+      $client = 'HKLM:\SOFTWARE\WOW6432Node\Microsoft\EdgeUpdate\Clients\{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}'
+      $test = {
+          $exe = Get-ChildItem -Path $root -Filter 'msedgewebview2.exe' -Recurse -ErrorAction SilentlyContinue | Select-Object -First 1
+          $pv = (Get-ItemProperty -Path $client -ErrorAction SilentlyContinue).pv
+          [bool]($exe -and $pv)
+      }
+      if (& $test) {
+          Set-ItemProperty -Path $atom -Name 'WebView2' -Value 'kept' -Type String -Force -ErrorAction SilentlyContinue
+          return
+      }
+      # Microsoft's evergreen standalone installer (fwlink): x64 2124701, ARM64 2099616
+      $link = if ($env:PROCESSOR_ARCHITECTURE -eq 'ARM64') { '2099616' } else { '2124701' }
+      $setup = "$env:SystemRoot\Temp\AtomWebView2Setup.exe"
+      $state = 'install failed'
+      try {
+          [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
+          Invoke-WebRequest -Uri "https://go.microsoft.com/fwlink/?linkid=$link" -OutFile $setup -UseBasicParsing -TimeoutSec 300 -ErrorAction Stop
+          $p = Start-Process -FilePath $setup -ArgumentList '/silent','/install' -WindowStyle Hidden -PassThru
+          if ($p -and -not $p.WaitForExit(600000)) { $p.Kill() }
+          if (& $test) { $state = 'reinstalled' }
+      } catch { $state = 'download failed' }
+      Remove-Item -Path $setup -Force -ErrorAction SilentlyContinue
+      # Remove the updater the installer brought back; WebView2 runs without it
+      Get-Process -Name 'MicrosoftEdgeUpdate*' -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
+      foreach ($s in 'edgeupdate', 'edgeupdatem', 'MicrosoftEdgeElevationService') {
+          & sc.exe stop $s 2>$null | Out-Null
+          & sc.exe delete $s 2>$null | Out-Null
+      }
+      Get-ScheduledTask -ErrorAction SilentlyContinue | Where-Object { $_.TaskName -like '*EdgeUpdate*' } | Unregister-ScheduledTask -Confirm:$false -ErrorAction SilentlyContinue
+      foreach ($d in "${env:ProgramFiles(x86)}\Microsoft\EdgeUpdate", "$env:ProgramFiles\Microsoft\EdgeUpdate") {
+          if (Test-Path $d) { Remove-Item $d -Recurse -Force -ErrorAction SilentlyContinue }
+      }
+      Set-ItemProperty -Path $atom -Name 'WebView2' -Value $state -Type String -Force -ErrorAction SilentlyContinue
     errorAction: Ignore
 
   # EDGE UPDATE SCHEDULED TASKS
@@ -192,8 +237,11 @@ actions:
     errorAction: Ignore
 
   # NTFS deny permissions on Edge directories — blocks re-creation
+  # EdgeCore is left open on Windows 11 when search is kept: a reinstalled
+  # WebView2 keeps hardlinks there, and a deny with /T would reach them.
   - !powerShell:
     command: >-
+      $keepWv = ([Environment]::OSVersion.Version.Build -ge 22000) -and ((Get-ItemProperty -Path 'HKLM:\SOFTWARE\Project Atom' -ErrorAction SilentlyContinue).KeepSearch -eq 1);
       $edgeDirs = @(
         "${env:ProgramFiles(x86)}\Microsoft\Edge",
         "${env:ProgramFiles(x86)}\Microsoft\EdgeUpdate",
@@ -202,6 +250,7 @@ actions:
         "$env:ProgramFiles\Microsoft\EdgeUpdate",
         "$env:ProgramFiles\Microsoft\EdgeCore"
       );
+      if ($keepWv) { $edgeDirs = $edgeDirs | Where-Object { $_ -notlike '*\EdgeCore' } };
       foreach ($d in $edgeDirs) {
         if (-not (Test-Path $d)) { $null = New-Item -Path $d -ItemType Directory -Force -ErrorAction SilentlyContinue }
         if (Test-Path $d) {

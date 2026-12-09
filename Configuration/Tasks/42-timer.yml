@@ -21,7 +21,7 @@ actions:
 
   - !run:
     exe: 'cmd.exe'
-    args: '/c copy /y "PostInstall\Advanced\TimerResolution\2\SetTimerResolution.exe" "%SystemRoot%\Atom\SetTimerResolution.exe"'
+    args: '/c copy /y "PostInstall\5 Advanced\Timer Resolution\SetTimerResolution.exe" "%SystemRoot%\Atom\SetTimerResolution.exe"'
     baseDir: true
     wait: true
     errorAction: Ignore

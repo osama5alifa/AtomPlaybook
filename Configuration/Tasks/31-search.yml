@@ -6,6 +6,10 @@ actions:
 
   - !status: {status: 'Keeping Windows Search working...'}
 
+  # Read by 17-edge, which runs later: on Windows 11 it keeps WebView2, which
+  # draws the search window, while Edge itself is removed.
+  - !registryValue: {path: 'HKLM\SOFTWARE\Project Atom', value: 'KeepSearch', type: REG_DWORD, data: '1', errorAction: Ignore}
+
   # ===============================================================
   # SERVICES
   # The shared spine (10-services) and the latency stack (23-tuned) turn off
@@ -21,6 +25,8 @@ actions:
   - !service: {name: 'CDPUserSvc', operation: change, startup: 2, errorAction: Ignore}
   - !service: {name: 'WpnService', operation: change, startup: 2, errorAction: Ignore}
   - !service: {name: 'WpnUserService', operation: change, startup: 2, errorAction: Ignore}
+  # The search app signs in through this service. 12-store-xbox turns it off.
+  - !service: {name: 'TokenBroker', operation: change, startup: 3, errorAction: Ignore}
 
   # ===============================================================
   # BLOCKS FROM AN EARLIER RUN WITH SEARCH UNTICKED
@@ -38,20 +44,51 @@ actions:
   - !registryValue: {path: 'HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\Search', value: 'BackgroundAppGlobalToggle', type: REG_DWORD, data: '1', errorAction: Ignore}
 
   # ===============================================================
-  # SEARCH APP PACKAGES
-  # An earlier run with Search unticked removed the search packages
-  # (30-toggles). The program files stay in C:\Windows\SystemApps, so register
-  # them again when they are missing. Nothing happens if they are present.
+  # LOCAL RESULTS ONLY
+  # Windows 10 2004 and later ignore BingSearchEnabled and read this value.
+  # ===============================================================
+  - !registryValue: {path: 'HKCU\SOFTWARE\Policies\Microsoft\Windows\Explorer', value: 'DisableSearchBoxSuggestions', type: REG_DWORD, data: '1', errorAction: Ignore}
+
+  # ===============================================================
+  # REPAIR AFTER AN OLDER PLAYBOOK
+  # Older versions deleted the web engine helpers that draw the Windows 10 search
+  # window. Windows puts them back from its component store. Skipped when they exist.
   # ===============================================================
   - !powerShell:
     command: |
-      $apps = Join-Path $env:SystemRoot 'SystemApps'
-      foreach ($dir in @(Get-ChildItem -LiteralPath $apps -Directory -ErrorAction SilentlyContinue | Where-Object { $_.Name -like 'Microsoft.Windows.Search_*' -or $_.Name -like 'MicrosoftWindows.Client.CBS_*' })) {
-          $name = ($dir.Name -split '_')[0]
+      if ([Environment]::OSVersion.Version.Build -lt 22000) {
+          foreach ($name in 'MicrosoftEdgeCP.exe', 'MicrosoftEdgeSH.exe', 'MicrosoftEdgeBCHost.exe') {
+              $file = Join-Path $env:SystemRoot "System32\$name"
+              if (Test-Path -LiteralPath $file) { continue }
+              $sfc = Start-Process -FilePath "$env:SystemRoot\System32\sfc.exe" -ArgumentList "/scanfile=$file" -WindowStyle Hidden -PassThru
+              if ($sfc -and -not $sfc.WaitForExit(180000)) { $sfc.Kill() }
+          }
+      }
+    errorAction: Ignore
+
+  # Older versions also removed shell packages. Their files stay in
+  # C:\Windows\SystemApps, so register them again when they are missing, and
+  # always after an earlier AtomOS install.
+  - !powerShell:
+    command: |
+      $previous = (Get-ItemProperty -Path 'HKLM:\SOFTWARE\Project Atom' -ErrorAction SilentlyContinue).PreviousInstall -eq 1
+      foreach ($name in 'MicrosoftWindows.UndockedDevKit', 'Microsoft.AsyncTextService', 'MicrosoftWindows.Client.CBS', 'Microsoft.Windows.Search') {
+          $dir = Get-Item -Path (Join-Path $env:SystemRoot "SystemApps\$($name)_*") -ErrorAction SilentlyContinue | Select-Object -First 1
+          if (-not $dir) { continue }
           $manifest = Join-Path $dir.FullName 'AppxManifest.xml'
-          if ((Test-Path -LiteralPath $manifest) -and -not (Get-AppxPackage -Name $name -ErrorAction SilentlyContinue)) {
-              Add-AppxPackage -DisableDevelopmentMode -Register $manifest -ErrorAction SilentlyContinue
+          if ((Test-Path -LiteralPath $manifest) -and ($previous -or -not (Get-AppxPackage -Name $name -ErrorAction SilentlyContinue))) {
+              Add-AppxPackage -DisableDevelopmentMode -ForceApplicationShutdown -Register $manifest -ErrorAction SilentlyContinue
           }
       }
     runas: currentUserElevated
     errorAction: Ignore
+
+  # ===============================================================
+  # SEARCH CACHE
+  # The search window keeps a cached page from before the changes above.
+  # Clear it last, so search starts clean after the restart.
+  # ===============================================================
+  - !taskKill: {name: 'SearchApp', errorAction: Ignore}
+  - !taskKill: {name: 'SearchHost', errorAction: Ignore}
+  - !appx: {operation: clearCache, name: '*Microsoft.Windows.Search*', errorAction: Ignore}
+  - !appx: {operation: clearCache, name: '*MicrosoftWindows.Client.CBS*', errorAction: Ignore}

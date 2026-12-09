@@ -1,0 +1,16 @@
+Windows Registry Editor Version 5.00
+
+[HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\Windows Search]
+"AllowCortana"=-
+"AllowSearchToUseLocation"=-
+"DisableWebSearch"=-
+"ConnectedSearchUseWeb"=-
+"ConnectedSearchUseWebOverMeteredConnections"=-
+
+[HKEY_CURRENT_USER\SOFTWARE\Microsoft\Windows\CurrentVersion\Search]
+"CortanaEnabled"=-
+"CanCortanaBeEnabled"=-
+"BingSearchEnabled"=-
+
+[HKEY_CURRENT_USER\SOFTWARE\Microsoft\Windows\CurrentVersion\Windows Search]
+"CortanaConsent"=-

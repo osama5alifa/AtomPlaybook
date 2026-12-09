@@ -60,3 +60,11 @@ These apply to fresh installations. An upgraded PC keeps old values.
 - New `31-search.yml`, called from `main.yml` when Search is ticked and always on Standard: `WSearch`, `UserDataSvc`, `UnistoreSvc`, `PimIndexMaintenanceSvc`, `CDPSvc`, `CDPUserSvc`, `WpnService` and `WpnUserService` go back to the Windows startup type; the `SearchHost.exe` block of an earlier run is deleted; the background apps setting is turned back on; the Search app packages are registered again from `C:\Windows\SystemApps` if an earlier run removed them.
 - `16-ui.yml`: the taskbar shows the search icon when search is kept.
 - `PostInstall`: `AtomToolBox-Setup-0.2.5.exe` removed, `AtomToolBox (GitHub).url` added. `Executables\Install-AtomToolBox.ps1` removed (no action ran it). `60-postinstall.yml`: progress text changed.
+
+## 9. Search, second fix
+
+The changes in §8 did not make search work in an owner test. These came after. Not tested on a live system.
+
+- `17-edge.yml`: no longer deletes `MicrosoftEdgeCP`, `SH`, `BCHost`, `DevTools`, `CPBroker` and `ie_storagetrusted` from `System32`. They belong to the Windows web engine that draws the Windows 10 search window.
+- `11-appx.yml`: 44 removals of Windows shell parts moved to `30-toggles.yml` (42) and `20-tiny.yml` (2). They run only when Search is unticked. Standard keeps these parts.
+- `31-search.yml`: `TokenBroker` set to manual, web results off (`DisableSearchBoxSuggestions`), search cache cleared, and a repair for PCs that ran an older version.

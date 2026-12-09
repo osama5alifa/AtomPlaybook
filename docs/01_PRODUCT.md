@@ -1,8 +1,8 @@
 # Atom Playbook: product
 
-Applies to version `0.1.0`.
+Applies to version `0.1.1`.
 
-This page describes the current source, which matches the built `0.1.0` package ([VERIFICATION](releases/0.1.0/VERIFICATION.md)). Effects are read from the code. Only the checks named in the release records were run on a live system.
+This page describes the current source, which is version `0.1.1` ([VERIFICATION](releases/0.1.1/VERIFICATION.md)). Effects are read from the code. Only the checks named in the release records were run on a live system.
 
 ## 1. Problem and concept
 
@@ -14,7 +14,7 @@ AtomOS is an [AME Wizard](https://ameliorated.io) playbook that removes them and
 
 | Deliverable | Location |
 |---|---|
-| Playbook package | `AtomPlayBookv0.1.0.apbx` in the repository root. Not stored in git |
+| Playbook package | `AtomPlayBookv0.1.1.apbx` in the repository root. Not stored in git |
 | Toolkit on the target PC | `Desktop\PostInstall` |
 | Installation report | `C:\AtomOS-Report.txt` |
 | Timer program (Tiny, Lite) | `C:\Windows\Atom\SetTimerResolution.exe` |
@@ -29,7 +29,7 @@ Rules that must stay true. Changing one needs the owner's approval.
 |---|---|---|
 | L1 | Nothing during installation opens a popup or waits for a click | `tools\check-options.ps1` (Edge uninstall switches), `Executables\Install-Browser.ps1` |
 | L2 | Anti-cheat games stay supported on Lite and Standard with Keep Defender. Virtualization-based security and Memory Integrity are turned off only on Tiny | Profile conditions in `13-defender.yml` and `23-tuned.yml`; `Restore-AntiCheat.ps1` |
-| L3 | `0.1.0` applies over `0.0.9`. Beyond the chosen profile's own actions and the anti-cheat settings, it restores nothing | `playbook.conf` (`UpgradableFrom`), `Restore-AntiCheat.ps1` |
+| L3 | `0.1.1` applies over any earlier AtomOS version (`0.0.9`, `0.1.0`). Beyond the chosen profile's own actions and the anti-cheat settings, it restores nothing | `playbook.conf` (`UpgradableFrom`), `Restore-AntiCheat.ps1` |
 | L4 | Every wizard option works | `tools\check-options.ps1` (option names, page limits, task references). Behaviour needs a test install |
 | L5 | App Installer (winget) is not removed | No removal pattern matches it; `70-final.yml` registers it again if missing |
 | L6 | EXE and MSI installers keep working on Tiny | `18-updates.yml` leaves Windows Installer, the modules installer and cryptographic services |
@@ -37,7 +37,7 @@ Rules that must stay true. Changing one needs the owner's approval.
 | L8 | Edge is removed on every profile, even when the browser choice is None | `Configuration\main.yml` |
 | L9 | These are intended: OneDrive removal including each user's folder, the cleanup deletions, restore point removal, the component trim on Tiny, and the limited scope of Standard | `Executables\CLEANUP.ps1`, `24-shrink.yml`, `main.yml` |
 | L10 | The playbook does not install AtomToolBox | `60-postinstall.yml` |
-| L11 | When Windows Search is kept, every service Start search needs is turned on | `Configuration\Tasks\31-search.yml` |
+| L11 | When Windows Search is kept, every service and Windows part Start search needs is kept or turned on | `Configuration\Tasks\31-search.yml`, `30-toggles.yml` |
 
 L1 to L3, L9 and L11 record owner statements of 2026-12-01 and 2026-12-02.
 
@@ -119,7 +119,7 @@ Standard does not run the latency stack, the timer program or compression.
 
 ### 4.6 Upgrading from 0.0.9
 
-`0.1.0` can be applied on top of `0.0.9`. All actions of the chosen profile run again, including those that set services back, for example on Standard. No step reinstalls removed apps or features.
+`0.1.1` can be applied on top of `0.0.9` or `0.1.0` (`UpgradableFrom` = `any`). All actions of the chosen profile run again, including those that set services back, for example on Standard. No step reinstalls removed apps or features.
 
 One step exists only for upgrades: on Lite or Standard with **Keep Defender**, settings that block anti-cheat software are removed. A PC that ran Tiny should be reinstalled before you use it for anti-cheat games.
 
@@ -131,7 +131,7 @@ One step exists only for upgrades: on Lite or Standard with **Keep Defender**, s
 | Browser (page 2) | None, Brave, Firefox, Chrome | Brave | Silent install with winget, then the vendor installer if winget fails. Edge is removed in every case | Yes, uninstall the browser |
 | Bluetooth (page 3) | Ticked, unticked | Unticked | Unticked on Tiny and Lite: Bluetooth services and drivers, radio switch and pairing flow disabled | Partly. `bluetooth.bat` restores two services |
 | Printing (page 3) | Ticked, unticked | Unticked | Unticked on Tiny and Lite: spooler, scan, print and printer setup services disabled. Print to PDF stops too | Partly. `printer.bat` restores the spooler |
-| Windows Search (page 3) | Ticked, unticked | Unticked | Unticked on Tiny and Lite: search service disabled, search app packages removed, Windows 11 search host blocked, Store apps stopped from running in the background. Ticked, and always on Standard: the search service and the services Start search relies on (user and contact data, connected devices, push notifications) are turned on, search blocks from an earlier run are removed, the Search app packages are registered again if an earlier run removed them, background apps are allowed again, and the taskbar shows the search icon | Partly. Removed packages are not restored |
+| Windows Search (page 3) | Ticked, unticked | Unticked | Unticked on Tiny and Lite: search service disabled, search app packages removed, Windows 11 search host blocked, Store apps stopped from running in the background. Ticked, and always on Standard: the search service and the services Start search relies on (user and contact data, connected devices, push notifications, account sign-in) are turned on, the Windows shell parts next to search stay, web results are off, the search cache is cleared, search blocks from an earlier run are removed, the Search app packages are registered again if an earlier run removed them, background apps are allowed again, and the taskbar shows the search icon | Partly. Removed packages are not restored |
 | Store and Xbox (page 4) | Keep, Remove | Keep | See below. Tiny always removes them | Partly. `search-store.bat` restores services. Removed packages are not verified as restorable |
 | Defender (page 5) | Keep, Remove | Keep | Remove deletes Defender services, driver service entries, tasks, SmartScreen and the Security app. Tiny always removes Defender | No. Needs a repair install |
 
@@ -140,7 +140,7 @@ One step exists only for upgrades: on Lite or Standard with **Keep Defender**, s
 | Page 3 on Standard | Bluetooth, printing and search are kept whatever you choose |
 | Device setup service (`DsmSvc`) | Disabled only when both Bluetooth and Printing are unticked |
 | Keep Store and Xbox | Store, Xbox apps and Game Bar stay. Lite turns off background recording |
-| Remove Store and Xbox | Removes the Store, Xbox apps, Game Bar and game capture, and disables the Xbox services. Game Mode is turned off on Tiny and Standard; Lite leaves it on. On Tiny and Lite, Microsoft account sign-in inside apps stops working (affects Game Pass and Minecraft). Standard switches the sign-in and Store install services back to manual at the end |
+| Remove Store and Xbox | Removes the Store, Xbox apps, Game Bar and game capture, and disables the Xbox services. Game Mode is turned off on Tiny and Standard; Lite leaves it on. On Tiny and Lite with Search unticked, Microsoft account sign-in inside apps stops working (affects Game Pass and Minecraft). Standard switches the sign-in and Store install services back to manual at the end |
 | Keep Defender | Defender, SmartScreen and the Security app stay (Lite, Standard). Switch the protection toggles back on after installation |
 
 ## 6. Screens and flow

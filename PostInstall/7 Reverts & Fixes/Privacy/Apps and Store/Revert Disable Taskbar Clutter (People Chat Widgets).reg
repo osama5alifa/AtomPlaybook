@@ -1,0 +1,21 @@
+Windows Registry Editor Version 5.00
+
+[HKEY_CURRENT_USER\SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\Advanced]
+"ShowTaskViewButton"=-
+"ShowPeopleBar"=-
+"EnableXboxGameBar"=-
+"EnableXboxGameBarTips"=-
+"EnableXboxGameBarNotifications"=-
+"TaskbarBadges"=-
+
+[HKEY_CURRENT_USER\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\Explorer]
+"HideTaskbarNotifcations"=-
+"NoTB"=-
+"NoTaskbar"=-
+
+[HKEY_CURRENT_USER\SOFTWARE\Microsoft\Windows\CurrentVersion\Feeds]
+"ShellFeedsTaskbarMode"=-
+
+[HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\Command Palette]
+"Disabled"=-
+

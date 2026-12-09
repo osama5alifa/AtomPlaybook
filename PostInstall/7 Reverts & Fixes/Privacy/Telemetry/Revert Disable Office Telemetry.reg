@@ -1,0 +1,17 @@
+Windows Registry Editor Version 5.00
+
+[HKEY_CURRENT_USER\SOFTWARE\Microsoft\Office\Common\ClientTelemetry]
+"DisableTelemetry"=-
+"SendTelemetry"=-
+
+[HKEY_CURRENT_USER\SOFTWARE\Microsoft\Office\16.0\Common\ClientTelemetry]
+"DisableTelemetry"=-
+"SendTelemetry"=-
+
+[HKEY_CURRENT_USER\SOFTWARE\Microsoft\Office\15.0\Common\ClientTelemetry]
+"DisableTelemetry"=-
+"SendTelemetry"=-
+
+[HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Office\16.0\Common\ClientTelemetry]
+"DisableTelemetry"=-
+

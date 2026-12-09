@@ -1,0 +1,8 @@
+Windows Registry Editor Version 5.00
+
+; Windows ignores this value while Tamper Protection is on. Turn that off first.
+
+[HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows Defender]
+"DisableAntiSpyware"=dword:00000001
+"DisableWinDefender"=-
+

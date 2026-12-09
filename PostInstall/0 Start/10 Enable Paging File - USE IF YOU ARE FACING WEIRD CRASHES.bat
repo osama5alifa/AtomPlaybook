@@ -1,21 +1,14 @@
 @echo off
-title AtomOS - Enable Paging File
-
-net session >nul 2>&1
-if %errorlevel% neq 0 (
-    echo Requesting administrator rights...
-    powershell -NoProfile -Command "Start-Process -FilePath '%~f0' -Verb RunAs"
-    exit /b
+title Enable Paging File
+set "_f=%~f0"
+set "_a=%*"
+fltmc >nul 2>&1 || (
+  echo Asking for administrator rights...
+  powershell -NoProfile -Command "$q=[string][char]34; Start-Process cmd.exe -Verb RunAs -ArgumentList ('/c '+$q+$q+$env:_f+$q+' '+$env:_a+$q)" || pause
+  exit /b
 )
-
-echo Creating a 4096-16384 MB paging file on %SystemDrive% ...
-reg add "HKLM\SYSTEM\CurrentControlSet\Control\Session Manager\Memory Management" /v PagingFiles /t REG_MULTI_SZ /d "%SystemDrive%\pagefile.sys 4096 16384" /f >nul
-if %errorlevel% neq 0 (
-    echo.
-    echo FAILED: the paging file setting could not be written.
-    pause
-    exit /b 1
-)
-
-echo Done. The PC restarts now.
-shutdown /r /t 0
+:: Page file on the Windows drive: 4 GB, can grow to 16 GB
+reg add "HKLM\SYSTEM\CurrentControlSet\Control\Session Manager\Memory Management" /v PagingFiles /t REG_MULTI_SZ /d "%SystemDrive%\pagefile.sys 4096 16384" /f >nul || ( echo FAILED. The page file was not changed. & pause & exit /b 1 )
+echo Page file set to 4096 - 16384 MB.
+echo Restarting in 15 seconds. Save your work. To stop it, run: shutdown /a
+shutdown /r /t 15

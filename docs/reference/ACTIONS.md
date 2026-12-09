@@ -1,10 +1,10 @@
 # Atom Playbook: every action
 
-Applies to version `0.1.0`.
+Applies to version `0.1.1`.
 
 ## 1. How to read the tables
 
-The tables list 1115 actions from `main.yml` and 25 task files, in file order. Progress messages and task calls are not listed.
+The tables list 1122 actions from `main.yml` and 25 task files, in file order. Progress messages and task calls are not listed.
 
 | Cell | Meaning |
 | --- | --- |
@@ -166,7 +166,7 @@ The wording of command rows is a summary and was not checked by script. Executio
 
 </details>
 
-## 4. Apps and OneDrive (`11-appx.yml`, 205 actions)
+## 4. Apps and OneDrive (`11-appx.yml`, 161 actions)
 
 <details>
 <summary>Show actions</summary>
@@ -247,7 +247,6 @@ The wording of command rows is a summary and was not checked by script. Executio
 | App | remove packages matching `*NcsiUwpApp*` (family) | yes | yes | yes |
 | App | remove packages matching `*Microsoft.AVCEncoderVideoExtension*` (family) | yes | yes | yes |
 | App | remove packages matching `*Microsoft.AV1VideoExtension*` (family) | yes | yes | yes |
-| App | remove packages matching `*MicrosoftWindows.UndockedDevKit*` (family) | yes | yes | yes |
 | App | remove packages matching `*Microsoft.MPEG2VideoExtension*` (family) | yes | yes | yes |
 | App | remove packages matching `*Microsoft.ApplicationCompatibilityEnhancements*` (family) | yes | yes | yes |
 | App | remove packages matching `*Microsoft.HEIFImageExtension*` (family) | yes | yes | yes |
@@ -257,24 +256,14 @@ The wording of command rows is a summary and was not checked by script. Executio
 | App | remove packages matching `*Microsoft.WebMediaExtensions*` (family) | yes | yes | yes |
 | App | remove packages matching `*Microsoft.RawImageExtension*` (family) | yes | yes | yes |
 | App | remove packages matching `*Edge.GameAssist*` (family) | yes | yes | yes |
-| App | remove packages matching `*MicrosoftWindows.LKG.AccountsService*` (family) | yes | yes | yes |
-| App | remove packages matching `*MicrosoftWindows.LKG.RulesEngine*` (family) | yes | yes | yes |
-| App | remove packages matching `*MicrosoftWindows.LKG.TwinSxS*` (family) | yes | yes | yes |
-| App | remove packages matching `*MicrosoftWindows.LKG.DesktopSpotlight*` (family) | yes | yes | yes |
-| App | remove packages matching `*MicrosoftWindows.LKG.IrisService*` (family) | yes | yes | yes |
-| App | remove packages matching `*MicrosoftWindows.LKG.SpeechRuntime*` (family) | yes | yes | yes |
 | App | remove packages matching `*ContentDeliveryManager*` (family) | yes | yes | yes |
 | App | remove packages matching `*Microsoft.ECApp*` (family) | yes | yes | yes |
-| App | remove packages matching `*Windows.CBSPreview*` (family) | yes | yes | yes |
-| App | remove packages matching `*Microsoft.Windows.AugLoop.CBS*` (family) | yes | - | - |
-| App | remove packages matching `*Global.ExperienceExtensions*` (app) | yes | - | - |
 | App | remove packages matching `*Microsoft.Lockapp*` (family) | yes | yes | yes |
 | App | remove packages matching `*Microsoft.BioEnrollment*` (family) | yes | yes | yes |
 | App | remove packages matching `*c5e2524a-ea46-4f67-841f-6a9465d9d515*` (family) | yes | yes | yes |
 | App | remove packages matching `*F46D4000-FD22-4DB4-AC8E-4E1DDDE828FE*` (family) | yes | yes | yes |
 | App | remove packages matching `*Microsoft.Windows.AssignedAccessLockApp*` (family) | yes | yes | yes |
 | App | remove packages matching `*NarratorQuickStart*` (family) | yes | yes | yes |
-| App | remove packages matching `*Microsoft.AsyncTextService*` (family) | yes | yes | yes |
 | App | remove packages matching `*XGpuEjectDialog*` (family) | yes | yes | yes |
 | App | remove packages matching `*ParentalControls*` (family) | yes | yes | yes |
 | App | remove packages matching `*Microsoft.Windows.CallingShellApp*` (family) | yes | yes | yes |
@@ -283,43 +272,10 @@ The wording of command rows is a summary and was not checked by script. Executio
 | App | remove packages matching `*Speion*` (family) | yes | yes | yes |
 | App | remove packages matching `*Voiess*` (family) | yes | yes | yes |
 | App | remove packages matching `*Filons*` (family) | yes | yes | yes |
-| App | remove packages matching `*CortanaUIFullTrustApp*` (app) | yes | yes | yes |
 | App | remove packages matching `*DesktopSpotlight*` (app) | yes | yes | yes |
 | App | remove packages matching `*IrisService*` (app) | yes | yes | yes |
-| App | remove packages matching `*CopilotNudges*` (app) | yes | yes | yes |
 | App | remove packages matching `*CrossDeviceResume*` (app) | yes | yes | yes |
-| App | remove packages matching `*FamilyValueProp*` (app) | yes | yes | yes |
-| App | remove packages matching `*PackageMetadata*` (app) | yes | yes | yes |
-| App | remove packages matching `*Global.AppListBackup*` (app) | yes | yes | yes |
-| App | remove packages matching `*Global.DesktopStickerEditor*` (app) | yes | yes | yes |
-| App | remove packages matching `*Global.DesktopVisual*` (app) | yes | yes | yes |
-| App | remove packages matching `*Global.LiveCaptionsDesktop*` (app) | yes | yes | yes |
-| App | remove packages matching `*LogonWebHost*` (app) | yes | yes | yes |
-| App | remove packages matching `*VisualAssist*` (app) | yes | yes | yes |
-| App | remove packages matching `*Global.FeatureDiscoverability*` (app) | yes | yes | yes |
-| App | remove packages matching `*Global.MicrosoftGraphRecentItemsManager*` (app) | yes | yes | yes |
-| App | remove packages matching `*Global.PersonaCardManager*` (app) | yes | yes | yes |
-| App | remove packages matching `*Global.RulesEngine*` (app) | yes | yes | yes |
-| App | remove packages matching `*Global.WindowsMigration*` (app) | yes | yes | yes |
-| App | remove packages matching `*Global.SpeechRecognizerExtension*` (app) | yes | yes | yes |
-| App | remove packages matching `*Global.TwinSxS*` (app) | yes | yes | yes |
-| App | remove packages matching `*Global.SpeechSynthesizerExtension*` (app) | yes | yes | yes |
 | App | remove packages matching `*Global.ValueBanner*` (app) | yes | yes | yes |
-| App | remove packages matching `*Global.WindowsPeopleExperience*` (app) | yes | yes | yes |
-| App | remove packages matching `*Global.WsxPackManager*` (app) | yes | yes | yes |
-| App | remove packages matching `*Global.BackupBanner*` (app) | yes | yes | yes |
-| App | remove packages matching `*Global.VoiceAccessHost*` (app) | yes | yes | yes |
-| App | remove packages matching `*Global.VoiceAccessPlugin*` (app) | yes | yes | yes |
-| App | remove packages matching `*CrossDeviceResumeApp*` (app) | yes | yes | yes |
-| App | remove packages matching `*Global.DragTray*` (app) | yes | yes | yes |
-| App | remove packages matching `*Global.LockCanvas*` (app) | yes | yes | yes |
-| App | remove packages matching `*Global.WidgetDataModel*` (app) | yes | yes | yes |
-| App | remove packages matching `*Global.WidgetPicker*` (app) | yes | yes | yes |
-| App | remove packages matching `*Global.WidgetViewUWP*` (app) | yes | yes | yes |
-| App | remove packages matching `*Global.WidgetViewWinUI3*` (app) | yes | yes | yes |
-| App | remove packages matching `*Global.wsw*` (app) | yes | yes | yes |
-| App | remove packages matching `*MicrosoftWindows.Client.CoreAI*` (app) | yes | yes | yes |
-| App | remove packages matching `*DesktopStickerEditorCentennial*` (app) | yes | yes | yes |
 | Registry key | create `HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Appx\AppxAllUserStore\Deprovisioned\Microsoft.OneDrive_8wekyb3d8bbwe` | yes | yes | yes |
 | Registry key | create `HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Appx\AppxAllUserStore\Deprovisioned\microsoft.microsoftskydrive_8wekyb3d8bbwe` | yes | yes | yes |
 | Registry key | create `HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Appx\AppxAllUserStore\Deprovisioned\Microsoft.SkyDrive_8wekyb3d8bbwe` | yes | yes | yes |
@@ -742,7 +698,7 @@ The wording of command rows is a summary and was not checked by script. Executio
 
 </details>
 
-## 10. Tiny layer (`20-tiny.yml`, 37 actions)
+## 10. Tiny layer (`20-tiny.yml`, 39 actions)
 
 <details>
 <summary>Show actions</summary>
@@ -786,6 +742,8 @@ The wording of command rows is a summary and was not checked by script. Executio
 | Task | delete `\Microsoft\Windows\Windows Error Reporting\QueueReporting` | yes | - | - |
 | Task | delete `\Microsoft\Windows\Application Experience\PcaPatchDbTask` | yes | - | - |
 | Task | delete `\Microsoft\Windows\Application Experience\StartupAppTask` | yes | - | - |
+| App | remove packages matching `*Microsoft.Windows.AugLoop.CBS*` (family) | if Search unticked | - | - |
+| App | remove packages matching `*Global.ExperienceExtensions*` (app) | if Search unticked | - | - |
 
 </details>
 
@@ -870,7 +828,7 @@ The wording of command rows is a summary and was not checked by script. Executio
 
 </details>
 
-## 14. Optional hardware (`30-toggles.yml`, 40 actions)
+## 14. Optional hardware (`30-toggles.yml`, 82 actions)
 
 <details>
 <summary>Show actions</summary>
@@ -917,10 +875,52 @@ The wording of command rows is a summary and was not checked by script. Executio
 | App | remove packages matching `*FESearchUI*` (app) | if Search unticked | if Search unticked | - |
 | App | clear the cache of `*Windows.Search*` | if Search unticked | if Search unticked | - |
 | Registry | `HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Image File Execution Options\SearchHost.exe` : `Debugger` = `%SystemRoot%\System32\taskkill.exe` (REG_SZ) (Windows 11 only) | if Search unticked | if Search unticked | - |
+| App | remove packages matching `*MicrosoftWindows.UndockedDevKit*` (family) | if Search unticked | if Search unticked | - |
+| App | remove packages matching `*MicrosoftWindows.LKG.AccountsService*` (family) | if Search unticked | if Search unticked | - |
+| App | remove packages matching `*MicrosoftWindows.LKG.RulesEngine*` (family) | if Search unticked | if Search unticked | - |
+| App | remove packages matching `*MicrosoftWindows.LKG.TwinSxS*` (family) | if Search unticked | if Search unticked | - |
+| App | remove packages matching `*MicrosoftWindows.LKG.DesktopSpotlight*` (family) | if Search unticked | if Search unticked | - |
+| App | remove packages matching `*MicrosoftWindows.LKG.IrisService*` (family) | if Search unticked | if Search unticked | - |
+| App | remove packages matching `*MicrosoftWindows.LKG.SpeechRuntime*` (family) | if Search unticked | if Search unticked | - |
+| App | remove packages matching `*Windows.CBSPreview*` (family) | if Search unticked | if Search unticked | - |
+| App | remove packages matching `*Microsoft.AsyncTextService*` (family) | if Search unticked | if Search unticked | - |
+| App | remove packages matching `*CortanaUIFullTrustApp*` (app) | if Search unticked | if Search unticked | - |
+| App | remove packages matching `*CopilotNudges*` (app) | if Search unticked | if Search unticked | - |
+| App | remove packages matching `*FamilyValueProp*` (app) | if Search unticked | if Search unticked | - |
+| App | remove packages matching `*PackageMetadata*` (app) | if Search unticked | if Search unticked | - |
+| App | remove packages matching `*Global.AppListBackup*` (app) | if Search unticked | if Search unticked | - |
+| App | remove packages matching `*Global.DesktopStickerEditor*` (app) | if Search unticked | if Search unticked | - |
+| App | remove packages matching `*Global.DesktopVisual*` (app) | if Search unticked | if Search unticked | - |
+| App | remove packages matching `*Global.LiveCaptionsDesktop*` (app) | if Search unticked | if Search unticked | - |
+| App | remove packages matching `*LogonWebHost*` (app) | if Search unticked | if Search unticked | - |
+| App | remove packages matching `*VisualAssist*` (app) | if Search unticked | if Search unticked | - |
+| App | remove packages matching `*Global.FeatureDiscoverability*` (app) | if Search unticked | if Search unticked | - |
+| App | remove packages matching `*Global.MicrosoftGraphRecentItemsManager*` (app) | if Search unticked | if Search unticked | - |
+| App | remove packages matching `*Global.PersonaCardManager*` (app) | if Search unticked | if Search unticked | - |
+| App | remove packages matching `*Global.RulesEngine*` (app) | if Search unticked | if Search unticked | - |
+| App | remove packages matching `*Global.WindowsMigration*` (app) | if Search unticked | if Search unticked | - |
+| App | remove packages matching `*Global.SpeechRecognizerExtension*` (app) | if Search unticked | if Search unticked | - |
+| App | remove packages matching `*Global.TwinSxS*` (app) | if Search unticked | if Search unticked | - |
+| App | remove packages matching `*Global.SpeechSynthesizerExtension*` (app) | if Search unticked | if Search unticked | - |
+| App | remove packages matching `*Global.WindowsPeopleExperience*` (app) | if Search unticked | if Search unticked | - |
+| App | remove packages matching `*Global.WsxPackManager*` (app) | if Search unticked | if Search unticked | - |
+| App | remove packages matching `*Global.BackupBanner*` (app) | if Search unticked | if Search unticked | - |
+| App | remove packages matching `*Global.VoiceAccessHost*` (app) | if Search unticked | if Search unticked | - |
+| App | remove packages matching `*Global.VoiceAccessPlugin*` (app) | if Search unticked | if Search unticked | - |
+| App | remove packages matching `*CrossDeviceResumeApp*` (app) | if Search unticked | if Search unticked | - |
+| App | remove packages matching `*Global.DragTray*` (app) | if Search unticked | if Search unticked | - |
+| App | remove packages matching `*Global.LockCanvas*` (app) | if Search unticked | if Search unticked | - |
+| App | remove packages matching `*Global.WidgetDataModel*` (app) | if Search unticked | if Search unticked | - |
+| App | remove packages matching `*Global.WidgetPicker*` (app) | if Search unticked | if Search unticked | - |
+| App | remove packages matching `*Global.WidgetViewUWP*` (app) | if Search unticked | if Search unticked | - |
+| App | remove packages matching `*Global.WidgetViewWinUI3*` (app) | if Search unticked | if Search unticked | - |
+| App | remove packages matching `*Global.wsw*` (app) | if Search unticked | if Search unticked | - |
+| App | remove packages matching `*MicrosoftWindows.Client.CoreAI*` (app) | if Search unticked | if Search unticked | - |
+| App | remove packages matching `*DesktopStickerEditorCentennial*` (app) | if Search unticked | if Search unticked | - |
 
 </details>
 
-## 15. Keep Windows Search working (`31-search.yml`, 12 actions)
+## 15. Keep Windows Search working (`31-search.yml`, 20 actions)
 
 Runs only when Search is ticked, and always on Standard.
 
@@ -929,6 +929,7 @@ Runs only when Search is ticked, and always on Standard.
 
 | Type | Action | Tiny | Lite | Standard |
 | --- | --- | --- | --- | --- |
+| Registry | `HKLM\SOFTWARE\Project Atom` : `KeepSearch` = `1` (REG_DWORD), read by `17-edge` | if Search ticked | if Search ticked | yes |
 | Service | `WSearch` set to Automatic | if Search ticked | if Search ticked | yes |
 | Service | `UserDataSvc` set to Manual | if Search ticked | if Search ticked | yes |
 | Service | `UnistoreSvc` set to Manual | if Search ticked | if Search ticked | yes |
@@ -937,10 +938,17 @@ Runs only when Search is ticked, and always on Standard.
 | Service | `CDPUserSvc` set to Automatic | if Search ticked | if Search ticked | yes |
 | Service | `WpnService` set to Automatic | if Search ticked | if Search ticked | yes |
 | Service | `WpnUserService` set to Automatic | if Search ticked | if Search ticked | yes |
+| Service | `TokenBroker` set to Manual | if Search ticked | if Search ticked | yes |
 | Registry | delete value `Debugger` in `HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Image File Execution Options\SearchHost.exe` | if Search ticked | if Search ticked | yes |
 | Registry | `HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\BackgroundAccessApplications` : `GlobalUserDisabled` = `0` (REG_DWORD) | if Search ticked | if Search ticked | yes |
 | Registry | `HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\Search` : `BackgroundAppGlobalToggle` = `1` (REG_DWORD) | if Search ticked | if Search ticked | yes |
-| Command | Register the Search app packages from `C:\Windows\SystemApps` again if they are missing | if Search ticked | if Search ticked | yes |
+| Registry | `HKCU\SOFTWARE\Policies\Microsoft\Windows\Explorer` : `DisableSearchBoxSuggestions` = `1` (REG_DWORD) | if Search ticked | if Search ticked | yes |
+| Command | Windows 10: restore missing web engine helpers (`MicrosoftEdgeCP`, `SH`, `BCHost`) with `sfc /scanfile` | if Search ticked | if Search ticked | yes |
+| Command | Register the Windows shell packages search needs again, if missing or after an earlier install | if Search ticked | if Search ticked | yes |
+| Process | stop `SearchApp` | if Search ticked | if Search ticked | yes |
+| Process | stop `SearchHost` | if Search ticked | if Search ticked | yes |
+| App | clear the cache of `*Microsoft.Windows.Search*` | if Search ticked | if Search ticked | yes |
+| App | clear the cache of `*MicrosoftWindows.Client.CBS*` | if Search ticked | if Search ticked | yes |
 
 </details>
 
@@ -1006,7 +1014,7 @@ Runs only when Search is ticked, and always on Standard.
 
 </details>
 
-## 17. Edge removal (`17-edge.yml`, 63 actions)
+## 17. Edge removal (`17-edge.yml`, 64 actions)
 
 <details>
 <summary>Show actions</summary>
@@ -1035,6 +1043,7 @@ Runs only when Search is ticked, and always on Standard.
 | App | remove packages matching `Microsoft.MicrosoftEdgeDev*` (family) | yes | yes | yes |
 | Command | Delete Edge files, shortcuts and folders | yes | yes | yes |
 | Command | Take ownership and delete remaining Edge folders | yes | yes | yes |
+| Command | Windows 11: keep WebView2 for search; install Microsoft's standalone runtime if it is missing, then delete its updater | if Search ticked | if Search ticked | yes |
 | Task | delete `\Microsoft\EdgeUpdate\MicrosoftEdgeUpdateTaskMachineCore` | yes | yes | yes |
 | Task | delete `\Microsoft\EdgeUpdate\MicrosoftEdgeUpdateTaskMachineUA` | yes | yes | yes |
 | Command | Remove Edge update tasks | yes | yes | yes |

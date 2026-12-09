@@ -199,6 +199,11 @@ actions:
       $r += ("Windows Update     : " + $(if (Get-Service -Name wuauserv -ErrorAction SilentlyContinue) { 'service present' } else { 'removed' }))
       $r += ("SysMain start type : " + (Get-Service -Name SysMain -ErrorAction SilentlyContinue).StartType)
       $r += ("Edge               : " + $(if (Test-Path "${env:ProgramFiles(x86)}\Microsoft\Edge\Application\msedge.exe") { 'PRESENT' } else { 'absent' }))
+      $atomKey = Get-ItemProperty -Path 'HKLM:\SOFTWARE\Project Atom' -ErrorAction SilentlyContinue
+      $r += ("Search kept        : " + $(if ($atomKey.KeepSearch -eq 1) { 'yes' } else { 'no' }) + " | WSearch " + (Get-Service -Name WSearch -ErrorAction SilentlyContinue).StartType + " | SearchHost block " + $(if ((Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Image File Execution Options\SearchHost.exe' -ErrorAction SilentlyContinue).Debugger) { 'SET' } else { 'none' }))
+      $wvPv = (Get-ItemProperty 'HKLM:\SOFTWARE\WOW6432Node\Microsoft\EdgeUpdate\Clients\{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}' -ErrorAction SilentlyContinue).pv
+      $wvExe = Get-ChildItem "${env:ProgramFiles(x86)}\Microsoft\EdgeWebView\Application" -Filter 'msedgewebview2.exe' -Recurse -ErrorAction SilentlyContinue | Select-Object -First 1
+      $r += ("WebView2           : " + $(if ($wvExe -and $wvPv) { 'present ' + $wvPv } elseif ($wvExe) { 'files only, not registered' } else { 'absent' }) + $(if ($atomKey.WebView2) { ' (' + $atomKey.WebView2 + ')' } else { '' }))
       $r += ("OneDrive setup     : " + $(if (Test-Path "$env:SystemRoot\System32\OneDriveSetup.exe") { 'PRESENT' } else { 'absent' }))
       $r += ("Copilot packages   : " + $(@(Get-AppxPackage -AllUsers *Copilot*).Count))
       $r += ("App Installer      : " + $(if (Get-AppxPackage -AllUsers Microsoft.DesktopAppInstaller -ErrorAction SilentlyContinue) { 'present' } else { 'MISSING' }))

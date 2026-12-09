@@ -1,6 +1,6 @@
 # Atom Playbook: every service
 
-Applies to version `0.1.0`.
+Applies to version `0.1.1`.
 
 ## 1. How to read the table
 
@@ -156,7 +156,7 @@ The one difference is `SysMain` on Lite: a PowerShell action switches it back on
 | `terminpt` | Remote Desktop input driver | Disabled | Disabled | Disabled |
 | `TermService` | Remote Desktop | Disabled | Disabled | Disabled |
 | `Themes` | Visual themes | Manual | Manual | Automatic |
-| `TokenBroker` | Microsoft account sign-in for apps | Disabled | Disabled if Store removed | Manual |
+| `TokenBroker` | Microsoft account sign-in for apps | Disabled (Manual if Search ticked) | Manual if Search ticked, else Disabled if Store removed | Manual |
 | `TrkWks` | Distributed link tracking | Disabled | Disabled | Disabled |
 | `TroubleshootingSvc` | Recommended troubleshooting | Disabled | Disabled | Disabled |
 | `TrustedInstaller` | Windows modules installer | unchanged | unchanged | Manual |

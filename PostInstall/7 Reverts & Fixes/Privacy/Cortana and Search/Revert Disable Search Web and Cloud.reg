@@ -1,0 +1,22 @@
+Windows Registry Editor Version 5.00
+
+[HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\Windows Search]
+"DisableWebSearch"=-
+"ConnectedSearchUseWeb"=-
+"AllowCortana"=-
+"AllowSearchToUseLocation"=-
+"AlwaysUseAutoLangDetection"=-
+"DisableRemovableDriveIndexing"=-
+
+[HKEY_CURRENT_USER\SOFTWARE\Microsoft\Windows\CurrentVersion\Search]
+"BingSearchEnabled"=-
+"DeviceHistoryEnabled"=-
+
+[HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\Search]
+"BingSearchEnabled"=-
+
+[HKEY_CURRENT_USER\SOFTWARE\Microsoft\Windows\CurrentVersion\SearchSettings]
+"IsDeviceSearchHistoryEnabled"=-
+"SafeSearchMode"=-
+"HasAboveLockSearchProvider"=-
+

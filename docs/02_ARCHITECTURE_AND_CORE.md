@@ -1,8 +1,8 @@
 # Atom Playbook: architecture and core
 
-Applies to version `0.1.0`.
+Applies to version `0.1.1`.
 
-This page describes the current source, which matches the built `0.1.0` package ([VERIFICATION](releases/0.1.0/VERIFICATION.md)). Behaviour is read from the code. Only the checks named in the release records were run on a live system.
+This page describes the current source, which is version `0.1.1` ([VERIFICATION](releases/0.1.1/VERIFICATION.md)). Behaviour is read from the code. Only the checks named in the release records were run on a live system.
 
 ## 1. Module layout
 
@@ -72,13 +72,13 @@ Counts cover `main.yml` and the task files on 2026-12-01.
 
 | Step type | What it does | Severity | Timeout | Cleanup |
 |---|---|---|---|---|
-| `!registryValue` (459) | Writes or deletes a registry value | Errors ignored | None | None |
-| `!service` (239) | Changes startup type or deletes a service | Errors ignored | None | None |
-| `!appx` (181) | Removes packages or clears their cache | Errors ignored | None | None |
+| `!registryValue` (460) | Writes or deletes a registry value | Errors ignored | None | None |
+| `!service` (240) | Changes startup type or deletes a service | Errors ignored | None | None |
+| `!appx` (183) | Removes packages or clears their cache | Errors ignored | None | None |
 | `!registryKey` (74) | Adds or deletes a key | Errors ignored | None | None |
 | `!run` (45) | Starts a program or script | Errors ignored | None in the playbook | None |
-| `!powerShell` (42) | Runs inline PowerShell | Errors ignored | None in the playbook | None |
-| `!taskKill` (37) | Stops processes | Errors ignored | None | None |
+| `!powerShell` (43) | Runs inline PowerShell | Errors ignored | None in the playbook | None |
+| `!taskKill` (39) | Stops processes | Errors ignored | None | None |
 | `!scheduledTask` (23) | Deletes a task or task folder | Errors ignored | None | None |
 | `!cmd` (15) | Runs a command line | Errors ignored | None. `weight` only sets progress size | None |
 | `!status` | Shows progress text | Not applicable | None | None |
@@ -171,8 +171,8 @@ The file `40-networking` writes the value `DisableSMB1`. Whether Windows reads t
 | `20-tiny` | Hypervisor and CPU mitigations off, SysMain off, hibernation, paging file and crash dumps off, recovery environment and System Restore off, WordPad, IE mode and PowerShell ISE removed, component cleanup, Delivery Optimization, Storage Sense and automatic maintenance off, input and fullscreen settings, maintenance tasks deleted |
 | `21-light` | Blocks the old Help window, restores a few services, enables long file paths, keeps restore points and shadow copies off, turns hibernation off, Game Bar background recording off, deferred update policy, crash settings |
 | `22-standard` | Blocks the old Help window, restores service startup types, elevation prompts, System Restore and crash settings. Writes no power settings |
-| `30-toggles` | Bluetooth, printing and search, as in [01 §5](01_PRODUCT.md#5-options-and-their-effects) |
-| `31-search` | Runs when Search is ticked, and always on Standard. Sets `WSearch` to Automatic and the services Start search relies on to their Windows startup type: `UserDataSvc`, `UnistoreSvc`, `PimIndexMaintenanceSvc` (Manual), `CDPSvc`, `CDPUserSvc`, `WpnService`, `WpnUserService` (Automatic). Deletes the `SearchHost.exe` block left by an earlier run. Turns the background apps setting back on, because Start search is a Store app. Registers the Search app packages again from `C:\Windows\SystemApps` if an earlier run with Search unticked removed them. Cause of the earlier failure not confirmed on a live system |
+| `30-toggles` | Bluetooth, printing and search, as in [01 §5](01_PRODUCT.md#5-options-and-their-effects). With Search unticked it also removes the Windows shell parts next to search: the shell kit (`UndockedDevKit`), the text service and pieces of `Client.CBS` |
+| `31-search` | Runs when Search is ticked, and always on Standard. Sets `WSearch` to Automatic and the services Start search relies on to their Windows startup type: `UserDataSvc`, `UnistoreSvc`, `PimIndexMaintenanceSvc` (Manual), `CDPSvc`, `CDPUserSvc`, `WpnService`, `WpnUserService` (Automatic), `TokenBroker` (Manual). Writes `HKLM\SOFTWARE\Project Atom` : `KeepSearch` = 1 for `17-edge`. Deletes the `SearchHost.exe` block left by an earlier run. Turns the background apps setting back on. Turns web results off. After an older playbook: restores missing web engine helpers on Windows 10 with `sfc /scanfile` and registers the shell packages again. Clears the search cache last. Not tested on a live system |
 | `19-wallpaper` | Runs `WALLPAPER-APPLY.ps1` and turns off Spotlight |
 | `42-timer` | Copies `SetTimerResolution.exe` to `C:\Windows\Atom`, registers a SYSTEM logon task that requests 0.5 ms (a `Run` entry if the task cannot be registered), starts it, and removes it if it uses more than 5% of total CPU. How far one program's request affects others depends on the Windows version; not verified |
 | `60-postinstall` | Copies the toolkit to the Desktop |
@@ -187,7 +187,7 @@ The file `40-networking` writes the value `DisableSMB1`. Whether Windows reads t
 | Names containing `AI.` | `30-toggles`, Tiny and Lite with Search unticked. This includes OpenAI apps | Not applicable |
 | Store and Xbox | `12-store-xbox`: processes, services, packages, files, policies, tasks | Deployment and licence services stay manual for winget |
 | Defender | `13-defender`: services, driver service entries, tasks, menus, Security app, policies, files. Tiny also deletes driver files and folders | Lite and Standard keep Memory Integrity and the driver blocklist settings |
-| Edge | `17-edge`: uninstall, packages, files, tasks, policies, handlers, placeholder file, deny permissions on folders, hosts entries | Nothing for Edge. The blocked updater can stop WebView2 from installing or updating |
+| Edge | `17-edge`: uninstall, packages, files, tasks, policies, handlers, placeholder file, deny permissions on folders, hosts entries | `System32\MicrosoftEdge*.exe` stay: they belong to the Windows web engine that draws the Windows 10 search window. On Windows 11 with `KeepSearch` = 1, the WebView2 runtime in `Program Files (x86)\Microsoft\EdgeWebView` stays: it draws the search window. Its files are hardlinks, so deleting `EdgeCore` leaves them. If the runtime or its `pv` registration is gone, `17-edge` downloads Microsoft's standalone runtime (fwlink 2124701, ARM64 2099616), installs it silently, then deletes the updater services, tasks and folders it brings, and leaves `EdgeCore` without the deny rule. Result in `HKLM\SOFTWARE\Project Atom` : `WebView2` (`kept`, `reinstalled`, `install failed`, `download failed`). WebView2 gets no updates |
 | Windows Update (Tiny) | `18-updates`: policies, services deleted, task folders deleted, update programs blocked | Windows Installer, modules installer (DISM), cryptographic services; background transfer set to manual |
 | Component store (Tiny) | `24-shrink` compares the saved package list with the installed list and deletes matching folders in `WindowsApps`, `AppRepository` and `WinSxS`, plus `WinSxS\Backup` and `WinSxS\Temp` | Folders of apps still installed are not selected. The name pattern can match related components |
 | Disk | `CLEANUP.ps1`, §4.1 | Not applicable: there is no allowlist |

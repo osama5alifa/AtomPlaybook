@@ -1,0 +1,13 @@
+@echo off
+title Revert NVIDIA Force P-State 0
+set "_f=%~f0"
+set "_a=%*"
+fltmc >nul 2>&1 || (
+  echo Asking for administrator rights...
+  powershell -NoProfile -Command "$q=[string][char]34; Start-Process cmd.exe -Verb RunAs -ArgumentList ('/c '+$q+$q+$env:_f+$q+' '+$env:_a+$q)" || pause
+  exit /b
+)
+powershell -NoProfile -Command "$n=0; Get-ChildItem 'HKLM:\SYSTEM\CurrentControlSet\Control\Class\{4d36e968-e325-11ce-bfc1-08002be10318}' -EA 0 | Where-Object { $_.GetValue('ProviderName') -eq 'NVIDIA' } | ForEach-Object { Remove-ItemProperty $_.PSPath DisableDynamicPstate -EA 0; $n++ }; if (-not $n) { exit 1 }" || ( echo No NVIDIA graphics card found. & pause & exit /b 1 )
+echo Done. Restart the PC to finish.
+pause
+exit /b

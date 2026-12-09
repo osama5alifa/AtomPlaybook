@@ -52,7 +52,7 @@ The cause of the `BITS` differences was not found.
 
 ## Not verified
 
-- Keep Windows Search on a live system: search with Search ticked on Tiny and Lite, and on Standard. The cause of the reported failure is not confirmed; `31-search.yml` is based on the code only.
+- Keep Windows Search on a live system: search with Search ticked on Tiny and Lite, and on Standard. The first fix (2026-12-02) failed in an owner test. The second fix (2026-12-08) is based on the code only. The Windows 11 WebView2 fix is in 0.1.1.
 - Tiny RAM and process figures at 10 minutes or more after boot.
 - Upgrade from 0.0.9.
 - Anti-cheat games on real hardware.

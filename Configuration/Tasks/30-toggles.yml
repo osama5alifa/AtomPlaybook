@@ -61,3 +61,49 @@ actions:
   - !appx: {operation: clearCache, name: '*Windows.Search*', errorAction: Ignore, option: '!keep-search'}
   # Windows 11 search lives in Client.CBS, which the packages above do not cover
   - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Image File Execution Options\SearchHost.exe', value: 'Debugger', type: REG_SZ, data: '%SystemRoot%\System32\taskkill.exe', builds: ['>=22000'], errorAction: Ignore, option: '!keep-search'}
+
+  # Shell parts next to search (Windows shell kit, text service, pieces of
+  # Client.CBS, which holds SearchHost on Windows 11). Search breaks without some
+  # of them, so they go only when Search is unticked. Standard keeps them.
+  - !appx: {name: '*MicrosoftWindows.UndockedDevKit*', type: family, errorAction: Ignore, option: '!keep-search'}
+  - !appx: {name: '*MicrosoftWindows.LKG.AccountsService*', type: family, errorAction: Ignore, option: '!keep-search'}
+  - !appx: {name: '*MicrosoftWindows.LKG.RulesEngine*', type: family, errorAction: Ignore, option: '!keep-search'}
+  - !appx: {name: '*MicrosoftWindows.LKG.TwinSxS*', type: family, errorAction: Ignore, option: '!keep-search'}
+  - !appx: {name: '*MicrosoftWindows.LKG.DesktopSpotlight*', type: family, errorAction: Ignore, option: '!keep-search'}
+  - !appx: {name: '*MicrosoftWindows.LKG.IrisService*', type: family, errorAction: Ignore, option: '!keep-search'}
+  - !appx: {name: '*MicrosoftWindows.LKG.SpeechRuntime*', type: family, errorAction: Ignore, option: '!keep-search'}
+  - !appx: {name: '*Windows.CBSPreview*', type: family, errorAction: Ignore, option: '!keep-search'}
+  - !appx: {name: '*Microsoft.AsyncTextService*', type: family, errorAction: Ignore, option: '!keep-search'}
+  - !appx: {name: '*CortanaUIFullTrustApp*', type: app, errorAction: Ignore, option: '!keep-search'}
+  - !appx: {name: '*CopilotNudges*', type: app, errorAction: Ignore, option: '!keep-search'}
+  - !appx: {name: '*FamilyValueProp*', type: app, errorAction: Ignore, option: '!keep-search'}
+  - !appx: {name: '*PackageMetadata*', type: app, errorAction: Ignore, option: '!keep-search'}
+  - !appx: {name: '*Global.AppListBackup*', type: app, errorAction: Ignore, option: '!keep-search'}
+  - !appx: {name: '*Global.DesktopStickerEditor*', type: app, errorAction: Ignore, option: '!keep-search'}
+  - !appx: {name: '*Global.DesktopVisual*', type: app, errorAction: Ignore, option: '!keep-search'}
+  - !appx: {name: '*Global.LiveCaptionsDesktop*', type: app, errorAction: Ignore, option: '!keep-search'}
+  - !appx: {name: '*LogonWebHost*', type: app, errorAction: Ignore, option: '!keep-search'}
+  - !appx: {name: '*VisualAssist*', type: app, errorAction: Ignore, option: '!keep-search'}
+  - !appx: {name: '*Global.FeatureDiscoverability*', type: app, errorAction: Ignore, option: '!keep-search'}
+  - !appx: {name: '*Global.MicrosoftGraphRecentItemsManager*', type: app, errorAction: Ignore, option: '!keep-search'}
+  - !appx: {name: '*Global.PersonaCardManager*', type: app, errorAction: Ignore, option: '!keep-search'}
+  - !appx: {name: '*Global.RulesEngine*', type: app, errorAction: Ignore, option: '!keep-search'}
+  - !appx: {name: '*Global.WindowsMigration*', type: app, errorAction: Ignore, option: '!keep-search'}
+  - !appx: {name: '*Global.SpeechRecognizerExtension*', type: app, errorAction: Ignore, option: '!keep-search'}
+  - !appx: {name: '*Global.TwinSxS*', type: app, errorAction: Ignore, option: '!keep-search'}
+  - !appx: {name: '*Global.SpeechSynthesizerExtension*', type: app, errorAction: Ignore, option: '!keep-search'}
+  - !appx: {name: '*Global.WindowsPeopleExperience*', type: app, errorAction: Ignore, option: '!keep-search'}
+  - !appx: {name: '*Global.WsxPackManager*', type: app, errorAction: Ignore, option: '!keep-search'}
+  - !appx: {name: '*Global.BackupBanner*', type: app, errorAction: Ignore, option: '!keep-search'}
+  - !appx: {name: '*Global.VoiceAccessHost*', type: app, errorAction: Ignore, option: '!keep-search'}
+  - !appx: {name: '*Global.VoiceAccessPlugin*', type: app, errorAction: Ignore, option: '!keep-search'}
+  - !appx: {name: '*CrossDeviceResumeApp*', type: app, errorAction: Ignore, option: '!keep-search'}
+  - !appx: {name: '*Global.DragTray*', type: app, errorAction: Ignore, option: '!keep-search'}
+  - !appx: {name: '*Global.LockCanvas*', type: app, errorAction: Ignore, option: '!keep-search'}
+  - !appx: {name: '*Global.WidgetDataModel*', type: app, errorAction: Ignore, option: '!keep-search'}
+  - !appx: {name: '*Global.WidgetPicker*', type: app, errorAction: Ignore, option: '!keep-search'}
+  - !appx: {name: '*Global.WidgetViewUWP*', type: app, errorAction: Ignore, option: '!keep-search'}
+  - !appx: {name: '*Global.WidgetViewWinUI3*', type: app, errorAction: Ignore, option: '!keep-search'}
+  - !appx: {name: '*Global.wsw*', type: app, errorAction: Ignore, option: '!keep-search'}
+  - !appx: {name: '*MicrosoftWindows.Client.CoreAI*', type: app, errorAction: Ignore, option: '!keep-search'}
+  - !appx: {name: '*DesktopStickerEditorCentennial*', type: app, errorAction: Ignore, option: '!keep-search'}

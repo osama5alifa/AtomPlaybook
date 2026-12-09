@@ -1,6 +1,6 @@
 # Atom Playbook: full profile comparison
 
-Applies to version `0.1.0`.
+Applies to version `0.1.1`.
 
 ## 1. How to read the table
 

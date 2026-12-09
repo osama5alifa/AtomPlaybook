@@ -1,0 +1,8 @@
+Windows Registry Editor Version 5.00
+
+[HKEY_CURRENT_USER\SOFTWARE\Microsoft\GameBar]
+"AllowAutoGameMode"=-
+"AutoGameModeEnabled"=-
+
+[HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\GameBar]
+"AllowAutoGameMode"=-

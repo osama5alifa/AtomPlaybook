@@ -1,0 +1,10 @@
+Windows Registry Editor Version 5.00
+
+; Auto HDR, variable refresh rate and windowed games share ONE value (DirectXUserGlobalSettings).
+; Importing this file replaces the whole value, so the other two go back to the Windows default.
+
+[HKEY_CURRENT_USER\SOFTWARE\Microsoft\DirectX\UserGpuPreferences]
+"DirectXUserGlobalSettings"="SwapEffectUpgradeEnable=0;"
+
+[HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Control\GraphicsDrivers]
+"DwmFrameInterval"=dword:0000000f

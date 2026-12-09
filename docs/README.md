@@ -1,6 +1,6 @@
 # Atom Playbook documentation
 
-Applies to version `0.1.0`. Updated 2026-12-01.
+Applies to version `0.1.1`. Updated 2026-12-09.
 
 | Document | Answers | Reader |
 |---|---|---|
@@ -9,7 +9,7 @@ Applies to version `0.1.0`. Updated 2026-12-01.
 | [02 Architecture and core](02_ARCHITECTURE_AND_CORE.md) | How does it work inside? | Developers, security |
 | [03 Build and operations](03_BUILD_AND_OPERATIONS.md) | How do we build, test and release? | Developers, release |
 | [Changelog](../CHANGELOG.md) | What changed in each version? | Everyone |
-| [Release records](releases/0.1.0/RELEASE_NOTES.md) | What shipped and what was checked? | Release |
+| [Release records](releases/0.1.1/RELEASE_NOTES.md) | What shipped and what was checked? | Release |
 
 ## Reference
 

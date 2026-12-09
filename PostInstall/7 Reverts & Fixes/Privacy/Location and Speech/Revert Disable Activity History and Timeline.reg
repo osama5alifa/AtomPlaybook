@@ -1,0 +1,19 @@
+Windows Registry Editor Version 5.00
+
+[HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\System]
+"EnableActivityFeed"=-
+"EnableActivityFeedUserSetting"=-
+"PublishUserActivities"=-
+"UploadUserActivities"=-
+"AllowClipboardHistory"=-
+
+[HKEY_CURRENT_USER\SOFTWARE\Microsoft\Windows\CurrentVersion\ActivityHistory]
+"AllowPublishUserActivities"=-
+"AllowUploadUserActivities"=-
+"AllowDeleteUserActivityHistory"=-
+
+[HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\CloudContent]
+"DisableSoftLanding"=-
+"DisableWindowsConsumerFeatures"=-
+"DisableCloudOptimizedContent"=-
+

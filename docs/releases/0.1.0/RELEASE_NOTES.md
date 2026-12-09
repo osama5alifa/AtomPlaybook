@@ -13,7 +13,7 @@ These notes describe the package built from the current source.
 - Lite keeps connection sharing and the WSL file service on demand, so WSL2 and Hyper-V networking can start. It also keeps Windows default shutdown timeouts and input queues, enables long file paths and does not override Modern Standby.
 - If winget fails, the browser is installed with the vendor installer.
 - The Edge uninstaller no longer opens popups.
-- Keep Windows Search now turns on the search services, allows background apps again and shows the search icon. Standard does the same. Not tested on a live system.
+- Keep Windows Search now keeps the Windows parts search needs, turns on the search services and shows the search icon. Standard does the same. Not tested on a live system.
 - The AtomToolBox installer is replaced by a shortcut to its GitHub page in the PostInstall folder. The package is smaller.
 
 ## Before you install
