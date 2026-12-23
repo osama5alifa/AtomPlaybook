@@ -17,16 +17,14 @@ actions:
   - !service: {name: 'BthA2dp', operation: change, startup: 4, errorAction: Ignore, option: '!keep-bluetooth'}
   - !service: {name: 'BTHMODEM', operation: change, startup: 4, errorAction: Ignore, option: '!keep-bluetooth'}
   - !service: {name: 'Microsoft_Bluetooth_AvrcpTransport', operation: change, startup: 4, errorAction: Ignore, option: '!keep-bluetooth'}
-  - !service: {name: 'Microsoft_Bluetooth_AvctpTransport', operation: change, startup: 4, errorAction: Ignore, option: '!keep-bluetooth'}
   - !service: {name: 'RFCOMM', operation: change, startup: 4, errorAction: Ignore, option: '!keep-bluetooth'}
   - !service: {name: 'bthserv', operation: change, startup: 4, errorAction: Ignore, option: '!keep-bluetooth'}
   - !service: {name: 'BTAGService', operation: change, startup: 4, errorAction: Ignore, option: '!keep-bluetooth'}
-  - !service: {name: 'BluetoothAudioSvc', operation: change, startup: 4, errorAction: Ignore, option: '!keep-bluetooth'}
   - !service: {name: 'BthMini', operation: change, startup: 4, errorAction: Ignore, option: '!keep-bluetooth'}
-  - !service: {name: 'BthRadUsb', operation: change, startup: 4, errorAction: Ignore, option: '!keep-bluetooth'}
-  # Radio on/off switch and the pairing flow
-  - !service: {name: 'RmSvc', operation: change, startup: 4, errorAction: Ignore, option: '!keep-bluetooth'}
-  - !service: {name: 'DevicesFlowUserSvc', operation: change, startup: 4, errorAction: Ignore, option: '!keep-bluetooth'}
+  # The switch for Wi-Fi and airplane mode uses this service too, so only Tiny turns it off
+  - !service: {name: 'RmSvc', operation: change, startup: 4, errorAction: Ignore, options: [profile-tiny, '!keep-bluetooth']}
+  # Pairing window for Bluetooth and wireless displays. Manual in Windows, so Lite keeps it
+  - !service: {name: 'DevicesFlowUserSvc', operation: change, startup: 4, errorAction: Ignore, options: [profile-tiny, '!keep-bluetooth']}
 
   # ===============================================================
   # PRINTING AND SCANNING
@@ -38,11 +36,10 @@ actions:
   - !service: {name: 'usbprint', operation: change, startup: 4, errorAction: Ignore, option: '!keep-printing'}
   - !service: {name: 'PrintScanBrokerService', operation: change, startup: 4, errorAction: Ignore, option: '!keep-printing'}
   - !service: {name: 'PrintDeviceConfigurationService', operation: change, startup: 4, errorAction: Ignore, option: '!keep-printing'}
-  - !service: {name: 'LPTEnum', operation: change, startup: 4, errorAction: Ignore, option: '!keep-printing'}
-  - !service: {name: 'Parallel', operation: change, startup: 4, errorAction: Ignore, option: '!keep-printing'}
   - !service: {name: 'McpManagementService', operation: change, startup: 4, errorAction: Ignore, option: '!keep-printing'}
-  # Device setup serves both printers and Bluetooth devices: off only when both are unticked
-  - !service: {name: 'DsmSvc', operation: change, startup: 4, errorAction: Ignore, options: [profile-tiny, profile-light, '!keep-printing', '!keep-bluetooth']}
+  # Gets names and software for every new device, and runs only when one is added:
+  # off on Tiny only, when both are unticked
+  - !service: {name: 'DsmSvc', operation: change, startup: 4, errorAction: Ignore, options: [profile-tiny, '!keep-printing', '!keep-bluetooth']}
 
   # ===============================================================
   # WINDOWS SEARCH - service, UI packages and index cache
@@ -53,7 +50,6 @@ actions:
   - !appx: {name: '*Microsoft.Windows.Search*', type: family, errorAction: Ignore, option: '!keep-search'}
   - !appx: {name: '*MicrosoftWindows.LKG.Search*', type: family, errorAction: Ignore, option: '!keep-search'}
   - !appx: {name: '*Cortana*', type: family, errorAction: Ignore, option: '!keep-search'}
-  - !appx: {name: '*AI.*', type: family, errorAction: Ignore, option: '!keep-search'}
   - !appx: {name: '*AIChat*', type: family, errorAction: Ignore, option: '!keep-search'}
   - !appx: {name: '*CortanaUI*', type: app, errorAction: Ignore, option: '!keep-search'}
   - !appx: {name: '*MiniSearchUI*', type: app, errorAction: Ignore, option: '!keep-search'}

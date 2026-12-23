@@ -1,6 +1,6 @@
 # Atom Playbook: every service
 
-Applies to version `0.1.1`.
+Applies to version `0.1.2`.
 
 ## 1. How to read the table
 
@@ -13,27 +13,22 @@ Applies to version `0.1.1`.
 | A (B if ...) | A, or B when the choice is made |
 
 A service that does not exist on your build is skipped. Windows ignores capitals in service names.
-Five services appear twice in the task files with different capitals, so there are 187 spellings for 182 services.
+The table lists **152 services**. `unchanged` means the Windows start type, also after an upgrade: `Restore-Defaults.ps1` puts back what an earlier version changed.
 
-Checked on 2026-12-01 against the `!service` actions in `Configuration\Tasks` for every combination of wizard choices.
-The one difference is `SysMain` on Lite: a PowerShell action switches it back on. A virtual machine run on 2026-12-01 showed it Automatic and running on Lite.
-`WMPNetworkSvc` is deleted together with Media Player, so it is absent after installation (seen in the same run).
+The table is written by `tools\make-reference.js` from the task files, for build 26100 and every combination of wizard choices.
+The start type from before the installation is in `C:\Windows\Atom\Backup` ([01 §7.2](../01_PRODUCT.md#72-revert-scripts)).
 
 ## 2. Services
 
 | Service | Purpose | Tiny | Lite | Standard |
 | --- | --- | --- | --- | --- |
-| `AarSvc` | Voice activation | Disabled | Disabled | Disabled |
-| `AJRouter` | AllJoyn router | Disabled | Disabled | Disabled |
-| `AppIDSvc` | Application identity | Manual | Manual | Manual |
-| `AppVClient` | Application virtualization | Disabled | Disabled | Disabled |
-| `AppXSvc` | App deployment | Manual | Manual if Store removed | Manual |
-| `autotimesvc` | Cellular time | Disabled | Disabled | Disabled |
-| `AutoTimeUpdater` | Time zone updater (not present on most builds) | Disabled | Disabled | Disabled |
-| `AxInstSV` | ActiveX installer | Disabled | Disabled | Disabled |
+| `AarSvc` | Voice activation | Disabled | unchanged | unchanged |
+| `AJRouter` | AllJoyn router | Disabled | unchanged | unchanged |
+| `AppXSvc` | App deployment | Manual | Manual | Manual if Store removed |
+| `autotimesvc` | Cellular time | Disabled | unchanged | unchanged |
+| `AxInstSV` | ActiveX installer | Disabled | unchanged | unchanged |
 | `BcastDVRUserService` | Game recording and broadcast | Disabled | Disabled if Store removed | Disabled if Store removed |
-| `BITS` | Background file transfer | Manual | unchanged | Manual |
-| `BluetoothAudioSvc` | Bluetooth audio (vendor) | Disabled if Bluetooth unticked | Disabled if Bluetooth unticked | unchanged |
+| `BITS` | Background file transfer | Manual | unchanged | unchanged |
 | `BluetoothUserService` | Bluetooth per user | Disabled if Bluetooth unticked | Disabled if Bluetooth unticked | unchanged |
 | `BTAGService` | Bluetooth audio gateway | Disabled if Bluetooth unticked | Disabled if Bluetooth unticked | unchanged |
 | `BthA2dp` | Bluetooth stereo audio driver | Disabled if Bluetooth unticked | Disabled if Bluetooth unticked | unchanged |
@@ -43,164 +38,138 @@ The one difference is `SysMain` on Lite: a PowerShell action switches it back on
 | `BthLEEnum` | Bluetooth low energy driver | Disabled if Bluetooth unticked | Disabled if Bluetooth unticked | unchanged |
 | `BthMini` | Bluetooth radio driver | Disabled if Bluetooth unticked | Disabled if Bluetooth unticked | unchanged |
 | `BTHMODEM` | Bluetooth modem driver | Disabled if Bluetooth unticked | Disabled if Bluetooth unticked | unchanged |
-| `BthRadUsb` | Bluetooth USB radio driver | Disabled if Bluetooth unticked | Disabled if Bluetooth unticked | unchanged |
 | `bthserv` | Bluetooth support | Disabled if Bluetooth unticked | Disabled if Bluetooth unticked | unchanged |
-| `camsvc` | Camera and microphone permission service | Manual | Manual | Manual |
-| `cbdhsvc` | Clipboard history and sync | Disabled | Disabled | Disabled |
+| `cbdhsvc` | Clipboard history and sync | Disabled | Disabled | unchanged |
 | `CDPSvc` | Connected devices (nearby share, phone) | Disabled (Automatic if Search ticked) | Disabled (Automatic if Search ticked) | Automatic |
 | `CDPUserSvc` | Connected devices per user | Disabled (Automatic if Search ticked) | Disabled (Automatic if Search ticked) | Automatic |
-| `ClipSVC` | Store client licenses | Manual | Manual if Store removed | Manual |
-| `CloudBackupRestoreSvc` | Cloud backup and restore | Disabled | Disabled | Disabled |
-| `CloudIdSvc` | Cloud identity | Disabled | Disabled | Disabled |
-| `CryptSvc` | Cryptographic services | unchanged | unchanged | Automatic |
-| `defragsvc` | Drive optimisation | Disabled | Manual | Manual |
-| `DevicesFlowUserSvc` | Device pairing flows | Disabled if Bluetooth unticked | Disabled if Bluetooth unticked | unchanged |
-| `diagnosticshub.standardcollector.service` | Diagnostics data collector | Disabled | Disabled | Disabled |
-| `diagsvc` | Diagnostic execution | Disabled | Disabled | Disabled |
+| `ClipSVC` | Store client licenses | Manual | Manual if Store removed | Manual if Store removed |
+| `CloudBackupRestoreSvc` | Cloud backup and restore | Disabled | unchanged | unchanged |
+| `cloudidsvc` | Cloud identity | Disabled | unchanged | unchanged |
+| `defragsvc` | Drive optimisation | Disabled | unchanged | unchanged |
+| `DevicesFlowUserSvc` | Device pairing flows | Disabled if Bluetooth unticked | unchanged | unchanged |
+| `diagnosticshub.standardcollector.service` | Diagnostics data collector | Disabled | unchanged | unchanged |
+| `diagsvc` | Diagnostic execution | Disabled | unchanged | unchanged |
 | `DiagTrack` | Connected user experiences and telemetry | Disabled | Disabled | Disabled |
-| `DialogBlockingService` | Dialog blocking | Disabled | Disabled | Disabled |
-| `DisplayEnhancementService` | Brightness and display enhancement | Disabled | Manual | Manual |
+| `DisplayEnhancementService` | Brightness and display enhancement | Disabled | unchanged | unchanged |
 | `dmwappushservice` | Push message routing for diagnostics | Disabled | Disabled | Disabled |
 | `DoSvc` | Delivery Optimization | Disabled | unchanged | unchanged |
-| `DPS` | Diagnostic policy | Disabled | Disabled | Automatic |
-| `DsmSvc` | Device setup manager | Disabled if Printing unticked and Bluetooth unticked | Disabled if Printing unticked and Bluetooth unticked | unchanged |
-| `Dssvc` | Data sharing | Disabled | Disabled | Disabled |
-| `DusmSvc` | Data usage | Disabled | Disabled | unchanged |
-| `edgeupdate` | Edge update | Removed | Removed | Removed |
-| `edgeupdatem` | Edge update (machine) | Removed | Removed | Removed |
-| `embeddedmode` | Embedded mode | Disabled | Disabled | Disabled |
-| `EventSystem` | COM+ event system | Manual | Manual | Manual |
-| `FontCache` | Font cache | Manual | Manual | Manual |
-| `GraphicsPerfSvc` | Graphics performance monitor | Disabled | Disabled | Disabled |
-| `icssvc` | Mobile hotspot | Disabled | Disabled | Disabled |
-| `InstallService` | Store install service | Disabled | Disabled if Store removed | Manual |
-| `InventorySvc` | Inventory and compatibility | Disabled | Disabled | unchanged |
-| `IpxlatCfgSvc` | IP translation | Disabled | Disabled | Disabled |
-| `KtmRm` | Distributed transaction manager | Disabled | Disabled | Disabled |
-| `LanmanServer` | Sharing this PC's files and printers | Disabled | Disabled | Manual |
-| `LanmanWorkstation` | Access to network shares | Manual | Manual | Manual |
-| `lfsvc` | Location | Disabled | Disabled | Disabled |
-| `LicenseManager` | Store license manager | Manual | Manual | Manual |
-| `lmhosts` | NetBIOS helper | Disabled | Disabled | Disabled |
-| `LPTEnum` | Parallel port printer driver | Disabled if Printing unticked | Disabled if Printing unticked | unchanged |
-| `MapsBroker` | Downloaded maps | Disabled | Disabled | Disabled |
+| `DPS` | Diagnostic policy | Disabled | Disabled | unchanged |
+| `DsmSvc` | Device setup manager | Disabled if Printing unticked and Bluetooth unticked | unchanged | unchanged |
+| `DsSvc` | Data sharing | Disabled | unchanged | unchanged |
+| `DusmSvc` | Data usage | Disabled | unchanged | unchanged |
+| `embeddedmode` | Embedded mode | Disabled | unchanged | unchanged |
+| `FontCache` | Font cache | Manual | Manual | unchanged |
+| `icssvc` | Mobile hotspot | Disabled | unchanged | unchanged |
+| `InstallService` | Store install service | Disabled | Disabled if Store removed | Disabled if Store removed |
+| `InventorySvc` | Inventory and compatibility | Disabled | unchanged | unchanged |
+| `IpxlatCfgSvc` | IP translation | Disabled | unchanged | unchanged |
+| `KtmRm` | Distributed transaction manager | Disabled | unchanged | unchanged |
+| `LanmanServer` | Sharing this PC's files and printers | Disabled | Disabled | unchanged |
+| `lfsvc` | Location | Disabled | unchanged | unchanged |
+| `lmhosts` | NetBIOS helper | Disabled | Disabled | unchanged |
+| `MapsBroker` | Downloaded maps | Disabled | Disabled | unchanged |
 | `McpManagementService` | Universal print management | Disabled if Printing unticked | Disabled if Printing unticked | unchanged |
 | `MDCoreSvc` | Defender core service | Removed | Removed if Defender removed | Removed if Defender removed |
-| `MessagingService` | Text messaging | Disabled | Disabled | Disabled |
-| `Microsoft_Bluetooth_AvctpTransport` | Bluetooth control transport | Disabled if Bluetooth unticked | Disabled if Bluetooth unticked | unchanged |
+| `MessagingService` | Text messaging | Disabled | unchanged | unchanged |
 | `Microsoft_Bluetooth_AvrcpTransport` | Bluetooth remote control transport | Disabled if Bluetooth unticked | Disabled if Bluetooth unticked | unchanged |
 | `MicrosoftEdgeElevationService` | Edge elevation | Removed | Removed | Removed |
-| `MicrosoftEdgeUpdateService` | Edge update service | Removed | Removed | Removed |
-| `MixedRealityOpenXRSvc` | Mixed reality OpenXR | Disabled | Disabled | Disabled |
-| `MSDTC` | Distributed transaction coordinator | Disabled | Disabled | Disabled |
-| `MSiSCSI` | iSCSI initiator | Disabled | Disabled | Disabled |
-| `msiserver` | Windows Installer | unchanged | unchanged | Manual |
-| `MsKeyboardFilter` | Keyboard filter | Disabled | Disabled | Disabled |
-| `MsSecCore` | Microsoft security core driver | Removed | Removed if Defender removed | Removed if Defender removed |
-| `NdisWan` | Remote access network driver | Manual | Manual | Manual |
+| `MixedRealityOpenXRSvc` | Mixed reality OpenXR | Disabled | unchanged | unchanged |
+| `MSDTC` | Distributed transaction coordinator | Disabled | unchanged | unchanged |
+| `MSiSCSI` | iSCSI initiator | Disabled | unchanged | unchanged |
 | `Ndu` | Network data usage driver | Disabled | Disabled | unchanged |
-| `NetTcpPortSharing` | TCP port sharing | Disabled | Disabled | Disabled |
-| `NVDisplay.ContainerLocalSystem` | NVIDIA display container (Control Panel) | Automatic | Automatic | Automatic |
-| `OneSyncSvc` | Account data sync | Disabled | Disabled | Disabled |
-| `p2pimsvc` | Peer identity | Disabled | Disabled | Disabled |
-| `p2psvc` | Peer grouping | Disabled | Disabled | Disabled |
-| `P9RdrService` | Plan 9 file redirector (WSL) | Disabled | Manual | Disabled |
-| `Parallel` | Parallel port driver | Disabled if Printing unticked | Disabled if Printing unticked | unchanged |
-| `PcaSvc` | Program compatibility assistant | Disabled | Disabled | Disabled |
-| `PeerDistSvc` | BranchCache | Disabled | Disabled | Disabled |
-| `PenService` | Pen service | Disabled | Disabled | Disabled |
-| `perceptionsimulation` | Perception simulation | Disabled | Disabled | Disabled |
-| `PhoneSvc` | Phone service | Disabled | Disabled | Disabled |
+| `OneSyncSvc` | Account data sync | Disabled | Disabled | unchanged |
+| `p2pimsvc` | Peer identity | Disabled | unchanged | unchanged |
+| `p2psvc` | Peer grouping | Disabled | unchanged | unchanged |
+| `P9RdrService` | Plan 9 file redirector (WSL) | Disabled | unchanged | unchanged |
+| `PcaSvc` | Program compatibility assistant | Disabled | Disabled | unchanged |
+| `PeerDistSvc` | BranchCache | Disabled | unchanged | unchanged |
+| `PenService` | Pen service | Disabled | unchanged | unchanged |
+| `perceptionsimulation` | Perception simulation | Disabled | unchanged | unchanged |
+| `PhoneSvc` | Phone service | Disabled | unchanged | unchanged |
 | `PimIndexMaintenanceSvc` | Contact data indexing | Disabled (Manual if Search ticked) | Disabled (Manual if Search ticked) | Manual |
-| `pla` | Performance logs and alerts | Disabled | Disabled | Disabled |
-| `PNRPsvc` | Peer name resolution | Disabled | Disabled | Disabled |
+| `pla` | Performance logs and alerts | Disabled | unchanged | unchanged |
+| `PNRPsvc` | Peer name resolution | Disabled | unchanged | unchanged |
 | `PrintDeviceConfigurationService` | Printer configuration | Disabled if Printing unticked | Disabled if Printing unticked | unchanged |
 | `PrintNotify` | Printer notifications | Disabled if Printing unticked | Disabled if Printing unticked | unchanged |
 | `PrintScanBrokerService` | Print and scan broker | Disabled if Printing unticked | Disabled if Printing unticked | unchanged |
 | `printworkflowusersvc` | Print workflow | Disabled if Printing unticked | Disabled if Printing unticked | unchanged |
-| `RasAcd` | Remote access auto dial driver | Disabled | Disabled | Disabled |
-| `RasAuto` | Remote access auto connection | Disabled | Disabled | Disabled |
-| `RasMan` | VPN and dial-up connections | Disabled | Disabled | unchanged |
+| `RasAcd` | Remote access auto dial driver | Disabled | unchanged | unchanged |
+| `RasAuto` | Remote access auto connection | Disabled | unchanged | unchanged |
+| `RasMan` | VPN and dial-up connections | Disabled | unchanged | unchanged |
 | `RetailDemo` | Retail demo | Disabled | Disabled | Disabled |
 | `RFCOMM` | Bluetooth serial protocol | Disabled if Bluetooth unticked | Disabled if Bluetooth unticked | unchanged |
-| `RmSvc` | Radio and airplane mode | Disabled if Bluetooth unticked | Disabled if Bluetooth unticked | unchanged |
-| `SCardSvr` | Smart card | Disabled | Disabled | Disabled |
-| `ScDeviceEnum` | Smart card device enumeration | Disabled | Disabled | Disabled |
-| `scfilter` | Smart card filter driver | Disabled | Disabled | Disabled |
-| `SCPolicySvc` | Smart card removal policy | Disabled | Disabled | Disabled |
+| `RmSvc` | Radio and airplane mode | Disabled if Bluetooth unticked | unchanged | unchanged |
+| `SCardSvr` | Smart card | Disabled | unchanged | unchanged |
+| `ScDeviceEnum` | Smart card device enumeration | Disabled | unchanged | unchanged |
+| `scfilter` | Smart card filter driver | Disabled | unchanged | unchanged |
+| `SCPolicySvc` | Smart card removal policy | Disabled | unchanged | unchanged |
 | `SecurityHealthService` | Windows Security health | Removed | Removed if Defender removed | Removed if Defender removed |
 | `sedsvc` | Windows remediation (update repair) | Removed | unchanged | unchanged |
-| `Semgrsvc` | Payments and NFC | Disabled | Disabled | Disabled |
+| `SEMgrSvc` | Payments and NFC | Disabled | unchanged | unchanged |
 | `Sense` | Defender advanced threat protection | Removed | Removed if Defender removed | Removed if Defender removed |
-| `SensorDataService` | Sensor data | Disabled | Disabled | Disabled |
-| `SensorService` | Sensor service | Disabled | Disabled | Disabled |
-| `SensrSvc` | Sensor monitoring | Disabled | Disabled | Disabled |
-| `SessionEnv` | Remote Desktop configuration | Disabled | Disabled | Disabled |
-| `SgrmAgent` | System guard agent driver | Removed | Removed if Defender removed | Removed if Defender removed |
+| `SensorDataService` | Sensor data | Disabled | unchanged | unchanged |
+| `SensorService` | Sensor service | Disabled | unchanged | unchanged |
+| `SensrSvc` | Sensor monitoring | Disabled | unchanged | unchanged |
+| `SessionEnv` | Remote Desktop configuration | Disabled | unchanged | unchanged |
 | `SgrmBroker` | System guard runtime monitor | Removed | Removed if Defender removed | Removed if Defender removed |
-| `SharedAccess` | Internet connection sharing | Disabled | Manual | Disabled |
-| `SharedRealitySvc` | Spatial data sharing | Disabled | Disabled | Disabled |
-| `ShellHWDetection` | AutoPlay hardware detection | Manual | Manual | Automatic |
-| `SmsRouter` | SMS router | Disabled | Disabled | Disabled |
-| `SpatialGraphFilter` | Spatial mapping | Disabled | Disabled | Disabled |
-| `spectrum` | Windows perception | Disabled | Disabled | Disabled |
+| `SharedAccess` | Internet connection sharing | Disabled | unchanged | unchanged |
+| `SharedRealitySvc` | Spatial data sharing | Disabled | unchanged | unchanged |
+| `ShellHWDetection` | AutoPlay hardware detection | Manual | Manual | unchanged |
+| `SmsRouter` | SMS router | Disabled | unchanged | unchanged |
+| `SpatialGraphFilter` | Spatial mapping | Disabled | unchanged | unchanged |
+| `spectrum` | Windows perception | Disabled | unchanged | unchanged |
 | `Spooler` | Print spooler | Disabled if Printing unticked | Disabled if Printing unticked | unchanged |
-| `SSDPSRV` | Network device discovery | Disabled | Disabled | Disabled |
-| `SstpSvc` | SSTP VPN | Disabled | Disabled | unchanged |
-| `StateRepository` | App state repository | unchanged | unchanged | Automatic |
+| `SSDPSRV` | Network device discovery | Disabled | unchanged | unchanged |
+| `SstpSvc` | SSTP VPN | Disabled | unchanged | unchanged |
 | `stisvc` | Scanners and cameras (image acquisition) | Disabled if Printing unticked | Disabled if Printing unticked | unchanged |
-| `svsvc` | Spot verifier | Disabled | Disabled | Disabled |
-| `SysMain` | Prefetching and memory optimisation | Disabled | Disabled, then switched back on by page combining | Automatic |
-| `TapiSrv` | Telephony | Disabled | Disabled | Disabled |
-| `Telemetry` | Vendor telemetry service | Disabled | Disabled | Disabled |
-| `terminpt` | Remote Desktop input driver | Disabled | Disabled | Disabled |
-| `TermService` | Remote Desktop | Disabled | Disabled | Disabled |
-| `Themes` | Visual themes | Manual | Manual | Automatic |
-| `TokenBroker` | Microsoft account sign-in for apps | Disabled (Manual if Search ticked) | Manual if Search ticked, else Disabled if Store removed | Manual |
-| `TrkWks` | Distributed link tracking | Disabled | Disabled | Disabled |
-| `TroubleshootingSvc` | Recommended troubleshooting | Disabled | Disabled | Disabled |
-| `TrustedInstaller` | Windows modules installer | unchanged | unchanged | Manual |
-| `TsUsbGD` | Remote Desktop USB driver | Disabled | Disabled | Disabled |
-| `tzautoupdate` | Automatic time zone | Disabled | Disabled | Disabled |
+| `svsvc` | Spot verifier | Disabled | unchanged | unchanged |
+| `SysMain` | Prefetching and memory optimisation | Disabled | unchanged | unchanged |
+| `TapiSrv` | Telephony | Disabled | unchanged | unchanged |
+| `terminpt` | Remote Desktop input driver | Disabled | unchanged | unchanged |
+| `TermService` | Remote Desktop | Disabled | unchanged | unchanged |
+| `Themes` | Visual themes | Manual | unchanged | unchanged |
+| `TokenBroker` | Microsoft account sign-in for apps | Disabled (Manual if Search ticked) | Manual if Search ticked | Manual |
+| `TrkWks` | Distributed link tracking | Disabled | Disabled | unchanged |
+| `TroubleshootingSvc` | Recommended troubleshooting | Disabled | unchanged | unchanged |
+| `TsUsbGD` | Remote Desktop USB driver | Disabled | unchanged | unchanged |
 | `uhssvc` | Update health tools | Removed | unchanged | unchanged |
-| `UmRdpService` | Remote Desktop port redirector | Disabled | Disabled | Disabled |
+| `UmRdpService` | Remote Desktop port redirector | Disabled | unchanged | unchanged |
 | `UnistoreSvc` | User data storage | Disabled (Manual if Search ticked) | Disabled (Manual if Search ticked) | Manual |
 | `usbprint` | USB printer driver | Disabled if Printing unticked | Disabled if Printing unticked | unchanged |
 | `UserDataSvc` | User data access | Disabled (Manual if Search ticked) | Disabled (Manual if Search ticked) | Manual |
-| `UsoSvc` | Update orchestrator | Removed | unchanged | Automatic |
-| `VacSvc` | Mixed reality audio | Disabled | Disabled | Disabled |
-| `VaultSvc` | Credential manager | Manual | Manual | Manual |
-| `VSS` | Volume Shadow Copy (restore points, backups) | Disabled | Disabled | Manual |
-| `W32Time` | Time synchronisation | Disabled | Automatic | Automatic |
-| `WaaSMedicSvc` | Windows Update repair | Removed | Manual | Manual |
-| `WalletService` | Wallet | Disabled | Disabled | Disabled |
-| `WarpJITSvc` | Software graphics compiler | Disabled | Disabled | Disabled |
-| `wbengine` | Block level backup | Disabled | Disabled | Disabled |
-| `WbioSrvc` | Windows biometrics | Disabled | Manual | Manual |
+| `UsoSvc` | Update orchestrator | Removed | unchanged | unchanged |
+| `VacSvc` | Mixed reality audio | Disabled | unchanged | unchanged |
+| `VSS` | Volume Shadow Copy (restore points, backups) | Disabled | unchanged | unchanged |
+| `W32Time` | Time synchronisation | Disabled | unchanged | unchanged |
+| `WaaSMedicSvc` | Windows Update repair | Removed | unchanged | unchanged |
+| `WalletService` | Wallet | Disabled | unchanged | unchanged |
+| `WarpJITSvc` | Software graphics compiler | Disabled | unchanged | unchanged |
+| `wbengine` | Block level backup | Disabled | unchanged | unchanged |
+| `WbioSrvc` | Windows biometrics | Disabled | unchanged | unchanged |
 | `WdBoot` | Defender boot driver | Removed | Removed if Defender removed | Removed if Defender removed |
 | `WdFilter` | Defender file filter driver | Removed | Removed if Defender removed | Removed if Defender removed |
-| `WdiServiceHost` | Diagnostic service host | Disabled | Disabled | Disabled |
-| `WdiSystemHost` | Diagnostic system host | Disabled | Disabled | Disabled |
+| `WdiServiceHost` | Diagnostic service host | Disabled | unchanged | unchanged |
+| `WdiSystemHost` | Diagnostic system host | Disabled | unchanged | unchanged |
+| `WdNisDrv` | Defender network inspection driver | Removed | Removed if Defender removed | Removed if Defender removed |
 | `WdNisSvc` | Defender network inspection | Removed | Removed if Defender removed | Removed if Defender removed |
 | `webthreatdefsvc` | Web threat defense | Removed | Removed if Defender removed | Removed if Defender removed |
-| `webthreatdefusersvc` | Web threat defense (user) | Removed | Removed if Defender removed | Removed if Defender removed |
-| `Wecsvc` | Event collector | Disabled | Disabled | Disabled |
-| `WEPHOSTSVC` | Encryption provider host | Disabled | Disabled | Disabled |
-| `wercplsupport` | Problem reports control panel | Disabled | Disabled | Disabled |
-| `WerSvc` | Windows error reporting | Disabled | Disabled | Disabled |
+| `webthreatdefusersvc` | Web threat defense (user) | Disabled | Disabled | Disabled if Defender removed |
+| `Wecsvc` | Event collector | Disabled | unchanged | unchanged |
+| `WEPHOSTSVC` | Encryption provider host | Disabled | unchanged | unchanged |
+| `wercplsupport` | Problem reports control panel | Disabled | unchanged | unchanged |
+| `WerSvc` | Windows error reporting | Disabled | unchanged | unchanged |
 | `whesvc` | Windows health and optimised experiences | Disabled | Disabled | unchanged |
 | `WinDefend` | Microsoft Defender antivirus | Removed | Removed if Defender removed | Removed if Defender removed |
-| `wisvc` | Windows Insider service | Disabled | Disabled | Disabled |
-| `wmiApSrv` | WMI performance adapter | Disabled | Disabled | Manual |
-| `WMPNetworkSvc` | Media Player network sharing | Disabled | Disabled | Disabled |
-| `WpcMonSvc` | Parental controls | Disabled | Disabled | Disabled |
-| `WPDBusEnum` | Portable device enumerator | Disabled | Disabled | Disabled |
+| `wisvc` | Windows Insider service | Disabled | unchanged | unchanged |
+| `wmiApSrv` | WMI performance adapter | Disabled | unchanged | unchanged |
+| `WMPNetworkSvc` | Media Player network sharing | Disabled | unchanged | unchanged |
+| `WpcMonSvc` | Parental controls | Disabled | unchanged | unchanged |
+| `WPDBusEnum` | Portable device enumerator | Disabled | unchanged | unchanged |
 | `WpnService` | Notification platform | Disabled (Automatic if Search ticked) | Disabled (Automatic if Search ticked) | Automatic |
 | `WpnUserService` | Per-user notifications | Disabled (Automatic if Search ticked) | Disabled (Automatic if Search ticked) | Automatic |
 | `WSAIFabricSvc` | Windows AI fabric | Disabled | Disabled | unchanged |
 | `WSearch` | Windows Search indexing | Disabled (Automatic if Search ticked) | Disabled (Automatic if Search ticked) | Automatic |
-| `WSService` | Windows Store service (older builds) | Disabled | Disabled if Store removed | Disabled if Store removed |
-| `wuauserv` | Windows Update | Removed | unchanged | Manual |
+| `wuauserv` | Windows Update | Removed | unchanged | unchanged |
 | `XblAuthManager` | Xbox sign-in | Disabled | Disabled if Store removed | Disabled if Store removed |
 | `XblGameSave` | Xbox cloud saves | Disabled | Disabled if Store removed | Disabled if Store removed |
 | `XboxGipSvc` | Xbox accessory management | Disabled | Disabled if Store removed | Disabled if Store removed |

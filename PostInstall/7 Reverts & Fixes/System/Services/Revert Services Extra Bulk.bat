@@ -8,7 +8,7 @@ fltmc >nul 2>&1 || (
   exit /b
 )
 echo Reverting Extra Bulk Disabled Services...
-set services="diagnosticshub.standardcollector.service" "DiagTrack" "dmwappushservice" "lfsvc" "MapsBroker" "NetTcpPortSharing" "RemoteAccess" "RemoteRegistry" "SharedAccess" "TrkWks" "WbioSrvc" "ndu" "WerSvc" "Spooler" "Fax" "fhsvc" "gupdate" "gupdatem" "stisvc" "AJRouter" "MSDTC" "WpcMonSvc" "PhoneSvc" "PcaSvc" "WPDBusEnum" "seclogon" "lmhosts" "wisvc" "FontCache" "RetailDemo" "ALG" "SCardSvr" "SCPolicySvc" "ScDeviceEnum" "MessagingService_34048" "EntAppSvc" "Browser" "BDESVC" "iphlpsvc" "edgeupdate" "MicrosoftEdgeElevationService" "edgeupdatem" "SEMgrSvc" "PerfHost" "BcastDVRUserService_48486de" "WpnService" "DoSvc" "SNMPTrap" "SECOMNService" "autotimesvc" "tzautoupdate" "BcastDVRUserService_34048" "PenService_34048" "tapisrv" "HvHost" "vmickvpexchange" "vmicguestinterface" "vmicshutdown" "vmicheartbeat" "vmicvmsession" "vmicrdv" "vmictimesync"
+set services="diagnosticshub.standardcollector.service" "DiagTrack" "dmwappushservice" "lfsvc" "MapsBroker" "NetTcpPortSharing" "RemoteAccess" "RemoteRegistry" "SharedAccess" "TrkWks" "WbioSrvc" "ndu" "WerSvc" "Spooler" "Fax" "fhsvc" "gupdate" "gupdatem" "stisvc" "AJRouter" "MSDTC" "WpcMonSvc" "PhoneSvc" "PcaSvc" "WPDBusEnum" "seclogon" "lmhosts" "wisvc" "FontCache" "RetailDemo" "ALG" "SCardSvr" "SCPolicySvc" "ScDeviceEnum" "EntAppSvc" "Browser" "BDESVC" "iphlpsvc" "edgeupdate" "MicrosoftEdgeElevationService" "edgeupdatem" "SEMgrSvc" "PerfHost" "WpnService" "DoSvc" "SNMPTrap" "SECOMNService" "autotimesvc" "tzautoupdate" "tapisrv" "HvHost" "vmickvpexchange" "vmicguestinterface" "vmicshutdown" "vmicheartbeat" "vmicvmsession" "vmicrdv" "vmictimesync"
 for %%s in (%services%) do ( sc config "%%~s" start= demand >nul 2>&1 )
 sc config "DiagTrack" start= demand >nul 2>&1
 sc config "SysMain" start= demand >nul 2>&1
@@ -31,6 +31,8 @@ sc config "Spooler" start= demand >nul 2>&1
 sc config "TrkWks" start= demand >nul 2>&1
 sc config "wuauserv" start= demand >nul 2>&1
 sc config "diagnosticshub.standardcollector.service" start= demand >nul 2>&1
+:: Services with one copy per user
+for %%s in (MessagingService BcastDVRUserService PenService) do reg query "HKLM\SYSTEM\CurrentControlSet\Services\%%s" >nul 2>&1 && reg add "HKLM\SYSTEM\CurrentControlSet\Services\%%s" /v "Start" /t REG_DWORD /d 3 /f >nul 2>&1
 :: Not manual on a clean Windows
 for %%s in (DiagTrack FontCache iphlpsvc ndu Spooler SysMain TrkWks WpnService) do sc config %%s start= auto >nul 2>&1
 for %%s in (DoSvc edgeupdate gupdate MapsBroker WSearch) do sc config %%s start= delayed-auto >nul 2>&1

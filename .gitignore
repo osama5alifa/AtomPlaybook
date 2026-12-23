@@ -8,6 +8,9 @@ PROFILE_MATRIX.md
 *.bak
 *.log
 
+# Packages of the check tools
+node_modules/
+
 # OS junk
 Thumbs.db
 desktop.ini
@@ -27,7 +30,7 @@ __pycache__/
 build.bat
 validate.bat
 
-# Local assistant instructions (holds a local path)
+# Local notes (hold a local path)
 CLAUDE.md
 
 # Old documents: kept on this PC only, never uploaded

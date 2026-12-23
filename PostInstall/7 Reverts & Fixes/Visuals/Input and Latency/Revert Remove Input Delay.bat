@@ -35,5 +35,12 @@ reg delete "HKLM\SYSTEM\CurrentControlSet\Control\Class\{4d36e968-e325-11ce-bfc1
 reg delete "HKLM\SYSTEM\CurrentControlSet\Control\Class\{4d36e968-e325-11ce-bfc1-08002be10318}\0000" /v "vrrCursorMarginUs" /f >nul 2>&1
 reg delete "HKLM\SYSTEM\CurrentControlSet\Control\Class\{4d36e968-e325-11ce-bfc1-08002be10318}\0000" /v "vrrDeflickerMarginUs" /f >nul 2>&1
 reg delete "HKLM\SYSTEM\CurrentControlSet\Control\Class\{4d36e968-e325-11ce-bfc1-08002be10318}\0000" /v "vrrDeflickerMaxUs" /f >nul 2>&1
+:: USB power saving of every connected USB device
+for /f "delims=" %%a in ('powershell -NoProfile -Command "(Get-PnpDevice -PresentOnly -InstanceId 'USB\VID_*').InstanceId"') do (
+  for %%v in (EnableSelectiveSuspend fid_D1Latency fid_D2Latency fid_D3Latency EnhancedPowerManagementEnabled AllowIdleIrpInD3 DeviceSelectiveSuspended D3ColdSupported SelectiveSuspendOn SelectiveSuspendEnabled) do (
+    reg delete "HKLM\SYSTEM\CurrentControlSet\Enum\%%a\Device Parameters" /v "%%v" /f >nul 2>&1
+  )
+  reg delete "HKLM\SYSTEM\CurrentControlSet\Enum\%%a\Device Parameters\WDF" /v "IdleInWorkingState" /f >nul 2>&1
+)
 echo Done. Restart the PC.
 pause

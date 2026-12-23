@@ -7,7 +7,7 @@ fltmc >nul 2>&1 || (
   exit /b
 )
 :: every PCI graphics card
-for /f "delims=" %%i in ('powershell -NoProfile -Command "(Get-CimInstance Win32_VideoController).PNPDeviceID -like 'PCI*'"') do (
+for /f "delims=" %%i in ('powershell -NoProfile -Command "@((Get-CimInstance Win32_VideoController).PNPDeviceID) -like 'PCI*'"') do (
   for /f "tokens=2,*" %%a in ('reg query "HKLM\SYSTEM\CurrentControlSet\Enum\%%i" /v Driver 2^>nul ^| find "{"') do (
     reg delete "HKLM\SYSTEM\CurrentControlSet\Control\Class\%%b" /v "RMHdcpKeyglobZero" /f >nul 2>&1
   )

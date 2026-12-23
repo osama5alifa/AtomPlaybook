@@ -1,0 +1,457 @@
+Kind,Path,Name,Old,Windows
+key,HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Appx\AppxAllUserStore\Deprovisioned\Microsoft.BingWeather_8wekyb3d8bbwe,,,
+key,HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Appx\AppxAllUserStore\Deprovisioned\Microsoft.GetHelp_8wekyb3d8bbwe,,,
+key,HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Appx\AppxAllUserStore\Deprovisioned\Microsoft.MicrosoftPowerBIForWindows_8wekyb3d8bbwe,,,
+key,HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Appx\AppxAllUserStore\Deprovisioned\Microsoft.MicrosoftStickyNotes_8wekyb3d8bbwe,,,
+key,HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Appx\AppxAllUserStore\Deprovisioned\Microsoft.MSPaint_8wekyb3d8bbwe,,,
+key,HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Appx\AppxAllUserStore\Deprovisioned\Microsoft.Office.Excel_8wekyb3d8bbwe,,,
+key,HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Appx\AppxAllUserStore\Deprovisioned\Microsoft.Office.OneNote_8wekyb3d8bbwe,,,
+key,HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Appx\AppxAllUserStore\Deprovisioned\Microsoft.Office.PowerPoint_8wekyb3d8bbwe,,,
+key,HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Appx\AppxAllUserStore\Deprovisioned\Microsoft.Office.Word_8wekyb3d8bbwe,,,
+key,HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Appx\AppxAllUserStore\Deprovisioned\Microsoft.PowerAutomateDesktop_8wekyb3d8bbwe,,,
+key,HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Appx\AppxAllUserStore\Deprovisioned\Microsoft.Todos_8wekyb3d8bbwe,,,
+key,HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Appx\AppxAllUserStore\Deprovisioned\Microsoft.Whiteboard_8wekyb3d8bbwe,,,
+key,HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Appx\AppxAllUserStore\Deprovisioned\Microsoft.Windows.Photos_8wekyb3d8bbwe,,,
+key,HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Appx\AppxAllUserStore\Deprovisioned\Microsoft.WindowsAlarms_8wekyb3d8bbwe,,,
+key,HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Appx\AppxAllUserStore\Deprovisioned\Microsoft.WindowsCamera_8wekyb3d8bbwe,,,
+key,HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Appx\AppxAllUserStore\Deprovisioned\Microsoft.WindowsMaps_8wekyb3d8bbwe,,,
+key,HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Appx\AppxAllUserStore\Deprovisioned\Microsoft.WindowsSoundRecorder_8wekyb3d8bbwe,,,
+key,HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Appx\AppxAllUserStore\Deprovisioned\Microsoft.YourPhone_8wekyb3d8bbwe,,,
+key,HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Appx\AppxAllUserStore\Deprovisioned\Microsoft.ZuneMusic_8wekyb3d8bbwe,,,
+key,HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Appx\AppxAllUserStore\Deprovisioned\Microsoft.ZuneVideo_8wekyb3d8bbwe,,,
+key,HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Appx\AppxAllUserStore\Deprovisioned\MicrosoftCorporationII.MicrosoftFamily_8wekyb3d8bbwe,,,
+key,HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Appx\AppxAllUserStore\Deprovisioned\MicrosoftCorporationII.QuickAssist_8wekyb3d8bbwe,,,
+key,HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Appx\AppxAllUserStore\Deprovisioned\MicrosoftWindows.CrossDevice_cw5n1h2txyewy,,,
+key,HKLM\SOFTWARE\Classes\ms-gamebar,,,
+key,HKLM\SOFTWARE\Classes\ms-gamebarservices,,,
+key,HKLM\SOFTWARE\Classes\ms-gamingoverlay,,,
+key,HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\WindowsUpdate\OobeUpdaters\BlockedOobeUpdaters,,,
+service,AarSvc,,4,3
+service,AJRouter,,4,3
+service,autotimesvc,,4,3
+service,AxInstSV,,4,3
+service,BcastDVRUserService,,4,3
+service,BITS,,4,3
+service,BluetoothUserService,,4,3
+service,BTAGService,,4,3
+service,BthA2dp,,4,3
+service,BthAvctpSvc,,4,3
+service,BthEnum,,4,3
+service,BthHFEnum,,4,3
+service,BthLEEnum,,4,3
+service,BthMini,,4,3
+service,BTHMODEM,,4,3
+service,bthserv,,4,3
+service,cbdhsvc,,4,3
+service,CDPSvc,,4,2
+service,CDPUserSvc,,4,2
+service,CloudBackupRestoreSvc,,4,3
+service,cloudidsvc,,4,3
+service,defragsvc,,4,3
+service,DevicesFlowUserSvc,,4,3
+service,diagnosticshub.standardcollector.service,,4,3
+service,diagsvc,,4,3
+service,DisplayEnhancementService,,4,3
+service,DoSvc,,4,2
+service,DPS,,4,2
+service,DsmSvc,,4,3
+service,DsSvc,,4,3
+service,DusmSvc,,4,2
+service,embeddedmode,,4,3
+service,EventSystem,,3,2
+service,FontCache,,3,2
+service,GraphicsPerfSvc,,4,3
+service,icssvc,,4,3
+service,InstallService,,4,3
+service,InventorySvc,,4,2
+service,IpxlatCfgSvc,,4,3
+service,KtmRm,,4,3
+service,LanmanServer,,3|4,2
+service,LanmanWorkstation,,3,2
+service,webthreatdefusersvc,,4,2
+service,lfsvc,,4,3
+service,lmhosts,,4,3
+service,MapsBroker,,4,2
+service,McpManagementService,,4,3
+service,MessagingService,,4,3
+service,Microsoft_Bluetooth_AvrcpTransport,,4,3
+service,MixedRealityOpenXRSvc,,4,3
+service,MSDTC,,4,3
+service,MSiSCSI,,4,3
+service,Ndu,,4,2
+service,AppXSvc,,3,3
+service,OneSyncSvc,,4,2
+service,p2pimsvc,,4,3
+service,p2psvc,,4,3
+service,P9RdrService,,4,3
+service,PcaSvc,,4,2
+service,PeerDistSvc,,4,3
+service,PenService,,4,3
+service,perceptionsimulation,,4,3
+service,PhoneSvc,,4,3
+service,PimIndexMaintenanceSvc,,4,3
+service,pla,,4,3
+service,PNRPsvc,,4,3
+service,PrintDeviceConfigurationService,,4,3
+service,PrintNotify,,4,3
+service,PrintScanBrokerService,,4,3
+service,printworkflowusersvc,,4,3
+service,RasAcd,,4,3
+service,RasAuto,,4,3
+service,RasMan,,4,3
+service,RFCOMM,,4,3
+service,RmSvc,,4,3
+service,SCardSvr,,4,3
+service,ScDeviceEnum,,4,3
+service,scfilter,,4,3
+service,SCPolicySvc,,4,3
+service,SEMgrSvc,,4,3
+service,SensorDataService,,4,3
+service,SensorService,,4,3
+service,SensrSvc,,4,3
+service,SessionEnv,,4,3
+service,SharedAccess,,4,3
+service,SharedRealitySvc,,4,3
+service,ShellHWDetection,,3,2
+service,SmsRouter,,4,3
+service,SpatialGraphFilter,,4,3
+service,spectrum,,4,3
+service,Spooler,,4,2
+service,SSDPSRV,,4,3
+service,SstpSvc,,4,3
+service,StateRepository,,2,3
+service,stisvc,,4,3
+service,svsvc,,4,3
+service,SysMain,,4,2
+service,TapiSrv,,4,3
+service,terminpt,,4,3
+service,TermService,,4,3
+service,Themes,,3,2
+service,TokenBroker,,4,3
+service,TrkWks,,4,2
+service,TroubleshootingSvc,,4,3
+service,TsUsbGD,,4,3
+service,UmRdpService,,4,3
+service,UnistoreSvc,,4,3
+service,usbprint,,4,3
+service,UserDataSvc,,4,3
+service,UsoSvc,,4,2
+service,VacSvc,,4,3
+service,VSS,,4,3
+service,W32Time,,4,3
+service,WaaSMedicSvc,,4,3
+service,WalletService,,4,3
+service,WarpJITSvc,,4,3
+service,wbengine,,4,3
+service,WbioSrvc,,4,3
+service,wdiservicehost,,4,3
+service,wdisystemhost,,4,3
+service,Wecsvc,,4,3
+service,WEPHOSTSVC,,4,3
+service,wercplsupport,,4,3
+service,WerSvc,,4,3
+service,whesvc,,4,2
+service,wisvc,,4,3
+service,wmiApSrv,,4,3
+service,WMPNetworkSvc,,4,3
+service,WpcMonSvc,,4,3
+service,WPDBusEnum,,4,3
+service,WpnService,,4,2
+service,WpnUserService,,4,2
+service,WSAIFabricSvc,,4,2
+service,WSearch,,4,2
+service,wuauserv,,4,3
+service,XblAuthManager,,4,3
+service,XblGameSave,,4,3
+service,XboxGipSvc,,4,3
+service,XboxNetApiSvc,,4,3
+value,HKCU\Control Panel\Desktop,AutoEndTasks,1,
+value,HKCU\Control Panel\Desktop,HungAppTimeout,1000,
+value,HKCU\Control Panel\Desktop,WaitToKillAppTimeout,2000,
+value,HKCU\Control Panel\Mouse,RawMouseThrottleDuration,20,
+value,HKCU\Control Panel\Mouse,RawMouseThrottleEnabled,1,
+value,HKCU\Control Panel\Mouse,RawMouseThrottleForced,1,
+value,HKCU\Control Panel\Mouse,RawMouseThrottleLeeway,0,
+value,HKCU\SOFTWARE\Microsoft\Edge,SmartScreenEnabled,0,
+value,HKCU\SOFTWARE\Microsoft\GameBar,AutoGameModeDeclaredAllowed,0,
+value,HKCU\SOFTWARE\Microsoft\GameBar,AutoGameModeEnabled,0|1,
+value,HKCU\SOFTWARE\Microsoft\GameBar,ShowStartupPanel,0,
+value,HKCU\SOFTWARE\Microsoft\GameBar,UseNexusForGameBarEnabled,0,
+value,HKCU\SOFTWARE\Microsoft\InputPersonalization\TrackedContacts,HCFeedbackOnASEnabled,0,
+value,HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\AppHost,EnableWebContentEvaluation,0,
+value,HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\BackgroundAccessApplications,GlobalUserDisabled,1|0,
+value,HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced,EnableBalloonTips,0,
+value,HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced,TaskbarSi,2,
+value,HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced,IconsOnly,1,
+value,HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\HideDesktopIcons\NewStartPanel,{645FF040-5081-101B-9F08-00AA002F954E},1,
+value,HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\GameDVR,AppCaptureEnabled,0,
+value,HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\GameDVR,AudioCaptureEnabled,0,
+value,HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\GameDVR,CursorCaptureEnabled,0,
+value,HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\GameDVR,HistoricalCaptureEnabled,0,
+value,HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\Notifications\Settings,NOC_GLOBAL_SETTING_ALLOW_CRITICAL_TOASTS_ABOVE_LOCK,0,
+value,HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\Notifications\Settings,NOC_GLOBAL_SETTING_ALLOW_NOTIFICATION_SOUND,0,
+value,HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\Notifications\Settings,NOC_GLOBAL_SETTING_ALLOW_TOASTS_ABOVE_LOCK,0,
+value,HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\PushNotifications,ToastEnabled,0,
+value,HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\Search,BackgroundAppGlobalToggle,0|1,
+value,HKCU\SOFTWARE\Policies\Microsoft\Windows\CloudContent,DisableSpotlightCollectionOnDesktop,1,
+value,HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\Themes\Personalize,TransparencyEffects,0,
+value,HKCU\SOFTWARE\Policies\Microsoft\Windows\Explorer,DisableSearchBoxSuggestions,1,
+value,HKCU\System\GameConfigStore,GameDVR_AllowGameDVR,0,
+value,HKCU\System\GameConfigStore,GameDVR_DXGIHonorFSEWindowsCompatible,1,0
+value,HKCU\System\GameConfigStore,GameDVR_Enabled,0,1
+value,HKCU\System\GameConfigStore,GameDVR_FSEBehavior,2,
+value,HKCU\System\GameConfigStore,GameDVR_FSEBehaviorMode,2,0
+value,HKCU\System\GameConfigStore,GameDVR_HonorUserFSEBehaviorMode,1,0
+value,HKLM\SOFTWARE\Microsoft\PolicyManager\default\WiFi\AllowAutoConnectToWiFiSenseHotspots,Value,0,1
+value,HKLM\SOFTWARE\Microsoft\PolicyManager\default\WiFi\AllowWiFiHotSpotReporting,Value,0,1
+value,HKLM\SOFTWARE\Microsoft\Windows Defender\Spynet,SpyNetReporting,0,
+value,HKLM\SOFTWARE\Microsoft\Windows Defender\Spynet,SubmitSamplesConsent,0,
+value,HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Image File Execution Options\AggregatorHost.exe,Debugger,%SystemRoot%\System32\taskkill.exe,
+value,HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Image File Execution Options\CompatTelRunner.exe,Debugger,%SystemRoot%\System32\taskkill.exe,
+value,HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Image File Execution Options\ctfmon.exe\PerfOptions,CpuPriorityClass,3,
+value,HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Image File Execution Options\DeviceCensus.exe,Debugger,%SystemRoot%\System32\taskkill.exe,
+value,HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Image File Execution Options\fontdrvhost.exe\PerfOptions,CpuPriorityClass,3,
+value,HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Image File Execution Options\MoNotificationUx.exe,Debugger,%SystemRoot%\System32\taskkill.exe,
+value,HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Image File Execution Options\MoUsoCoreWorker.exe,Debugger,%SystemRoot%\System32\taskkill.exe,
+value,HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Image File Execution Options\MusNotification.exe,Debugger,%SystemRoot%\System32\taskkill.exe,
+value,HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Image File Execution Options\MusNotificationUx.exe,Debugger,%SystemRoot%\System32\taskkill.exe,
+value,HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Image File Execution Options\MusNotifyIcon.exe,Debugger,%SystemRoot%\System32\taskkill.exe,
+value,HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Image File Execution Options\SearchHost.exe,Debugger,%SystemRoot%\System32\taskkill.exe,
+value,HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Image File Execution Options\SIHClient.exe,Debugger,%SystemRoot%\System32\taskkill.exe,
+value,HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Image File Execution Options\sihost.exe\PerfOptions,CpuPriorityClass,3,
+value,HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Image File Execution Options\UpdateAssistant.exe,Debugger,%SystemRoot%\System32\taskkill.exe,
+value,HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Image File Execution Options\upfc.exe,Debugger,%SystemRoot%\System32\taskkill.exe,
+value,HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Image File Execution Options\UsoClient.exe,Debugger,%SystemRoot%\System32\taskkill.exe,
+value,HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Image File Execution Options\usocoreworker.exe,Debugger,%SystemRoot%\System32\taskkill.exe,
+value,HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Image File Execution Options\WaaSMedicAgent.exe,Debugger,%SystemRoot%\System32\taskkill.exe,
+value,HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Image File Execution Options\Windows10UpgraderApp.exe,Debugger,%SystemRoot%\System32\taskkill.exe,
+value,HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Image File Execution Options\wuauclt.exe,Debugger,%SystemRoot%\System32\taskkill.exe,
+value,HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Multimedia\SystemProfile\Tasks\Games,Priority,6,2
+value,HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Multimedia\SystemProfile\Tasks\Games,Scheduling Category,High,Medium
+value,HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Multimedia\SystemProfile\Tasks\Games,SFIO Priority,High,Normal
+value,HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Multimedia\SystemProfile,GPUThrottling,0,
+value,HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Multimedia\SystemProfile,LazyModeTimeout,0,
+value,HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Multimedia\SystemProfile,NetworkThrottlingIndex,4294967295,10
+value,HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Multimedia\SystemProfile,NoLazyMode,1,
+value,HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Multimedia\SystemProfile,SystemResponsiveness,10,20
+value,HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\SystemRestore\cfg,DiskPercent,0,
+value,HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\SystemRestore,DisableSR,1,0
+value,HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\SystemRestore,RPSessionInterval,0,1
+value,HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Winlogon,EnableQuickReboot,1,
+value,HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Winlogon,PowerdownAfterShutdown,1,
+value,HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\DriverSearching,SearchOrderConfig,0,1
+value,HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\Serialize,StartupDelayInMSec,0,
+value,HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer,ShowCloudIconInNavigationPane,0,
+value,HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer,SmartScreenEnabled,Off,
+value,HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\Explorer,NoInternetOpenWith,1,
+value,HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\Explorer,NoOnlineSharing,1,
+value,HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\Explorer,SettingsPageVisibility,hide:windowsupdate,
+value,HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System,ConsentPromptBehaviorAdmin,0,5
+value,HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System,DisableStatusMessages,1,
+value,HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System,PromptOnSecureDesktop,0,1
+value,HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System,VerboseStatus,0,
+value,HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\ReserveManager,MiscellaneousPolicy,0,
+value,HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\ReserveManager,ShippedWithReserves,0,1
+value,HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\WindowsUpdate\Auto Update,AUOptions,1,
+value,HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\WindowsUpdate\Auto Update,NoAutoUpdate,1,
+value,HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\WTDS\Components,ServiceEnabled,0,
+value,HKCU\Control Panel\Keyboard,PrintScreenKeyForSnippingEnabled,0,
+value,HKLM\SOFTWARE\Policies\Microsoft\Windows\PersonalizationCSP,DesktopImagePath,,
+value,HKLM\SOFTWARE\Policies\Microsoft\Windows\WTDS\Components,ServiceEnabled,0,
+value,HKLM\SOFTWARE\Microsoft\WindowsRuntime\ActivatableClassId\Windows.Gaming.GameBar.PresenceServer.Internal.PresenceWriter,ActivationType,0,1
+value,HKLM\SOFTWARE\Microsoft\WindowsRuntime\ActivatableClassIdWindows.GamingGameBarInputService,TrustLevel,0,
+value,HKLM\SOFTWARE\Microsoft\WindowsUpdate\Orchestrator\UScheduler_Oobe,BlockedOobeUpdaters,"[""MS_Outlook"",""MS_Copilot"",""MS_CopilotUpdate"",""MS_WindowsCopilot"",""MS_WindowsAIX"",""MS_WindowsPhoton"",""MS_DevHome""]|[""MS_Outlook""]",
+value,HKLM\SOFTWARE\Policies\Microsoft\Biometrics,Enabled,0,
+value,HKLM\SOFTWARE\Policies\Microsoft\EdgeUpdateDev,AllowUninstall,1,
+value,HKLM\SOFTWARE\Policies\Microsoft\Microsoft Antimalware\Real-Time Protection,DisableOnAccessProtection,1,
+value,HKLM\SOFTWARE\Policies\Microsoft\Microsoft Antimalware\Real-Time Protection,DisableScanOnRealtimeEnable,1,
+value,HKLM\Software\Policies\Microsoft\System,EnableSmartScreen,0,
+value,HKLM\SOFTWARE\Policies\Microsoft\Windows Defender Security Center\Systray,HideSystray,1,
+value,HKLM\SOFTWARE\Policies\Microsoft\Windows Defender\Real-Time Protection,DisableBehaviorMonitoring,1,
+value,HKLM\SOFTWARE\Policies\Microsoft\Windows Defender\Real-Time Protection,DisableScanOnRealtimeEnable,1,
+value,HKLM\SOFTWARE\Policies\Microsoft\Windows Defender\Scan,AvgCPULoadFactor,25,
+value,HKLM\Software\Policies\Microsoft\Windows Defender\SmartScreen,EnableSmartScreen,0,
+value,HKLM\SOFTWARE\Policies\Microsoft\Windows Defender,DisableAntiSpyware,1,
+value,HKLM\SOFTWARE\Policies\Microsoft\Windows Defender,PUAProtection,0,
+value,HKLM\SOFTWARE\Policies\Microsoft\Windows NT\DNSClient,EnableMulticast,0,
+value,HKLM\SOFTWARE\Policies\Microsoft\Windows NT\SystemRestore,DisableConfig,1,
+value,HKLM\SOFTWARE\Policies\Microsoft\Windows\AppCompat,DisableScriptedEDP,1,
+value,HKLM\SOFTWARE\Policies\Microsoft\Windows\AppCompat,DisableUAR,1,
+value,HKLM\SOFTWARE\Policies\Microsoft\Windows\AppPrivacy,LetAppsAccessAccountInfo,0,
+value,HKLM\SOFTWARE\Policies\Microsoft\Windows\AppPrivacy,LetAppsAccessCamera,0,
+value,HKLM\SOFTWARE\Policies\Microsoft\Windows\AppPrivacy,LetAppsAccessLocation,0,
+value,HKLM\SOFTWARE\Policies\Microsoft\Windows\AppPrivacy,LetAppsAccessMicrophone,0,
+value,HKLM\SOFTWARE\Policies\Microsoft\Windows\AppPrivacy,LetAppsAccessMotion,0,
+value,HKLM\SOFTWARE\Policies\Microsoft\Windows\AppPrivacy,LetAppsAccessNotifications,0,
+value,HKLM\SOFTWARE\Policies\Microsoft\Windows\AppPrivacy,LetAppsAccessRadio,0,
+value,HKLM\SOFTWARE\Policies\Microsoft\Windows\AppPrivacy,LetAppsRunInBackground,0|2,
+value,HKLM\SOFTWARE\Policies\Microsoft\Windows\CloudContent,DisableConsumerFeatures,1,
+value,HKLM\SOFTWARE\Policies\Microsoft\Windows\CloudContent,DisableWindowsConsumerFeatures,1,
+value,HKLM\SOFTWARE\Policies\Microsoft\Windows\CloudContent,DisableWindowsSpotlightFeatures,1,
+value,HKLM\SOFTWARE\Policies\Microsoft\Windows\CurrentVersion\PushNotifications,NoCloudApplicationNotification,1,
+value,HKLM\SOFTWARE\Policies\Microsoft\Windows\DataCollection,AllowCommercialDataPipeline,0,
+value,HKLM\SOFTWARE\Policies\Microsoft\Windows\Device Metadata,PreventDeviceMetadataFromNetwork,1,
+value,HKLM\SOFTWARE\Policies\Microsoft\Windows\DeviceGuard\Scenarios\CredentialGuard,Enabled,0,
+value,HKLM\SOFTWARE\Policies\Microsoft\Windows\DeviceGuard\Scenarios\HypervisorEnforcedCodeIntegrity,Enabled,0,
+value,HKLM\SOFTWARE\Policies\Microsoft\Windows\DeviceGuard,EnableVirtualizationBasedSecurity,0,
+value,HKLM\SOFTWARE\Policies\Microsoft\Windows\GameDVR,AllowGameDVR,0,
+value,HKLM\SOFTWARE\Policies\Microsoft\Windows\GameDVR,AppCaptureEnabled,0,
+value,HKLM\SOFTWARE\Policies\Microsoft\Windows\GameDVR,EnableGameDVR,0,
+value,HKLM\SOFTWARE\Policies\Microsoft\Windows\LocationAndSensors,DisableLocation,1,
+value,HKLM\SOFTWARE\Policies\Microsoft\Windows\LocationAndSensors,DisableLocationScripting,1,
+value,HKLM\SOFTWARE\Policies\Microsoft\Windows\LocationAndSensors,DisableWindowsLocationProvider,1,
+value,HKLM\SOFTWARE\Policies\Microsoft\Windows\Maintenance,NoAutomaticMaintenance,1,
+value,HKLM\SOFTWARE\Policies\Microsoft\Windows\ReserveManager,ShippedWithReserves,0,
+value,HKLM\SOFTWARE\Policies\Microsoft\Windows\StorageSense,AllowStorageSenseGlobal,0,
+value,HKLM\SOFTWARE\Policies\Microsoft\Windows\System,AllowAITelemetry,0,
+value,HKLM\SOFTWARE\Policies\Microsoft\Windows\System,AllowClipboardHistory,0,
+value,HKLM\SOFTWARE\Policies\Microsoft\Windows\System,AllowCrossDeviceClipboard,0,
+value,HKLM\SOFTWARE\Policies\Microsoft\Windows\System,EnableAIShell,0,
+value,HKLM\SOFTWARE\Policies\Microsoft\Windows\System,RSoPLogging,0,
+value,HKLM\SOFTWARE\Policies\Microsoft\Windows\WcmSvc\GroupPolicy,fMinimizeConnections,0,
+value,HKLM\SOFTWARE\Policies\Microsoft\Windows\WcmSvc\wifinetworkmanager,AutoConnectAllowedOEM,0,
+value,HKLM\SOFTWARE\Policies\Microsoft\Windows\Windows Search,DisableIndexingEncryptedItems,1,
+value,HKLM\SOFTWARE\Policies\Microsoft\Windows\Windows Search,EnableAIAnalytics,0,
+value,HKLM\SOFTWARE\Policies\Microsoft\Windows\Windows Search,PreventCloudSearchContent,1,
+value,HKLM\SOFTWARE\Policies\Microsoft\Windows\WindowsBackup,DisableWindowsBackup,1,
+value,HKLM\SOFTWARE\Policies\Microsoft\Windows\WindowsCopilot,DisableAIDataCollection,1,
+value,HKLM\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate\AU,AUOptions,2,
+value,HKLM\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate\AU,AUPowerManagement,0,
+value,HKLM\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate\AU,NoAutoRebootWithLoggedOnUsers,1,
+value,HKLM\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate\AU,NoAutoUpdate,1|0,
+value,HKLM\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate\AU,UseWUServer,1,
+value,HKLM\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate,BranchReadinessLevel,20,
+value,HKLM\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate,DeferFeatureUpdates,1,
+value,HKLM\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate,DeferFeatureUpdatesPeriodInDays,365,
+value,HKLM\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate,DeferQualityUpdates,1,
+value,HKLM\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate,DeferQualityUpdatesPeriodInDays,7,
+value,HKLM\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate,DisableWindowsUpdateAccess,1,
+value,HKLM\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate,DoNotConnectToWindowsUpdateInternetLocations,1,
+value,HKLM\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate,ExcludeWUDriversInQualityUpdate,1,
+value,HKLM\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate,SetDisableUXWUAccess,1,
+value,HKLM\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate,UpdateServiceUrlAlternate,http://127.0.0.1,
+value,HKLM\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate,WUServer,http://127.0.0.1,
+value,HKLM\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate,WUStatusServer,http://127.0.0.1,
+value,HKLM\SOFTWARE\Policies\Microsoft\WindowsInkWorkspace,AllowWindowsInkWorkspace,0,
+value,HKLM\SOFTWARE\Policies\Microsoft\WindowsStore,AllowStoreToRunInBackground,0,
+value,HKLM\SOFTWARE\Policies\Microsoft\WindowsStore,AutoDownload,2,
+value,HKLM\SOFTWARE\Policies\Microsoft\WindowsStore,DisableOSUpgrade,1,
+value,HKLM\SOFTWARE\Policies\Microsoft\WindowsStore,DisableStoreApps,1,
+value,HKLM\SOFTWARE\Policies\Microsoft\WindowsStore,DisableStoreContextSearch,1,
+value,HKLM\SOFTWARE\Policies\Microsoft\WindowsStore,EnableAutoStoreUpdates,0,
+value,HKLM\SOFTWARE\Policies\Microsoft\WindowsStore,RemoveWindowsStore,1,
+value,HKLM\SYSTEM\CurrentControlSet\Control\CI\Config,VulnerableDriverBlocklistEnable,0,
+value,HKLM\SYSTEM\CurrentControlSet\Control\Class\{4d36e968-e325-11ce-bfc1-08002be10318}\0000,RMHdcpKeyglobZero,1,
+value,HKLM\SYSTEM\CurrentControlSet\Control\ContentIndex,StartupDelay,0,
+value,HKLM\SYSTEM\CurrentControlSet\Control\CrashControl,AutoReboot,0,1
+value,HKLM\SYSTEM\CurrentControlSet\Control\CrashControl,CrashDumpEnabled,3|0,7
+value,HKLM\SYSTEM\CurrentControlSet\Control\DeviceGuard\Scenarios\CredentialGuard,Enabled,0,
+value,HKLM\SYSTEM\CurrentControlSet\Control\DeviceGuard\Scenarios\HypervisorEnforcedCodeIntegrity,Enabled,0,
+value,HKLM\SYSTEM\CurrentControlSet\Control\DeviceGuard\Scenarios\KernelShadowStacks,Enabled,0,
+value,HKLM\SYSTEM\CurrentControlSet\Control\DeviceGuard\Scenarios\SystemGuard,Enabled,0,
+value,HKLM\SYSTEM\CurrentControlSet\Control\DeviceGuard,EnableVirtualizationBasedSecurity,0,
+value,HKLM\SYSTEM\CurrentControlSet\Control\DeviceGuard,HyperVVirtualizationBasedSecurityOptout,1,
+value,HKLM\SYSTEM\CurrentControlSet\Control\DeviceGuard,RequirePlatformSecurityFeatures,0,
+value,HKLM\SYSTEM\CurrentControlSet\Control\FileSystem,NtfsDisable8dot3NameCreation,1,2
+value,HKLM\SYSTEM\CurrentControlSet\Control\FileSystem,NtfsDisableLastAccessUpdate,1,2147483650
+value,HKLM\SYSTEM\CurrentControlSet\Control\GraphicsDrivers,TdrDelay,10,
+value,HKLM\SYSTEM\CurrentControlSet\Control\GraphicsDrivers,TdrLevel,3,
+value,HKLM\SYSTEM\CurrentControlSet\Control\Lsa,LsaCfgFlags,0,
+value,HKLM\SYSTEM\CurrentControlSet\Control\Power\PowerThrottling,PowerThrottlingOff,1,
+value,HKLM\SYSTEM\CurrentControlSet\Control\Power,AoAcRemotableEnable,0,
+value,HKLM\SYSTEM\CurrentControlSet\Control\Power,AwayModeEnabled,0,
+value,HKLM\SYSTEM\CurrentControlSet\Control\Power,CsEnabled,0,
+value,HKLM\SYSTEM\CurrentControlSet\Control\Power,EnergyEstimationEnabled,0,1
+value,HKLM\SYSTEM\CurrentControlSet\Control\Power,EventProcessorEnabled,0,1
+value,HKLM\SYSTEM\CurrentControlSet\Control\Power,HiberbootEnabled,0,
+value,HKLM\SYSTEM\CurrentControlSet\Control\Power,HibernateEnabledDefault,0,1
+value,HKLM\SYSTEM\CurrentControlSet\Control\Power,MSDisabled,1,
+value,HKLM\SYSTEM\CurrentControlSet\Control\Power,PlatformAoAcOverride,0,
+value,HKLM\SYSTEM\CurrentControlSet\Control\Power,PowerThrottlingOff,1,
+value,HKLM\SYSTEM\CurrentControlSet\Control\Power,ThermalTelemetryVerbosity,0,
+value,HKLM\SYSTEM\CurrentControlSet\Control\Session Manager\kernel,DisableControlFlowGuardXfg,1,
+value,HKLM\SYSTEM\CurrentControlSet\Control\Session Manager\kernel,DisableExceptionChainValidation,1,
+value,HKLM\SYSTEM\CurrentControlSet\Control\Session Manager\kernel,GlobalTimerResolutionRequests,1,
+value,HKLM\SYSTEM\CurrentControlSet\Control\Session Manager\Memory Management,AutomaticManagedPagefile,0,
+value,HKLM\SYSTEM\CurrentControlSet\Control\Session Manager\Memory Management,FeatureSettingsOverride,3,
+value,HKLM\SYSTEM\CurrentControlSet\Control\Session Manager\Memory Management,FeatureSettingsOverrideMask,3,
+value,HKLM\SYSTEM\CurrentControlSet\Control\Session Manager\Memory Management,SwapfileControl,0,
+value,HKLM\SYSTEM\CurrentControlSet\Control\Session Manager\Power,HiberbootEnabled,0,1
+value,HKLM\SYSTEM\CurrentControlSet\Control\Storage,StorageD3InModernStandby,0,
+value,HKLM\SYSTEM\CurrentControlSet\Control\WMI\Autologger\AutoLogger-Diagtrack-ConnectedLogger,Start,0,
+value,HKLM\SYSTEM\CurrentControlSet\Control\WMI\Autologger\AutoLogger-Diagtrack-ListenerLogger,Start,0,
+value,HKLM\SYSTEM\CurrentControlSet\Control\WMI\Autologger\AutoLogger-Microsoft-Windows-Diagnostics-Channel-Logger,Start,0,
+value,HKLM\SYSTEM\CurrentControlSet\Control\WMI\Autologger\DefenderApiLogger,Start,0,1
+value,HKLM\SYSTEM\CurrentControlSet\Control\WMI\Autologger\DefenderAuditLogger,Start,0,1
+value,HKLM\SYSTEM\CurrentControlSet\Control,SvcHostSplitThresholdInKB,4294967295,3670016
+value,HKLM\SYSTEM\CurrentControlSet\Control,WaitToKillServiceTimeout,2000,5000
+value,HKLM\SYSTEM\CurrentControlSet\Services\AFD\Parameters,DefaultReceiveWindow,16384,
+value,HKLM\SYSTEM\CurrentControlSet\Services\AFD\Parameters,DefaultSendWindow,16384,
+value,HKLM\SYSTEM\CurrentControlSet\Services\AFD\Parameters,FastCopyReceiveThreshold,1024,
+value,HKLM\SYSTEM\CurrentControlSet\Services\AFD\Parameters,FastSendDatagramThreshold,1024,
+value,HKLM\SYSTEM\CurrentControlSet\Services\afdx\Parameters,*RSSQueueCount,4,
+value,HKLM\SYSTEM\CurrentControlSet\Services\kbdclass\Parameters,KeyboardDataQueueSize,21|16,100
+value,HKLM\SYSTEM\CurrentControlSet\Services\kbdclass\Parameters,ThreadPriority,31,
+value,HKLM\SYSTEM\CurrentControlSet\Services\LanmanServer\Parameters,AutoShareServer,0,
+value,HKLM\SYSTEM\CurrentControlSet\Services\LanmanServer\Parameters,AutoShareWks,0,
+value,HKLM\SYSTEM\CurrentControlSet\Services\LanmanServer\Parameters,DisableSMB1,1,
+value,HKLM\SYSTEM\CurrentControlSet\Services\LanmanServer\Parameters,DisableSMBPerf,1,
+value,HKLM\SYSTEM\CurrentControlSet\Services\LanmanServer\Parameters,EnableStrictVerify,0,
+value,HKLM\SYSTEM\CurrentControlSet\Services\LanmanServer\Parameters,IRPStackSize,32,
+value,HKLM\SYSTEM\CurrentControlSet\Services\LanmanServer\Parameters,Size,3,
+value,HKLM\SYSTEM\CurrentControlSet\Services\LanmanServer\Parameters,SizReqBuf,16384,
+value,HKLM\SYSTEM\CurrentControlSet\Services\LanmanWorkstation\Parameters,DisableBandwidthThrottling,1,
+value,HKLM\SYSTEM\CurrentControlSet\Services\LanmanWorkstation\Parameters,DisableLargeMtu,0,
+value,HKLM\SYSTEM\CurrentControlSet\Services\mouclass\Parameters,MouseDataQueueSize,21|16,100
+value,HKLM\SYSTEM\CurrentControlSet\Services\mrxsmb\Parameters,DisableBandwidthThrottling,1,
+value,HKLM\SYSTEM\CurrentControlSet\Services\mrxsmb10\Parameters,DisableBandwidthThrottling,1,
+value,HKLM\SYSTEM\CurrentControlSet\Services\NetBT\Parameters,NodeType,2,
+value,HKLM\SYSTEM\CurrentControlSet\Services\nvme\Parameters\Device,EnableAPST,0,
+value,HKLM\SYSTEM\CurrentControlSet\Services\pci\Parameters,ASPMOverride,1,
+value,HKLM\SYSTEM\CurrentControlSet\Services\rdyboost\Parameters,StopPolling,1,
+value,HKLM\SYSTEM\CurrentControlSet\Services\spaceport\Parameters,IoLatencyCap,0,
+value,HKLM\SYSTEM\CurrentControlSet\Services\storahci\Parameters\Device,DIPM,0,
+value,HKLM\SYSTEM\CurrentControlSet\Services\storahci\Parameters\Device,HIPM,0,
+value,HKLM\SYSTEM\CurrentControlSet\Services\stornvme\Parameters\Device,DisableDSTThrottle,1,
+value,HKLM\SYSTEM\CurrentControlSet\Services\stornvme\Parameters\Device,IdlePowerMode,0,
+value,HKLM\SYSTEM\CurrentControlSet\Services\Tcpip\Parameters,DefaultTTL,128,
+value,HKLM\SYSTEM\CurrentControlSet\Services\Tcpip\Parameters,EnableDca,1,
+value,HKLM\SYSTEM\CurrentControlSet\Services\Tcpip\Parameters,EnableDeadGWDetect,0,
+value,HKLM\SYSTEM\CurrentControlSet\Services\Tcpip\Parameters,EnableForcedIgmpRegistration,0,
+value,HKLM\SYSTEM\CurrentControlSet\Services\Tcpip\Parameters,EnableICMPRedirects,0,
+value,HKLM\SYSTEM\CurrentControlSet\Services\Tcpip\Parameters,EnableMulticastForwarding,0,
+value,HKLM\SYSTEM\CurrentControlSet\Services\Tcpip\Parameters,EnablePMTUBHDetect,0,
+value,HKLM\SYSTEM\CurrentControlSet\Services\Tcpip\Parameters,EnablePMTUDiscovery,1,
+value,HKLM\SYSTEM\CurrentControlSet\Services\Tcpip\Parameters,EnableTCPA,1,
+value,HKLM\SYSTEM\CurrentControlSet\Services\Tcpip\Parameters,EnableWsd,0,
+value,HKLM\SYSTEM\CurrentControlSet\Services\Tcpip\Parameters,GlobalMaxTcpWindowSize,65535,
+value,HKLM\SYSTEM\CurrentControlSet\Services\Tcpip\Parameters,KeepAliveTime,300000,
+value,HKLM\SYSTEM\CurrentControlSet\Services\Tcpip\Parameters,MaxFreeTcbs,65536,
+value,HKLM\SYSTEM\CurrentControlSet\Services\Tcpip\Parameters,MaxHashTableSize,65536,
+value,HKLM\SYSTEM\CurrentControlSet\Services\Tcpip\Parameters,MaxUserPort,65534,
+value,HKLM\SYSTEM\CurrentControlSet\Services\Tcpip\Parameters,PerformRouterDiscovery,0,
+value,HKLM\SYSTEM\CurrentControlSet\Services\Tcpip\Parameters,SackOpts,1,
+value,HKLM\SYSTEM\CurrentControlSet\Services\Tcpip\Parameters,SynAttackProtect,1,
+value,HKLM\SYSTEM\CurrentControlSet\Services\Tcpip\Parameters,Tcp1323Opts,3,
+value,HKLM\SYSTEM\CurrentControlSet\Services\Tcpip\Parameters,TcpMaxDupAcks,2,
+value,HKLM\SYSTEM\CurrentControlSet\Services\Tcpip\Parameters,TcpNumConnections,16777214,
+value,HKLM\SYSTEM\CurrentControlSet\Services\Tcpip\Parameters,TcpTimedWaitDelay,30,
+value,HKLM\SYSTEM\CurrentControlSet\Services\USB,SelectiveSuspendEnabled,0,
+key,HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Appx\AppxAllUserStore\Deprovisioned\Microsoft.OutlookForWindows_8wekyb3d8bbwe,,,
+key,HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Appx\AppxAllUserStore\Deprovisioned\MicrosoftTeams_8wekyb3d8bbwe,,,
+key,HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Appx\AppxAllUserStore\Deprovisioned\MSTeams_8wekyb3d8bbwe,,,
+value,HKCU\Control Panel\Desktop,DragFullWindows,0,1
+value,HKCU\Control Panel\Mouse,DoubleClickSpeed,400,500
+value,HKCU\Control Panel\Mouse,MouseHoverTime,10,400
+value,HKCU\Control Panel\Keyboard,KeyboardDelay,0,1
+value,HKCU\Control Panel\Accessibility\StickyKeys,Flags,506,510
+value,HKCU\Control Panel\Accessibility\Keyboard Response,Flags,122,126
+value,HKCU\Control Panel\Accessibility\ToggleKeys,Flags,58,62
+value,HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\Advanced,Start_TrackProgs,0,
+value,HKLM\SOFTWARE\Policies\Microsoft\Windows\AppCompat,DisableInventory,1,
+value,HKLM\SYSTEM\CurrentControlSet\Control\Session Manager\Memory Management,DisablePagingExecutive,1,0
+value,HKLM\SYSTEM\CurrentControlSet\Control\Session Manager\Memory Management,LargeSystemCache,1,0
+value,HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\PasswordLess\Device,DevicePasswordLessBuildVersion,0,2
+value,HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\OEMInformation,Model,,
+value,HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\OEMInformation,SupportURL,,
+key,HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Appx\AppxAllUserStore\Deprovisioned\Microsoft.Windows.SecHealthUI_cw5n1h2txyewy,,,

@@ -9,7 +9,6 @@ actions:
   # KILL STORE AND XBOX HOSTS
   - !taskKill: {name: 'WinStore.App', errorAction: Ignore}
   - !taskKill: {name: 'WinStore.App.Host', errorAction: Ignore}
-  - !taskKill: {name: 'WSService', errorAction: Ignore}
   - !taskKill: {name: 'InstallAgent', errorAction: Ignore}
   - !taskKill: {name: 'InstallAgentUserSvc', errorAction: Ignore}
   - !taskKill: {name: 'GameBar', errorAction: Ignore}
@@ -20,8 +19,6 @@ actions:
   - !service: {name: 'AppXSvc', operation: change, startup: 3, errorAction: Ignore}
   - !service: {name: 'ClipSVC', operation: change, startup: 3, errorAction: Ignore}
   - !service: {name: 'InstallService', operation: change, startup: 4, errorAction: Ignore}
-  - !service: {name: 'WSService', operation: change, startup: 4, errorAction: Ignore}
-  - !service: {name: 'WalletService', operation: change, startup: 4, errorAction: Ignore}
 
   # XBOX SERVICES
   - !service: {name: 'XblAuthManager', operation: change, startup: 4, errorAction: Ignore}
@@ -29,7 +26,8 @@ actions:
   - !service: {name: 'XboxGipSvc', operation: change, startup: 4, errorAction: Ignore}
   - !service: {name: 'XboxNetApiSvc', operation: change, startup: 4, errorAction: Ignore}
   - !service: {name: 'BcastDVRUserService', operation: change, startup: 4, errorAction: Ignore}
-  - !service: {name: 'TokenBroker', operation: change, startup: 4, errorAction: Ignore}
+  # Office and other apps sign in with this service too, so Lite and Standard keep it
+  - !service: {name: 'TokenBroker', operation: change, startup: 4, option: profile-tiny, errorAction: Ignore}
 
   # STORE PACKAGES (DesktopAppInstaller deliberately preserved for winget)
   - !appx: {name: 'Microsoft.WindowsStore*', type: family, errorAction: Ignore}
@@ -49,48 +47,37 @@ actions:
   # GAME BAR / GAME DVR - remove the capture hooks from the present path
   - !registryValue: {path: 'HKCU\SOFTWARE\Microsoft\GameBar', value: 'UseNexusForGameBarEnabled', type: REG_DWORD, data: '0', errorAction: Ignore}
   # Game Mode: Lite leaves it on, even without Game Bar
-  - !registryValue: {path: 'HKCU\SOFTWARE\Microsoft\GameBar', value: 'AutoGameModeEnabled', type: REG_DWORD, data: '0', errorAction: Ignore, options: [profile-tiny, profile-standard]}
-  - !registryValue: {path: 'HKCU\SOFTWARE\Microsoft\GameBar', value: 'AutoGameModeDeclaredAllowed', type: REG_DWORD, data: '0', errorAction: Ignore, options: [profile-tiny, profile-standard]}
+  - !registryValue: {path: 'HKCU\SOFTWARE\Microsoft\GameBar', value: 'AutoGameModeEnabled', type: REG_DWORD, data: '0', errorAction: Ignore, option: profile-tiny}
   - !registryValue: {path: 'HKCU\SOFTWARE\Microsoft\GameBar', value: 'ShowStartupPanel', type: REG_DWORD, data: '0', errorAction: Ignore}
-  - !registryValue: {path: 'HKLM\SOFTWARE\Policies\Microsoft\Windows\GameDVR', value: 'EnableGameDVR', type: REG_DWORD, data: '0', errorAction: Ignore}
-  - !registryValue: {path: 'HKCU\System\GameConfigStore', value: 'GameDVR_AllowGameDVR', type: REG_DWORD, data: '0', errorAction: Ignore}
+  - !registryValue: {path: 'HKCU\System\GameConfigStore', value: 'GameDVR_Enabled', type: REG_DWORD, data: '0', errorAction: Ignore}
   - !registryValue: {path: 'HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\GameDVR', value: 'AppCaptureEnabled', type: REG_DWORD, data: '0', errorAction: Ignore}
   - !registryValue: {path: 'HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\GameDVR', value: 'HistoricalCaptureEnabled', type: REG_DWORD, data: '0', errorAction: Ignore}
   - !registryValue: {path: 'HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\GameDVR', value: 'AudioCaptureEnabled', type: REG_DWORD, data: '0', errorAction: Ignore}
   - !registryValue: {path: 'HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\GameDVR', value: 'CursorCaptureEnabled', type: REG_DWORD, data: '0', errorAction: Ignore}
   - !registryValue: {path: 'HKLM\SOFTWARE\Policies\Microsoft\Windows\GameDVR', value: 'AllowGameDVR', type: REG_DWORD, data: '0', errorAction: Ignore}
-  - !registryValue: {path: 'HKLM\SOFTWARE\Policies\Microsoft\Windows\GameDVR', value: 'AppCaptureEnabled', type: REG_DWORD, data: '0', errorAction: Ignore}
+
+  # Windows calls Game Bar with these links when a game starts. Without an answer a window
+  # "You'll need a new app" opens over the game. systray.exe ends at once and shows nothing
+  - !registryValue: {path: 'HKLM\SOFTWARE\Classes\ms-gamebar', value: 'URL Protocol', type: REG_SZ, data: '', errorAction: Ignore}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Classes\ms-gamebar', value: 'NoOpenWith', type: REG_SZ, data: '', errorAction: Ignore}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Classes\ms-gamebar\shell\open\command', value: '', type: REG_EXPAND_SZ, data: '%SystemRoot%\System32\systray.exe', errorAction: Ignore}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Classes\ms-gamebarservices', value: 'URL Protocol', type: REG_SZ, data: '', errorAction: Ignore}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Classes\ms-gamebarservices', value: 'NoOpenWith', type: REG_SZ, data: '', errorAction: Ignore}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Classes\ms-gamebarservices\shell\open\command', value: '', type: REG_EXPAND_SZ, data: '%SystemRoot%\System32\systray.exe', errorAction: Ignore}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Classes\ms-gamingoverlay', value: 'URL Protocol', type: REG_SZ, data: '', errorAction: Ignore}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Classes\ms-gamingoverlay', value: 'NoOpenWith', type: REG_SZ, data: '', errorAction: Ignore}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Classes\ms-gamingoverlay\shell\open\command', value: '', type: REG_EXPAND_SZ, data: '%SystemRoot%\System32\systray.exe', errorAction: Ignore}
 
   # STORE POLICY
   - !registryKey: {path: 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\WindowsStore\WindowsUpdate', operation: delete, errorAction: Ignore}
   - !registryValue: {path: 'HKLM\SOFTWARE\Policies\Microsoft\WindowsStore', value: 'RemoveWindowsStore', type: REG_DWORD, data: '1', errorAction: Ignore}
-  - !registryValue: {path: 'HKLM\SOFTWARE\Policies\Microsoft\WindowsStore', value: 'DisableStoreApps', type: REG_DWORD, data: '1', errorAction: Ignore}
+  # DisableStoreApps is not used: on Enterprise and Education it stops every app that came
+  # from the Store, so Calculator, Photos and winget too
   - !registryValue: {path: 'HKLM\SOFTWARE\Policies\Microsoft\WindowsStore', value: 'AutoDownload', type: REG_DWORD, data: '2', errorAction: Ignore}
-  - !registryValue: {path: 'HKLM\SOFTWARE\Policies\Microsoft\WindowsStore', value: 'DisableOSUpgrade', type: REG_DWORD, data: '1', errorAction: Ignore}
-  - !registryValue: {path: 'HKLM\SOFTWARE\Policies\Microsoft\WindowsStore', value: 'DisableStoreContextSearch', type: REG_DWORD, data: '1', errorAction: Ignore}
-  - !registryValue: {path: 'HKLM\SOFTWARE\Policies\Microsoft\WindowsStore', value: 'AllowStoreToRunInBackground', type: REG_DWORD, data: '0', errorAction: Ignore}
-  - !registryValue: {path: 'HKLM\SOFTWARE\Policies\Microsoft\WindowsStore', value: 'EnableAutoStoreUpdates', type: REG_DWORD, data: '0', errorAction: Ignore}
 
   # STORE AND XBOX SCHEDULED TASKS
   - !scheduledTask: {path: '\Microsoft\Windows\InstallService\SmartRetry', operation: delete, errorAction: Ignore}
-  - !scheduledTask: {path: '\Microsoft\Windows\WS\WSRefreshBannedAppsListTask', operation: delete, errorAction: Ignore}
-  - !scheduledTask: {path: '\Microsoft\Windows\WS\WSTask', operation: delete, errorAction: Ignore}
-  - !scheduledTask: {path: '\Microsoft\Windows\WCM\WiFiTask', operation: delete, errorAction: Ignore}
-  - !powerShell:
-    command: 'Get-ScheduledTask | Where-Object { $_.TaskPath -match ''\\Microsoft\\XblGameSave\\'' } | Disable-ScheduledTask -ErrorAction SilentlyContinue'
-    runas: currentUserElevated
-    errorAction: Ignore
+  - !scheduledTask: {path: '\Microsoft\XblGameSave\XblGameSaveTask', operation: disable, errorAction: Ignore}
 
-  # STORE AND XBOX FILES
-  - !powerShell:
-    command: >-
-      $paths = @(
-        "$env:ProgramFiles\WindowsApps\Microsoft.WindowsStore*",
-        "$env:ProgramFiles\WindowsApps\Microsoft.StorePurchaseApp*",
-        "$env:ProgramFiles\WindowsApps\Microsoft.Xbox*",
-        "$env:LOCALAPPDATA\Packages\Microsoft.WindowsStore*",
-        "$env:LOCALAPPDATA\Packages\Microsoft.StorePurchaseApp*",
-        "$env:LOCALAPPDATA\Packages\Microsoft.Xbox*"
-      );
-      foreach ($p in $paths) { Get-Item $p -ErrorAction SilentlyContinue | Remove-Item -Recurse -Force -ErrorAction SilentlyContinue }
-    errorAction: Ignore
+  # STORE AND XBOX FILES - only folders of packages that no user has any more
+  - !run: {exeDir: true, exe: 'PowerShell.exe', args: '-NoProfile -ExecutionPolicy Bypass -File Remove-StoreFiles.ps1', wait: true, errorAction: Ignore}

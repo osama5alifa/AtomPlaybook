@@ -8,8 +8,8 @@ fltmc >nul 2>&1 || (
   powershell -NoProfile -Command "$q=[string][char]34; Start-Process cmd.exe -Verb RunAs -ArgumentList ('/c '+$q+$q+$env:_f+$q+' '+$env:_a+$q)" || pause
   exit /b
 )
-compact /u /s /i /a "%SystemDrive%\Windows\*"
-compact /u /s /i /a "%SystemDrive%\Program Files\*"
-compact /u /s /i /a "%SystemDrive%\Program Files (x86)\*"
-compact /u /s /i /a "C:\ProgramData\*"
+compact /u /exe:LZX /s /i /a "%SystemDrive%\Windows\*"
+compact /u /exe:LZX /s /i /a "%SystemDrive%\Program Files\*"
+compact /u /exe:LZX /s /i /a "%SystemDrive%\Program Files (x86)\*"
+compact /u /exe:LZX /s /i /a "%ProgramData%\*"
 exit

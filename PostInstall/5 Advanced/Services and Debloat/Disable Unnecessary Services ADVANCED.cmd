@@ -498,9 +498,6 @@ sc config seclogon start= disabled > nul
 sc stop wscsvc > nul
 sc config wscsvc start= disabled > nul
 
-sc stop SamSs > nul
-sc config SamSs start= disabled > nul
-
 sc stop SensorDataService > nul
 sc config SensorDataService start= disabled > nul
 
@@ -908,7 +905,7 @@ sc config seclogon start= demand > nul
 
 sc config wscsvc start= delayed-auto > nul
 
-sc config SamSs start= demand > nul
+sc config SamSs start= auto > nul
 
 sc config SensorDataService start= demand > nul
 

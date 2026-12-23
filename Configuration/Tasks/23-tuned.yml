@@ -8,14 +8,12 @@ actions:
 
   # ===============================================================
   # 1. TIMER SUBSYSTEM
-  # The system tick is the floor under every sleep, wait and frame
-  # pacing decision. Dynamic ticks coalesce interrupts to save power;
-  # a gaming box wants them separate and predictable.
+  # Takes out a forced slow clock (HPET). "nx" is not written: Windows uses OptIn already,
+  # and BitLocker asks for the recovery key when that value changes.
   # ===============================================================
-  - !run: {exe: 'bcdedit', args: '/deletevalue useplatformclock', errorAction: Ignore}
-  - !run: {exe: 'bcdedit', args: '/set {current} nx optin', errorAction: Ignore}
+  - !run: {exe: 'bcdedit', args: '/deletevalue useplatformclock', wait: true, timeout: 60000, errorAction: Ignore}
 
-  # Allow a 0.5 ms request to become system-wide (Windows 10 2004+ behaviour)
+  # Allow a 0.5 ms request to become system-wide (Windows 11 only; Windows 10 does not read this value)
   - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Control\Session Manager\kernel', value: 'GlobalTimerResolutionRequests', type: REG_DWORD, data: '1', errorAction: Ignore}
 
   # ===============================================================
@@ -26,8 +24,8 @@ actions:
   # ===============================================================
   - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Multimedia\SystemProfile', value: 'SystemResponsiveness', type: REG_DWORD, data: '10', errorAction: Ignore}
   - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Multimedia\SystemProfile', value: 'NetworkThrottlingIndex', type: REG_DWORD, data: '4294967295', errorAction: Ignore}
-  - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Multimedia\SystemProfile', value: 'NoLazyMode', type: REG_DWORD, data: '1', errorAction: Ignore}
-  - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Multimedia\SystemProfile', value: 'LazyModeTimeout', type: REG_DWORD, data: '0', errorAction: Ignore}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Multimedia\SystemProfile', value: 'NoLazyMode', type: REG_DWORD, data: '1', option: profile-tiny, errorAction: Ignore}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Multimedia\SystemProfile', value: 'LazyModeTimeout', type: REG_DWORD, data: '0', option: profile-tiny, errorAction: Ignore}
   - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Multimedia\SystemProfile\Tasks\Games', value: 'GPU Priority', type: REG_DWORD, data: '8', errorAction: Ignore}
   - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Multimedia\SystemProfile\Tasks\Games', value: 'Priority', type: REG_DWORD, data: '6', errorAction: Ignore}
   - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Multimedia\SystemProfile\Tasks\Games', value: 'Scheduling Category', type: REG_SZ, data: 'High', errorAction: Ignore}
@@ -37,6 +35,13 @@ actions:
   # 0xFFFFFFFF means "never split".
   - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Control', value: 'SvcHostSplitThresholdInKB', type: REG_DWORD, data: '4294967295', errorAction: Ignore}
 
+  # Xbox kept on Lite: its services stay out of the shared process. Game Bar is known to
+  # have trouble there. Documented by Microsoft as "sc config type= own"
+  - !run: {exe: 'sc.exe', args: 'config XblAuthManager type= own', option: 'profile-light&store-xbox-keep', wait: true, timeout: 60000, errorAction: Ignore}
+  - !run: {exe: 'sc.exe', args: 'config XblGameSave type= own', option: 'profile-light&store-xbox-keep', wait: true, timeout: 60000, errorAction: Ignore}
+  - !run: {exe: 'sc.exe', args: 'config XboxNetApiSvc type= own', option: 'profile-light&store-xbox-keep', wait: true, timeout: 60000, errorAction: Ignore}
+  - !run: {exe: 'sc.exe', args: 'config XboxGipSvc type= own', option: 'profile-light&store-xbox-keep', wait: true, timeout: 60000, errorAction: Ignore}
+
   # ===============================================================
   # 3. MEMORY MANAGER - lowest RAM use
   # The kernel stays pageable, no large file cache, and identical pages
@@ -45,8 +50,9 @@ actions:
   - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Control\Session Manager\Memory Management', value: 'DisablePagingExecutive', type: REG_DWORD, data: '0', errorAction: Ignore}
   - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Control\Session Manager\Memory Management', value: 'LargeSystemCache', type: REG_DWORD, data: '0', errorAction: Ignore}
   - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Control\Session Manager\Memory Management', value: 'DisablePageCombining', operation: delete, errorAction: Ignore}
-  # Lite only: this switches SysMain back on, which Tiny does not want
-  - !powerShell: {command: 'Enable-MMAgent -PageCombining', errorAction: Ignore, option: profile-light}
+  # Lite only: page combining and memory compression need SysMain, which Lite keeps.
+  # They save more RAM than SysMain uses. Tiny has no SysMain
+  - !powerShell: {command: 'Enable-MMAgent -PageCombining', wait: true, timeout: 120000, errorAction: Ignore, option: profile-light}
 
   # ===============================================================
   # 4. POWER AND IDLE STATES
@@ -55,83 +61,32 @@ actions:
   # battery-sensitive parts below are conditional on there being no
   # battery present.
   # ===============================================================
-  # MIN stays low so the CPU can idle; MAX 100 keeps boost available.
-  - !run: {exe: 'powercfg', args: '/setacvalueindex SCHEME_CURRENT SUB_PROCESSOR PROCTHROTTLEMIN 5', errorAction: Ignore}
-  - !run: {exe: 'powercfg', args: '/setacvalueindex SCHEME_CURRENT SUB_PROCESSOR PROCTHROTTLEMAX 100', errorAction: Ignore}
-  - !run: {exe: 'powercfg', args: '/setacvalueindex SCHEME_CURRENT SUB_PROCESSOR CPMINCORES 100', errorAction: Ignore}
-  - !run: {exe: 'powercfg', args: '/setactive SCHEME_CURRENT', errorAction: Ignore}
-  - !run: {exe: 'powercfg', args: '/setacvalueindex SCHEME_CURRENT SUB_PCIEXPRESS ASPM 0', errorAction: Ignore}
-  - !run: {exe: 'powercfg', args: '/setactive SCHEME_CURRENT', errorAction: Ignore}
+  # No core parking while plugged in. Not on laptops: screen and PC stay on while plugged in.
+  # The old values are written down, and Standard puts them back.
+  - !run: {exeDir: true, exe: 'PowerShell.exe', args: '-NoProfile -ExecutionPolicy Bypass -File Set-DevicePower.ps1 -Step Plan', wait: true, errorAction: Ignore}
 
-  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Control\Power', value: 'PowerThrottlingOff', type: REG_DWORD, data: '1', errorAction: Ignore}
-  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Control\Power\PowerThrottling', value: 'PowerThrottlingOff', type: REG_DWORD, data: '1', errorAction: Ignore}
-  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Control\Power', value: 'EnergyEstimationEnabled', type: REG_DWORD, data: '0', errorAction: Ignore}
-  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Control\Power', value: 'EventProcessorEnabled', type: REG_DWORD, data: '0', errorAction: Ignore}
-  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Control\Power', value: 'MSDisabled', type: REG_DWORD, data: '1', errorAction: Ignore}
-  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Control\Power', value: 'ThermalTelemetryVerbosity', type: REG_DWORD, data: '0', errorAction: Ignore}
-  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Control\Power', value: 'HiberbootEnabled', type: REG_DWORD, data: '0', errorAction: Ignore}
+  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Control\Power\PowerThrottling', value: 'PowerThrottlingOff', type: REG_DWORD, data: '1', errorAction: Ignore, option: profile-tiny}
+  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Control\Power', value: 'EnergyEstimationEnabled', type: REG_DWORD, data: '0', option: profile-tiny, errorAction: Ignore}
+  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Control\Power', value: 'ThermalTelemetryVerbosity', type: REG_DWORD, data: '0', option: profile-tiny, errorAction: Ignore}
+  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Control\Session Manager\Power', value: 'HiberbootEnabled', type: REG_DWORD, data: '0', errorAction: Ignore}
   # Modern Standby override: Tiny only. Some laptops cannot sleep without Modern Standby
-  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Control\Power', value: 'CsEnabled', type: REG_DWORD, data: '0', errorAction: Ignore, option: profile-tiny}
   - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Control\Power', value: 'PlatformAoAcOverride', type: REG_DWORD, data: '0', errorAction: Ignore, option: profile-tiny}
-  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Control\Power', value: 'AoAcRemotableEnable', type: REG_DWORD, data: '0', errorAction: Ignore}
-  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Control\Power', value: 'AwayModeEnabled', type: REG_DWORD, data: '0', errorAction: Ignore}
+  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Control\Power', value: 'AwayModeEnabled', type: REG_DWORD, data: '0', option: profile-tiny, errorAction: Ignore}
 
-  # USB and PCIe link power saving: off, so a mouse or DAC never waits for a resume
-  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Services\USB', value: 'SelectiveSuspendEnabled', type: REG_DWORD, data: '0', errorAction: Ignore}
-  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Services\pci\Parameters', value: 'ASPMOverride', type: REG_DWORD, data: '1', errorAction: Ignore}
-
-  # Storage link power management and NVMe idle states
-  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Services\storahci\Parameters\Device', value: 'HIPM', type: REG_DWORD, data: '0', errorAction: Ignore}
-  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Services\storahci\Parameters\Device', value: 'DIPM', type: REG_DWORD, data: '0', errorAction: Ignore}
-  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Services\nvme\Parameters\Device', value: 'EnableAPST', type: REG_DWORD, data: '0', errorAction: Ignore}
-  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Services\stornvme\Parameters\Device', value: 'IdlePowerMode', type: REG_DWORD, data: '0', errorAction: Ignore}
-  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Services\stornvme\Parameters\Device', value: 'DisableDSTThrottle', type: REG_DWORD, data: '1', errorAction: Ignore}
-  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Control\Storage', value: 'StorageD3InModernStandby', type: REG_DWORD, data: '0', errorAction: Ignore}
-  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Services\spaceport\Parameters', value: 'IoLatencyCap', type: REG_DWORD, data: '0', errorAction: Ignore}
-  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Services\rdyboost\Parameters', value: 'StopPolling', type: REG_DWORD, data: '1', errorAction: Ignore}
-
-  # Desktop only: never sleep the display or the machine, never act on lid close
-  - !powerShell:
-    command: >-
-      if (-not (Get-CimInstance Win32_Battery -ErrorAction SilentlyContinue)) {
-        powercfg /change standby-timeout-ac 0;
-        powercfg /change monitor-timeout-ac 0;
-        powercfg /setacvalueindex SCHEME_CURRENT SUB_BUTTONS LIDACTION 0;
-        powercfg /setactive SCHEME_CURRENT
-      }
-    errorAction: Ignore
+  # USB, PCI Express, SATA and network power saving: see 40-networking and
+  # Set-DevicePower.ps1. NVMe idle states: Tiny only
+  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Services\stornvme\Parameters\Device', value: 'IdlePowerMode', type: REG_DWORD, data: '0', option: profile-tiny, errorAction: Ignore}
+  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Control\Storage', value: 'StorageD3InModernStandby', type: REG_DWORD, data: '0', option: profile-tiny, errorAction: Ignore}
 
   # ===============================================================
   # 5. GRAPHICS AND PRESENT PATH
-  # TdrDelay 10 gives the driver time to recover instead of resetting
-  # mid-frame. TdrLevel 3 keeps recovery enabled - v0.0.8 disabled TDR
-  # entirely, which turns a recoverable hang into a hard lock.
+  # Hardware GPU scheduling on. The timeouts of the graphics driver (TDR) stay as
+  # Windows sets them: Microsoft says they are for driver development only.
   # ===============================================================
-  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Control\GraphicsDrivers', value: 'TdrDelay', type: REG_DWORD, data: '10', errorAction: Ignore}
-  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Control\GraphicsDrivers', value: 'TdrLevel', type: REG_DWORD, data: '3', errorAction: Ignore}
   - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Control\GraphicsDrivers', value: 'HwSchMode', type: REG_DWORD, data: '2', errorAction: Ignore}
 
   # ===============================================================
-  # 6. PROCESS PRIORITY - narrow and reversible
-  # High priority for the compositor and input stack only. v0.0.8 put
-  # lsass at realtime and sppsvc at high priority; both are stability
-  # hazards and neither affects frame latency.
-  # ===============================================================
-  - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Image File Execution Options\fontdrvhost.exe\PerfOptions', value: 'CpuPriorityClass', type: REG_DWORD, data: '3', errorAction: Ignore}
-  - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Image File Execution Options\ctfmon.exe\PerfOptions', value: 'CpuPriorityClass', type: REG_DWORD, data: '3', errorAction: Ignore}
-  - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Image File Execution Options\sihost.exe\PerfOptions', value: 'CpuPriorityClass', type: REG_DWORD, data: '3', errorAction: Ignore}
-
-  # ===============================================================
-  # 7. INTERRUPTS AND NETWORK LATENCY
-  # Interrupt moderation batches interrupts to save CPU; on a gaming NIC
-  # that batching is visible as DPC latency and jitter.
-  # ===============================================================
-  - !powerShell:
-    command: 'Get-NetAdapterAdvancedProperty -DisplayName "Interrupt Moderation" -ErrorAction SilentlyContinue | Set-NetAdapterAdvancedProperty -DisplayValue "Disabled" -ErrorAction SilentlyContinue'
-    errorAction: Ignore
-
-  # ===============================================================
-  # 8. VIRTUALISATION-BASED SECURITY
+  # 6. VIRTUALISATION-BASED SECURITY
   # VBS/HVCI add a hypervisor layer to every kernel transition. Off is a
   # measurable latency and RAM win, so Tiny turns them off. Lite leaves
   # them to Windows, because anti-cheat games can require them.
@@ -148,35 +103,44 @@ actions:
   - !registryValue: {path: 'HKLM\SOFTWARE\Policies\Microsoft\Windows\DeviceGuard\Scenarios\CredentialGuard', value: 'Enabled', type: REG_DWORD, data: '0', errorAction: Ignore, option: profile-tiny}
 
   # ===============================================================
-  # 9. PROCESS AND RAM FLOOR
-  # Costs phone/nearby share, built-in VPN, the data usage page and
-  # folder sharing from this PC. A service that does not exist on a build
-  # is skipped by AME. Revert: PostInstall\3 Reverts\restore-lean-services.bat
+  # 7. PROCESS AND RAM FLOOR
+  # Costs phone and nearby share and folder sharing from this PC. Tiny also loses the
+  # built-in VPN. AME skips a service that a build does not have.
+  # Revert: PostInstall\7 Reverts & Fixes\System\Services
   # ===============================================================
   # Phone and nearby share
   - !service: {name: 'CDPSvc', operation: change, startup: 4, errorAction: Ignore}
   - !service: {name: 'CDPUserSvc', operation: change, startup: 4, errorAction: Ignore}
-  # Built-in VPN
-  - !service: {name: 'RasMan', operation: change, startup: 4, errorAction: Ignore}
-  - !service: {name: 'SstpSvc', operation: change, startup: 4, errorAction: Ignore}
+  # Built-in VPN. Manual in Windows, so Lite keeps it for free
+  - !service: {name: 'RasMan', operation: change, startup: 4, option: profile-tiny, errorAction: Ignore}
+  - !service: {name: 'SstpSvc', operation: change, startup: 4, option: profile-tiny, errorAction: Ignore}
   # Folder and printer sharing from this PC (connecting to other PCs still works)
   - !service: {name: 'LanmanServer', operation: change, startup: 4, errorAction: Ignore}
-  # Data usage accounting
-  - !service: {name: 'DusmSvc', operation: change, startup: 4, errorAction: Ignore}
+  # Metered networks. Lite keeps it: Windows Update holds downloads back on them
+  - !service: {name: 'DusmSvc', operation: change, startup: 4, option: profile-tiny, errorAction: Ignore}
+  # Driver that counts the network use of every app, for a page that needs DPS
   - !service: {name: 'Ndu', operation: change, startup: 4, errorAction: Ignore}
+  # App installs start this service when they need it, as Windows did until December 2025
+  - !service: {name: 'AppXSvc', operation: change, startup: 3, option: 'profile-light&store-xbox-keep', errorAction: Ignore}
+  # Watches where the Windows password is typed. Defender itself does not need it.
+  # 13-defender does the same when Defender goes
+  - !service: {name: 'webthreatdefusersvc', operation: change, startup: 4, option: 'profile-light&defender-keep', errorAction: Ignore}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Policies\Microsoft\Windows\WTDS\Components', value: 'ServiceEnabled', type: REG_DWORD, data: '0', option: 'profile-light&defender-keep', errorAction: Ignore}
   # Windows 11 background services
-  - !service: {name: 'InventorySvc', operation: change, startup: 4, errorAction: Ignore}
+  # This service judges whether a new version of Windows fits this PC, so Lite keeps it
+  - !service: {name: 'InventorySvc', operation: change, startup: 4, option: profile-tiny, errorAction: Ignore}
   - !service: {name: 'whesvc', operation: change, startup: 4, errorAction: Ignore}
   - !service: {name: 'WSAIFabricSvc', operation: change, startup: 4, errorAction: Ignore}
 
   # Telemetry launchers: Windows starts taskkill instead, which simply exits
-  - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Image File Execution Options\CompatTelRunner.exe', value: 'Debugger', type: REG_SZ, data: '%SystemRoot%\System32\taskkill.exe', errorAction: Ignore}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Image File Execution Options\CompatTelRunner.exe', value: 'Debugger', type: REG_SZ, data: '%SystemRoot%\System32\taskkill.exe', option: profile-tiny, errorAction: Ignore}
   - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Image File Execution Options\DeviceCensus.exe', value: 'Debugger', type: REG_SZ, data: '%SystemRoot%\System32\taskkill.exe', errorAction: Ignore}
   - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Image File Execution Options\AggregatorHost.exe', value: 'Debugger', type: REG_SZ, data: '%SystemRoot%\System32\taskkill.exe', errorAction: Ignore}
 
-  # Force Store apps not to run in the background (2 = deny). Skipped when
-  # search is kept, because Start search is itself a Store app.
-  - !registryValue: {path: 'HKLM\SOFTWARE\Policies\Microsoft\Windows\AppPrivacy', value: 'LetAppsRunInBackground', type: REG_DWORD, data: '2', errorAction: Ignore, option: '!keep-search'}
+  # Force Store apps not to run in the background (2 = deny). Skipped when search is
+  # kept, because Start search is itself a Store app, and on Lite when Xbox is kept,
+  # because Game Bar is one too.
+  - !registryValue: {path: 'HKLM\SOFTWARE\Policies\Microsoft\Windows\AppPrivacy', value: 'LetAppsRunInBackground', type: REG_DWORD, data: '2', errorAction: Ignore, options: [profile-tiny, 'profile-light&store-xbox-remove', '!keep-search']}
 
   # Game Bar presence writer process: only when Game Bar is being removed
   - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\WindowsRuntime\ActivatableClassId\Windows.Gaming.GameBar.PresenceServer.Internal.PresenceWriter', value: 'ActivationType', type: REG_DWORD, data: '0', errorAction: Ignore, options: [profile-tiny, store-xbox-remove]}

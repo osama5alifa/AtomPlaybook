@@ -21,7 +21,6 @@ echo 1 - 4GB RAM
 echo 2 - 8GB RAM
 echo 3 - 16GB RAM
 echo 4 - 32GB RAM
-echo 5 - Ultra Low RAM Mode (Lowest Possible)
 echo 6 - Custom Value
 echo 7 - RESET (Windows Default)
 echo 8 - Exit
@@ -32,7 +31,6 @@ if "%choice%"=="1" set value=4194304
 if "%choice%"=="2" set value=8388608
 if "%choice%"=="3" set value=16777216
 if "%choice%"=="4" set value=33554432
-if "%choice%"=="5" set value=380000
 
 if "%choice%"=="6" goto custom
 if "%choice%"=="7" goto reset

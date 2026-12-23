@@ -1,150 +1,154 @@
 ---
 title: Core Services
-description: Disable non-essential user-mode services (AtomOS shared baseline)
+description: Turn off background services, as far as each profile can do without them
 privilege: TrustedInstaller
 actions:
 
-  # Camera/mic privacy toggles depend on this
-  - !service: {name: 'camsvc', operation: change, startup: 3, errorAction: Ignore}
-
   - !status: {status: 'Disabling services...'}
 
-  # TELEMETRY / DIAGNOSTICS
+  # Start types: 2 = automatic, 3 = manual, 4 = disabled. A service that is not named here
+  # keeps its Windows start type. On an upgrade Restore-Defaults.ps1 has already put back
+  # what an earlier AtomOS changed.
+
+  # ===============================================================
+  # 1. EVERY PROFILE - telemetry and shop demo
+  # ===============================================================
   - !service: {name: 'DiagTrack', operation: change, startup: 4, errorAction: Ignore}
   - !service: {name: 'dmwappushservice', operation: change, startup: 4, errorAction: Ignore}
-  # Tiny and Lite drop the notification platform; Standard keeps it working
-  - !service: {name: 'WpnService', operation: change, startup: 4, errorAction: Ignore, options: [profile-tiny, profile-light]}
-  - !service: {name: 'WpnUserService', operation: change, startup: 4, errorAction: Ignore, options: [profile-tiny, profile-light]}
-  - !service: {name: 'diagnosticshub.standardcollector.service', operation: change, startup: 4, errorAction: Ignore}
-  - !service: {name: 'diagsvc', operation: change, startup: 4, errorAction: Ignore}
-  - !service: {name: 'WdiServiceHost', operation: change, startup: 4, errorAction: Ignore}
-  - !service: {name: 'WdiSystemHost', operation: change, startup: 4, errorAction: Ignore}
-  - !service: {name: 'WerSvc', operation: change, startup: 4, errorAction: Ignore}
-  - !service: {name: 'wercplsupport', operation: change, startup: 4, errorAction: Ignore}
-  - !service: {name: 'PcaSvc', operation: change, startup: 4, errorAction: Ignore}
-  - !service: {name: 'Telemetry', operation: change, startup: 4, errorAction: Ignore}
-  - !service: {name: 'pla', operation: change, startup: 4, errorAction: Ignore}
-  - !service: {name: 'wmiApSrv', operation: change, startup: 4, errorAction: Ignore}
-  - !service: {name: 'Wecsvc', operation: change, startup: 4, errorAction: Ignore}
-  - !service: {name: 'DPS', operation: change, startup: 4, errorAction: Ignore}
-  - !service: {name: 'TroubleshootingSvc', operation: change, startup: 4, errorAction: Ignore}
-
-  # CLOUD / SYNC / PUSH
-  - !service: {name: 'OneSyncSvc', operation: change, startup: 4, errorAction: Ignore}
-  - !service: {name: 'Dssvc', operation: change, startup: 4, errorAction: Ignore}
-  - !service: {name: 'DsSvc', operation: change, startup: 4, errorAction: Ignore}
-  - !service: {name: 'CloudIdSvc', operation: change, startup: 4, errorAction: Ignore}
-  - !service: {name: 'CloudBackupRestoreSvc', operation: change, startup: 4, errorAction: Ignore}
-  - !service: {name: 'cbdhsvc', operation: change, startup: 4, errorAction: Ignore}
-
-  # SYSTEM / MISC
-  - !service: {name: 'SysMain', operation: change, startup: 4, errorAction: Ignore}
-  - !service: {name: 'Themes', operation: change, startup: 3, errorAction: Ignore}
-  - !service: {name: 'TrkWks', operation: change, startup: 4, errorAction: Ignore}
-  - !service: {name: 'WMPNetworkSvc', operation: change, startup: 4, errorAction: Ignore}
-  - !service: {name: 'VacSvc', operation: change, startup: 4, errorAction: Ignore}
-  - !service: {name: 'UserDataSvc', operation: change, startup: 4, errorAction: Ignore}
-  - !service: {name: 'UnistoreSvc', operation: change, startup: 4, errorAction: Ignore}
-  - !service: {name: 'PimIndexMaintenanceSvc', operation: change, startup: 4, errorAction: Ignore}
-  - !service: {name: 'spectrum', operation: change, startup: 4, errorAction: Ignore}
-  - !service: {name: 'SpatialGraphFilter', operation: change, startup: 4, errorAction: Ignore}
-  - !service: {name: 'SharedRealitySvc', operation: change, startup: 4, errorAction: Ignore}
-  - !service: {name: 'SharedAccess', operation: change, startup: 4, errorAction: Ignore}
-  - !service: {name: 'perceptionsimulation', operation: change, startup: 4, errorAction: Ignore}
-  - !service: {name: 'MixedRealityOpenXRSvc', operation: change, startup: 4, errorAction: Ignore}
-  - !service: {name: 'SensrSvc', operation: change, startup: 4, errorAction: Ignore}
-  - !service: {name: 'SensorService', operation: change, startup: 4, errorAction: Ignore}
-  - !service: {name: 'SensorDataService', operation: change, startup: 4, errorAction: Ignore}
-  - !service: {name: 'svsvc', operation: change, startup: 4, errorAction: Ignore}
-  - !service: {name: 'embeddedmode', operation: change, startup: 4, errorAction: Ignore}
-  - !service: {name: 'WPDBusEnum', operation: change, startup: 4, errorAction: Ignore}
-  - !service: {name: 'wisvc', operation: change, startup: 4, errorAction: Ignore}
-  - !service: {name: 'WpcMonSvc', operation: change, startup: 4, errorAction: Ignore}
-  - !service: {name: 'MapsBroker', operation: change, startup: 4, errorAction: Ignore}
   - !service: {name: 'RetailDemo', operation: change, startup: 4, errorAction: Ignore}
-  - !service: {name: 'SessionEnv', operation: change, startup: 4, errorAction: Ignore}
-  - !service: {name: 'TermService', operation: change, startup: 4, errorAction: Ignore}
-  - !service: {name: 'UmRdpService', operation: change, startup: 4, errorAction: Ignore}
-  - !service: {name: 'LicenseManager', operation: change, startup: 3, errorAction: Ignore}
-  - !service: {name: 'AutoTimeUpdater', operation: change, startup: 4, errorAction: Ignore}
-  - !service: {name: 'tzautoupdate', operation: change, startup: 4, errorAction: Ignore}
-  - !service: {name: 'W32Time', operation: change, startup: 4, errorAction: Ignore}
-  - !service: {name: 'autotimesvc', operation: change, startup: 4, errorAction: Ignore}
-  - !service: {name: 'MessagingService', operation: change, startup: 4, errorAction: Ignore}
-  - !service: {name: 'Semgrsvc', operation: change, startup: 4, errorAction: Ignore}
-  - !service: {name: 'WarpJITSvc', operation: change, startup: 4, errorAction: Ignore}
-  # McpManagementService and DsmSvc are printer setup services: see 30-toggles
 
-  # NETWORK (user-mode only)
-  - !service: {name: 'SSDPSRV', operation: change, startup: 4, errorAction: Ignore}
-  - !service: {name: 'SmsRouter', operation: change, startup: 4, errorAction: Ignore}
-  - !service: {name: 'IpxlatCfgSvc', operation: change, startup: 4, errorAction: Ignore}
-  - !service: {name: 'NetTcpPortSharing', operation: change, startup: 4, errorAction: Ignore}
-  - !service: {name: 'KtmRm', operation: change, startup: 4, errorAction: Ignore}
-  - !service: {name: 'MSDTC', operation: change, startup: 4, errorAction: Ignore}
+  # ===============================================================
+  # 2. TINY AND LITE - services that start by themselves on a normal PC
+  # ===============================================================
+  # Notifications. 31-search turns them on again when search is kept
+  - !service: {name: 'WpnService', operation: change, startup: 4, options: [profile-tiny, profile-light], errorAction: Ignore}
+  # Windows 10 keeps this one: without it "Network & Internet" in Settings does not open
+  - !service: {name: 'WpnUserService', operation: change, startup: 4, builds: ['>=22000'], options: [profile-tiny, profile-light], errorAction: Ignore}
+  # Diagnostics and compatibility assistant. Without DPS the data usage page stays empty
+  - !service: {name: 'DPS', operation: change, startup: 4, options: [profile-tiny, profile-light], errorAction: Ignore}
+  - !service: {name: 'PcaSvc', operation: change, startup: 4, options: [profile-tiny, profile-light], errorAction: Ignore}
+  # Mail, contacts and calendar data, clipboard history
+  - !service: {name: 'OneSyncSvc', operation: change, startup: 4, options: [profile-tiny, profile-light], errorAction: Ignore}
+  - !service: {name: 'UserDataSvc', operation: change, startup: 4, options: [profile-tiny, profile-light], errorAction: Ignore}
+  - !service: {name: 'UnistoreSvc', operation: change, startup: 4, options: [profile-tiny, profile-light], errorAction: Ignore}
+  - !service: {name: 'PimIndexMaintenanceSvc', operation: change, startup: 4, options: [profile-tiny, profile-light], errorAction: Ignore}
+  - !service: {name: 'cbdhsvc', operation: change, startup: 4, options: [profile-tiny, profile-light], errorAction: Ignore}
+  # Moved shortcuts, offline maps, names of old network drives
+  - !service: {name: 'TrkWks', operation: change, startup: 4, options: [profile-tiny, profile-light], errorAction: Ignore}
+  - !service: {name: 'MapsBroker', operation: change, startup: 4, options: [profile-tiny, profile-light], errorAction: Ignore}
+  - !service: {name: 'lmhosts', operation: change, startup: 4, options: [profile-tiny, profile-light], errorAction: Ignore}
+  # Needed, but only when something asks for them. Themes: only to change the visual style
+  - !service: {name: 'Themes', operation: change, startup: 3, option: profile-tiny, errorAction: Ignore}
+  - !service: {name: 'ShellHWDetection', operation: change, startup: 3, options: [profile-tiny, profile-light], errorAction: Ignore}
+  - !service: {name: 'FontCache', operation: change, startup: 3, options: [profile-tiny, profile-light], errorAction: Ignore}
+
+  # ===============================================================
+  # 3. TINY ONLY - manual in Windows, so they cost nothing until they are used.
+  # Lite and Standard keep them: disabled they save nothing and break a function.
+  # ===============================================================
+  # Diagnostics and error reports
+  - !service: {name: 'diagnosticshub.standardcollector.service', operation: change, startup: 4, option: profile-tiny, errorAction: Ignore}
+  - !service: {name: 'diagsvc', operation: change, startup: 4, option: profile-tiny, errorAction: Ignore}
+  - !service: {name: 'WdiServiceHost', operation: change, startup: 4, option: profile-tiny, errorAction: Ignore}
+  - !service: {name: 'WdiSystemHost', operation: change, startup: 4, option: profile-tiny, errorAction: Ignore}
+  - !service: {name: 'WerSvc', operation: change, startup: 4, option: profile-tiny, errorAction: Ignore}
+  - !service: {name: 'wercplsupport', operation: change, startup: 4, option: profile-tiny, errorAction: Ignore}
+  - !service: {name: 'pla', operation: change, startup: 4, option: profile-tiny, errorAction: Ignore}
+  - !service: {name: 'wmiApSrv', operation: change, startup: 4, option: profile-tiny, errorAction: Ignore}
+  - !service: {name: 'Wecsvc', operation: change, startup: 4, option: profile-tiny, errorAction: Ignore}
+  - !service: {name: 'TroubleshootingSvc', operation: change, startup: 4, option: profile-tiny, errorAction: Ignore}
+
+  # Cloud and data sharing
+  - !service: {name: 'DsSvc', operation: change, startup: 4, option: profile-tiny, errorAction: Ignore}
+  - !service: {name: 'cloudidsvc', operation: change, startup: 4, option: profile-tiny, errorAction: Ignore}
+  - !service: {name: 'CloudBackupRestoreSvc', operation: change, startup: 4, option: profile-tiny, errorAction: Ignore}
+  - !service: {name: 'MessagingService', operation: change, startup: 4, option: profile-tiny, errorAction: Ignore}
+  - !service: {name: 'AarSvc', operation: change, startup: 4, option: profile-tiny, errorAction: Ignore}
+
+  # Mixed reality and sensors (screen rotation, light sensor, location)
+  - !service: {name: 'VacSvc', operation: change, startup: 4, option: profile-tiny, errorAction: Ignore}
+  - !service: {name: 'spectrum', operation: change, startup: 4, option: profile-tiny, errorAction: Ignore}
+  - !service: {name: 'SpatialGraphFilter', operation: change, startup: 4, option: profile-tiny, errorAction: Ignore}
+  - !service: {name: 'SharedRealitySvc', operation: change, startup: 4, option: profile-tiny, errorAction: Ignore}
+  - !service: {name: 'perceptionsimulation', operation: change, startup: 4, option: profile-tiny, errorAction: Ignore}
+  - !service: {name: 'MixedRealityOpenXRSvc', operation: change, startup: 4, option: profile-tiny, errorAction: Ignore}
+  - !service: {name: 'SensrSvc', operation: change, startup: 4, option: profile-tiny, errorAction: Ignore}
+  - !service: {name: 'SensorService', operation: change, startup: 4, option: profile-tiny, errorAction: Ignore}
+  - !service: {name: 'SensorDataService', operation: change, startup: 4, option: profile-tiny, errorAction: Ignore}
+  - !service: {name: 'lfsvc', operation: change, startup: 4, option: profile-tiny, errorAction: Ignore}
+
+  # Phones, cameras, media sharing
+  - !service: {name: 'WPDBusEnum', operation: change, startup: 4, option: profile-tiny, errorAction: Ignore}
+  - !service: {name: 'WMPNetworkSvc', operation: change, startup: 4, option: profile-tiny, errorAction: Ignore}
+  - !service: {name: 'PhoneSvc', operation: change, startup: 4, option: profile-tiny, errorAction: Ignore}
+  - !service: {name: 'SmsRouter', operation: change, startup: 4, option: profile-tiny, errorAction: Ignore}
+  - !service: {name: 'SSDPSRV', operation: change, startup: 4, option: profile-tiny, errorAction: Ignore}
+
+  # Remote Desktop
+  - !service: {name: 'TermService', operation: change, startup: 4, option: profile-tiny, errorAction: Ignore}
+  - !service: {name: 'SessionEnv', operation: change, startup: 4, option: profile-tiny, errorAction: Ignore}
+  - !service: {name: 'UmRdpService', operation: change, startup: 4, option: profile-tiny, errorAction: Ignore}
+  - !service: {name: 'terminpt', operation: change, startup: 4, option: profile-tiny, errorAction: Ignore}
+  - !service: {name: 'TsUsbGD', operation: change, startup: 4, option: profile-tiny, errorAction: Ignore}
+
+  # Hotspot, connection sharing, dial-up, peer networks, WSL files.
   # RmSvc switches the radios on and off: see 30-toggles
-  - !service: {name: 'LanmanWorkstation', operation: change, startup: 3, errorAction: Ignore}
-  - !service: {name: 'LanmanServer', operation: change, startup: 3, errorAction: Ignore}
-  - !service: {name: 'lmhosts', operation: change, startup: 4, errorAction: Ignore}
-  - !service: {name: 'NdisWan', operation: change, startup: 3, errorAction: Ignore}
+  - !service: {name: 'icssvc', operation: change, startup: 4, option: profile-tiny, errorAction: Ignore}
+  - !service: {name: 'SharedAccess', operation: change, startup: 4, option: profile-tiny, errorAction: Ignore}
+  - !service: {name: 'TapiSrv', operation: change, startup: 4, option: profile-tiny, errorAction: Ignore}
+  - !service: {name: 'RasAuto', operation: change, startup: 4, option: profile-tiny, errorAction: Ignore}
+  - !service: {name: 'RasAcd', operation: change, startup: 4, option: profile-tiny, errorAction: Ignore}
+  - !service: {name: 'IpxlatCfgSvc', operation: change, startup: 4, option: profile-tiny, errorAction: Ignore}
+  - !service: {name: 'PNRPsvc', operation: change, startup: 4, option: profile-tiny, errorAction: Ignore}
+  - !service: {name: 'p2psvc', operation: change, startup: 4, option: profile-tiny, errorAction: Ignore}
+  - !service: {name: 'p2pimsvc', operation: change, startup: 4, option: profile-tiny, errorAction: Ignore}
+  - !service: {name: 'PeerDistSvc', operation: change, startup: 4, option: profile-tiny, errorAction: Ignore}
+  - !service: {name: 'MSiSCSI', operation: change, startup: 4, option: profile-tiny, errorAction: Ignore}
+  - !service: {name: 'P9RdrService', operation: change, startup: 4, option: profile-tiny, errorAction: Ignore}
 
-  # PHONES / TELEPHONY
-  - !service: {name: 'PhoneSvc', operation: change, startup: 4, errorAction: Ignore}
-  - !service: {name: 'TapiSrv', operation: change, startup: 4, errorAction: Ignore}
-  - !service: {name: 'lfsvc', operation: change, startup: 4, errorAction: Ignore}
+  # Smart cards and payments
+  - !service: {name: 'SCardSvr', operation: change, startup: 4, option: profile-tiny, errorAction: Ignore}
+  - !service: {name: 'ScDeviceEnum', operation: change, startup: 4, option: profile-tiny, errorAction: Ignore}
+  - !service: {name: 'SCPolicySvc', operation: change, startup: 4, option: profile-tiny, errorAction: Ignore}
+  - !service: {name: 'scfilter', operation: change, startup: 4, option: profile-tiny, errorAction: Ignore}
+  - !service: {name: 'SEMgrSvc', operation: change, startup: 4, option: profile-tiny, errorAction: Ignore}
+  - !service: {name: 'WalletService', operation: change, startup: 4, option: profile-tiny, errorAction: Ignore}
 
-  # SMART CARD
-  - !service: {name: 'SCardSvr', operation: change, startup: 4, errorAction: Ignore}
-  - !service: {name: 'ScDeviceEnum', operation: change, startup: 4, errorAction: Ignore}
-  - !service: {name: 'SCPolicySvc', operation: change, startup: 4, errorAction: Ignore}
-  - !service: {name: 'scfilter', operation: change, startup: 4, errorAction: Ignore}
-  - !service: {name: 'SEMgrSvc', operation: change, startup: 4, errorAction: Ignore}
-  
-  # OTHER
-  - !service: {name: 'AppVClient', operation: change, startup: 4, errorAction: Ignore}
-  - !service: {name: 'AJRouter', operation: change, startup: 4, errorAction: Ignore}
-  - !service: {name: 'AppIDSvc', operation: change, startup: 3, errorAction: Ignore}
-  - !service: {name: 'DialogBlockingService', operation: change, startup: 4, errorAction: Ignore}
-  - !service: {name: 'MsKeyboardFilter', operation: change, startup: 4, errorAction: Ignore}
-  - !service: {name: 'icssvc', operation: change, startup: 4, errorAction: Ignore}
-  - !service: {name: 'ShellHWDetection', operation: change, startup: 3, errorAction: Ignore}
-  - !service: {name: 'defragsvc', operation: change, startup: 4, errorAction: Ignore}
-  - !service: {name: 'FontCache', operation: change, startup: 3, errorAction: Ignore}
-  - !service: {name: 'MSiSCSI', operation: change, startup: 4, errorAction: Ignore}
-  - !service: {name: 'PenService', operation: change, startup: 4, errorAction: Ignore}
-  - !service: {name: 'P9RdrService', operation: change, startup: 4, errorAction: Ignore}
-  - !service: {name: 'PNRPsvc', operation: change, startup: 4, errorAction: Ignore}
-  - !service: {name: 'p2psvc', operation: change, startup: 4, errorAction: Ignore}
-  - !service: {name: 'p2pimsvc', operation: change, startup: 4, errorAction: Ignore}
-  - !service: {name: 'PeerDistSvc', operation: change, startup: 4, errorAction: Ignore}
-  - !service: {name: 'RasAuto', operation: change, startup: 4, errorAction: Ignore}
-  - !service: {name: 'RasAcd', operation: change, startup: 4, errorAction: Ignore}
-  - !service: {name: 'terminpt', operation: change, startup: 4, errorAction: Ignore}
-  - !service: {name: 'TsUsbGD', operation: change, startup: 4, errorAction: Ignore}
-  - !service: {name: 'VSS', operation: change, startup: 4, errorAction: Ignore}
-  - !service: {name: 'WaaSMedicSvc', operation: change, startup: 4, errorAction: Ignore}
-  - !service: {name: 'WalletService', operation: change, startup: 4, errorAction: Ignore}
-  - !service: {name: 'wbengine', operation: change, startup: 4, errorAction: Ignore}
-  - !service: {name: 'WbioSrvc', operation: change, startup: 4, errorAction: Ignore}
-  - !service: {name: 'WEPHOSTSVC', operation: change, startup: 4, errorAction: Ignore}
-  - !service: {name: 'wdiservicehost', operation: change, startup: 4, errorAction: Ignore}
-  - !service: {name: 'wdisystemhost', operation: change, startup: 4, errorAction: Ignore}
-  - !service: {name: 'DisplayEnhancementService', operation: change, startup: 4, errorAction: Ignore}
-  - !service: {name: 'VaultSvc', operation: change, startup: 3, errorAction: Ignore}
-  - !service: {name: 'EventSystem', operation: change, startup: 3, errorAction: Ignore}
-  - !service: {name: 'GraphicsPerfSvc', operation: change, startup: 4, errorAction: Ignore}
-  - !service: {name: 'NVDisplay.ContainerLocalSystem', operation: change, startup: 2, errorAction: Ignore}
-  - !service: {name: 'AxInstSV', operation: change, startup: 4, errorAction: Ignore}
-  - !service: {name: 'AarSvc', operation: change, startup: 4, errorAction: Ignore}
-  - !service: {name: 'cloudidsvc', operation: change, startup: 4, errorAction: Ignore}
+  # Time, backup, sign-in with a fingerprint, brightness, drive optimisation
+  - !service: {name: 'W32Time', operation: change, startup: 4, option: profile-tiny, errorAction: Ignore}
+  - !service: {name: 'autotimesvc', operation: change, startup: 4, option: profile-tiny, errorAction: Ignore}
+  - !service: {name: 'VSS', operation: change, startup: 4, option: profile-tiny, errorAction: Ignore}
+  - !service: {name: 'wbengine', operation: change, startup: 4, option: profile-tiny, errorAction: Ignore}
+  - !service: {name: 'WbioSrvc', operation: change, startup: 4, option: profile-tiny, errorAction: Ignore}
+  - !service: {name: 'DisplayEnhancementService', operation: change, startup: 4, option: profile-tiny, errorAction: Ignore}
+  - !service: {name: 'defragsvc', operation: change, startup: 4, option: profile-tiny, errorAction: Ignore}
 
-  # UAC (optional — disables UAC prompts but keeps Explorer stable)
+  # The rest
+  - !service: {name: 'KtmRm', operation: change, startup: 4, option: profile-tiny, errorAction: Ignore}
+  - !service: {name: 'MSDTC', operation: change, startup: 4, option: profile-tiny, errorAction: Ignore}
+  - !service: {name: 'svsvc', operation: change, startup: 4, option: profile-tiny, errorAction: Ignore}
+  - !service: {name: 'embeddedmode', operation: change, startup: 4, option: profile-tiny, errorAction: Ignore}
+  - !service: {name: 'wisvc', operation: change, startup: 4, option: profile-tiny, errorAction: Ignore}
+  - !service: {name: 'WpcMonSvc', operation: change, startup: 4, option: profile-tiny, errorAction: Ignore}
+  - !service: {name: 'WarpJITSvc', operation: change, startup: 4, option: profile-tiny, errorAction: Ignore}
+  - !service: {name: 'AJRouter', operation: change, startup: 4, option: profile-tiny, errorAction: Ignore}
+  - !service: {name: 'AxInstSV', operation: change, startup: 4, option: profile-tiny, errorAction: Ignore}
+  - !service: {name: 'PenService', operation: change, startup: 4, option: profile-tiny, errorAction: Ignore}
+  - !service: {name: 'WEPHOSTSVC', operation: change, startup: 4, option: profile-tiny, errorAction: Ignore}
+  # McpManagementService and DsmSvc belong to the printer setup: see 30-toggles
+
+  # ===============================================================
+  # 4. ELEVATION PROMPTS
+  # Tiny and Lite confirm them silently. UAC itself stays on: apps need it.
+  # ===============================================================
   - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System', value: 'EnableLUA', type: REG_DWORD, data: '1', errorAction: Ignore}
-  - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System', value: 'ConsentPromptBehaviorAdmin', type: REG_DWORD, data: '0', errorAction: Ignore}
-  - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System', value: 'PromptOnSecureDesktop', type: REG_DWORD, data: '0', errorAction: Ignore}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System', value: 'ConsentPromptBehaviorAdmin', type: REG_DWORD, data: '0', options: [profile-tiny, profile-light], errorAction: Ignore}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System', value: 'PromptOnSecureDesktop', type: REG_DWORD, data: '0', options: [profile-tiny, profile-light], errorAction: Ignore}
 
-  # RESERVED STORAGE — disabled on every profile (~7 GB back).
-  # Safe: Windows re-enables it when it needs the space for servicing.
-  - !run: {exe: 'DISM.exe', args: '/Online /Set-ReservedStorageState /State:Disabled /Quiet', wait: true, errorAction: Ignore}
-  - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\ReserveManager', value: 'ShippedWithReserves', type: REG_DWORD, data: '0', errorAction: Ignore}
-  - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\ReserveManager', value: 'MiscellaneousPolicy', type: REG_DWORD, data: '0', errorAction: Ignore}
+  # ===============================================================
+  # 5. RESERVED STORAGE - off on Tiny and Lite (about 7 GB)
+  # Windows refuses while an update waits for a restart. The script writes down what
+  # Windows answers, and Clean-Servicing.ps1 tries once more near the end.
+  # ===============================================================
+  - !run: {exeDir: true, exe: 'PowerShell.exe', args: '-NoProfile -ExecutionPolicy Bypass -File Clean-Servicing.ps1 -Step Reserved', wait: true, options: [profile-tiny, profile-light], errorAction: Ignore}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\ReserveManager', value: 'ShippedWithReserves', type: REG_DWORD, data: '0', options: [profile-tiny, profile-light], errorAction: Ignore}

@@ -6,11 +6,13 @@ fltmc >nul 2>&1 || (
   powershell -NoProfile -Command "$q=[string][char]34; Start-Process cmd.exe -Verb RunAs -ArgumentList ('/c '+$q+$q+$env:_f+$q+' '+$env:_a+$q)" || pause
   exit /b
 )
-set services="diagnosticshub.standardcollector.service" "DiagTrack" "dmwappushservice" "lfsvc" "MapsBroker" "NetTcpPortSharing" "RemoteAccess" "RemoteRegistry" "SharedAccess" "TrkWks" "WbioSrvc" "ndu" "WerSvc" "Spooler" "Fax" "fhsvc" "gupdate" "gupdatem" "stisvc" "AJRouter" "MSDTC" "WpcMonSvc" "PhoneSvc" "PcaSvc" "WPDBusEnum" "seclogon" "lmhosts" "wisvc" "FontCache" "RetailDemo" "ALG" "SCardSvr" "SCPolicySvc" "ScDeviceEnum" "MessagingService_34048" "EntAppSvc" "Browser" "BDESVC" "iphlpsvc" "edgeupdate" "MicrosoftEdgeElevationService" "edgeupdatem" "SEMgrSvc" "PerfHost" "BcastDVRUserService_48486de" "WpnService" "DoSvc" "SNMPTrap" "SECOMNService" "autotimesvc" "tzautoupdate" "BcastDVRUserService_34048" "PenService_34048" "tapisrv" "HvHost" "vmickvpexchange" "vmicguestinterface" "vmicshutdown" "vmicheartbeat" "vmicvmsession" "vmicrdv" "vmictimesync"
+set services="diagnosticshub.standardcollector.service" "DiagTrack" "dmwappushservice" "lfsvc" "MapsBroker" "NetTcpPortSharing" "RemoteAccess" "RemoteRegistry" "SharedAccess" "TrkWks" "WbioSrvc" "ndu" "WerSvc" "Spooler" "Fax" "fhsvc" "gupdate" "gupdatem" "stisvc" "AJRouter" "MSDTC" "WpcMonSvc" "PhoneSvc" "PcaSvc" "WPDBusEnum" "seclogon" "lmhosts" "wisvc" "FontCache" "RetailDemo" "ALG" "SCardSvr" "SCPolicySvc" "ScDeviceEnum" "EntAppSvc" "Browser" "BDESVC" "iphlpsvc" "edgeupdate" "MicrosoftEdgeElevationService" "edgeupdatem" "SEMgrSvc" "PerfHost" "WpnService" "DoSvc" "SNMPTrap" "SECOMNService" "autotimesvc" "tzautoupdate" "tapisrv" "HvHost" "vmickvpexchange" "vmicguestinterface" "vmicshutdown" "vmicheartbeat" "vmicvmsession" "vmicrdv" "vmictimesync"
 for %%s in (%services%) do (
     sc config "%%~s" start= disabled >nul 2>&1
     echo Disabling service %%s
 )
+:: Services with one copy per user
+for %%s in (MessagingService BcastDVRUserService PenService) do reg query "HKLM\SYSTEM\CurrentControlSet\Services\%%s" >nul 2>&1 && reg add "HKLM\SYSTEM\CurrentControlSet\Services\%%s" /v "Start" /t REG_DWORD /d 4 /f >nul 2>&1
 sc stop "DiagTrack" >nul 2>&1
 sc config "DiagTrack" start= disabled >nul 2>&1
 

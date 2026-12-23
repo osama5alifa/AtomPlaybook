@@ -1,13 +1,14 @@
 ﻿---
 title: Gaming Baseline
-description: AFD socket buffers - safe for every profile
+description: Socket buffers back to the Windows defaults
 privilege: TrustedInstaller
 actions:
 
   - !status: {status: 'Applying gaming baseline...'}
 
-  # AFD NETWORK - socket buffers sized for low-latency game traffic
-  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Services\AFD\Parameters', value: 'DefaultReceiveWindow', type: REG_DWORD, data: '16384', errorAction: Ignore}
-  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Services\AFD\Parameters', value: 'DefaultSendWindow', type: REG_DWORD, data: '16384', errorAction: Ignore}
-  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Services\AFD\Parameters', value: 'FastCopyReceiveThreshold', type: REG_DWORD, data: '1024', errorAction: Ignore}
-  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Services\AFD\Parameters', value: 'FastSendDatagramThreshold', type: REG_DWORD, data: '1024', errorAction: Ignore}
+  # Windows sizes the socket buffers itself. A fixed 16 KB, as earlier versions wrote it,
+  # can limit download speed.
+  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Services\AFD\Parameters', value: 'DefaultReceiveWindow', operation: delete, errorAction: Ignore}
+  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Services\AFD\Parameters', value: 'DefaultSendWindow', operation: delete, errorAction: Ignore}
+  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Services\AFD\Parameters', value: 'FastCopyReceiveThreshold', operation: delete, errorAction: Ignore}
+  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Services\AFD\Parameters', value: 'FastSendDatagramThreshold', operation: delete, errorAction: Ignore}

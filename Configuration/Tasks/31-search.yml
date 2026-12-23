@@ -25,7 +25,7 @@ actions:
   - !service: {name: 'CDPUserSvc', operation: change, startup: 2, errorAction: Ignore}
   - !service: {name: 'WpnService', operation: change, startup: 2, errorAction: Ignore}
   - !service: {name: 'WpnUserService', operation: change, startup: 2, errorAction: Ignore}
-  # The search app signs in through this service. 12-store-xbox turns it off.
+  # The search app signs in through this service. 12-store-xbox turns it off on Tiny.
   - !service: {name: 'TokenBroker', operation: change, startup: 3, errorAction: Ignore}
 
   # ===============================================================
@@ -37,8 +37,7 @@ actions:
   # BACKGROUND APPS
   # Start search is itself a Store app (SearchApp, SearchHost). The policy that
   # denies background apps is already skipped when search is kept (23-tuned).
-  # 15-performance also turns the user setting off for every profile; put it
-  # back so the search app can run.
+  # 15-performance skips the user setting then too. An earlier run may have left it off.
   # ===============================================================
   - !registryValue: {path: 'HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\BackgroundAccessApplications', value: 'GlobalUserDisabled', type: REG_DWORD, data: '0', errorAction: Ignore}
   - !registryValue: {path: 'HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\Search', value: 'BackgroundAppGlobalToggle', type: REG_DWORD, data: '1', errorAction: Ignore}
@@ -54,34 +53,12 @@ actions:
   # Older versions deleted the web engine helpers that draw the Windows 10 search
   # window. Windows puts them back from its component store. Skipped when they exist.
   # ===============================================================
-  - !powerShell:
-    command: |
-      if ([Environment]::OSVersion.Version.Build -lt 22000) {
-          foreach ($name in 'MicrosoftEdgeCP.exe', 'MicrosoftEdgeSH.exe', 'MicrosoftEdgeBCHost.exe') {
-              $file = Join-Path $env:SystemRoot "System32\$name"
-              if (Test-Path -LiteralPath $file) { continue }
-              $sfc = Start-Process -FilePath "$env:SystemRoot\System32\sfc.exe" -ArgumentList "/scanfile=$file" -WindowStyle Hidden -PassThru
-              if ($sfc -and -not $sfc.WaitForExit(180000)) { $sfc.Kill() }
-          }
-      }
-    errorAction: Ignore
+  - !run: {exeDir: true, exe: 'PowerShell.exe', args: '-NoProfile -ExecutionPolicy Bypass -File Repair-Search.ps1 -Step Files', wait: true, errorAction: Ignore}
 
   # Older versions also removed shell packages. Their files stay in
   # C:\Windows\SystemApps, so register them again when they are missing, and
   # always after an earlier AtomOS install.
-  - !powerShell:
-    command: |
-      $previous = (Get-ItemProperty -Path 'HKLM:\SOFTWARE\Project Atom' -ErrorAction SilentlyContinue).PreviousInstall -eq 1
-      foreach ($name in 'MicrosoftWindows.UndockedDevKit', 'Microsoft.AsyncTextService', 'MicrosoftWindows.Client.CBS', 'Microsoft.Windows.Search') {
-          $dir = Get-Item -Path (Join-Path $env:SystemRoot "SystemApps\$($name)_*") -ErrorAction SilentlyContinue | Select-Object -First 1
-          if (-not $dir) { continue }
-          $manifest = Join-Path $dir.FullName 'AppxManifest.xml'
-          if ((Test-Path -LiteralPath $manifest) -and ($previous -or -not (Get-AppxPackage -Name $name -ErrorAction SilentlyContinue))) {
-              Add-AppxPackage -DisableDevelopmentMode -ForceApplicationShutdown -Register $manifest -ErrorAction SilentlyContinue
-          }
-      }
-    runas: currentUserElevated
-    errorAction: Ignore
+  - !run: {exeDir: true, exe: 'PowerShell.exe', args: '-NoProfile -ExecutionPolicy Bypass -File Repair-Search.ps1 -Step Apps', wait: true, runas: currentUserElevated, errorAction: Ignore}
 
   # ===============================================================
   # SEARCH CACHE

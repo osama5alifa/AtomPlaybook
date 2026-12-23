@@ -1,26 +1,38 @@
 ---
-title: AtomOS v0.1.1
+title: AtomOS v0.1.2
 description: Profile-driven Windows tuning - AtomOS Tiny / Lite / Standard
 privilege: TrustedInstaller
 actions:
 
   - !status: {status: 'AtomOS: preparing the shell for modification...'}
 
-  # Record what the playbook was applied to. Lets support tell a 26H2 run from a
-  # 24H2 run without guessing, and gives AtomToolBox something to read.
-  - !powerShell:
-    command: |
-      $os  = Get-CimInstance Win32_OperatingSystem
-      $key = 'HKLM:\SOFTWARE\Project Atom'
-      # Read before writing: New-Item -Force empties an existing key. The key only
-      # exists if an earlier AtomOS ran here (used by Restore-AntiCheat.ps1).
-      $previous = Test-Path $key
-      New-Item -Path $key -Force | Out-Null
-      Set-ItemProperty -Path $key -Name 'PreviousInstall' -Value ([int]$previous) -Type DWord  -Force
-      Set-ItemProperty -Path $key -Name 'DetectedBuild'   -Value ([int]$os.BuildNumber) -Type DWord  -Force
-      Set-ItemProperty -Path $key -Name 'DetectedVersion' -Value ([string]$os.Version)  -Type String -Force
-      Set-ItemProperty -Path $key -Name 'DetectedCaption' -Value ([string]$os.Caption)  -Type String -Force
-    errorAction: Ignore
+  # What the playbook runs on and what was chosen in the wizard. The scripts, the report
+  # and AtomToolBox read it. Save-State.ps1 empties the list of options first. If Windows
+  # refuses to run it (group policy), nothing else would work either: stop here.
+  - !run: {exeDir: true, exe: 'PowerShell.exe', args: '-NoProfile -ExecutionPolicy Bypass -File Save-State.ps1 -Step Info', wait: true, handleExitCodes: {'!0': Halt}, errorAction: Ignore}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Project Atom\Options', value: 'profile-tiny', type: REG_DWORD, data: '1', option: profile-tiny, errorAction: Ignore}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Project Atom\Options', value: 'profile-light', type: REG_DWORD, data: '1', option: profile-light, errorAction: Ignore}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Project Atom\Options', value: 'profile-standard', type: REG_DWORD, data: '1', option: profile-standard, errorAction: Ignore}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Project Atom\Options', value: 'keep-bluetooth', type: REG_DWORD, data: '1', option: keep-bluetooth, errorAction: Ignore}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Project Atom\Options', value: 'keep-printing', type: REG_DWORD, data: '1', option: keep-printing, errorAction: Ignore}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Project Atom\Options', value: 'keep-search', type: REG_DWORD, data: '1', option: keep-search, errorAction: Ignore}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Project Atom\Options', value: 'store-xbox-keep', type: REG_DWORD, data: '1', option: store-xbox-keep, errorAction: Ignore}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Project Atom\Options', value: 'store-xbox-remove', type: REG_DWORD, data: '1', option: store-xbox-remove, errorAction: Ignore}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Project Atom\Options', value: 'defender-keep', type: REG_DWORD, data: '1', option: defender-keep, errorAction: Ignore}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Project Atom\Options', value: 'defender-disable', type: REG_DWORD, data: '1', option: defender-disable, errorAction: Ignore}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Project Atom\Options', value: 'browser-brave', type: REG_DWORD, data: '1', option: browser-brave, errorAction: Ignore}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Project Atom\Options', value: 'browser-firefox', type: REG_DWORD, data: '1', option: browser-firefox, errorAction: Ignore}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Project Atom\Options', value: 'browser-chrome', type: REG_DWORD, data: '1', option: browser-chrome, errorAction: Ignore}
+
+  # Before the first change: the start type of every service and driver, and on Standard a
+  # restore point. Put back with PostInstall\7 Reverts & Fixes\System\Services.
+  - !run: {exeDir: true, exe: 'PowerShell.exe', args: '-NoProfile -ExecutionPolicy Bypass -File Save-State.ps1 -Step Backup', wait: true, errorAction: Ignore}
+  - !status: {status: 'AtomOS: making a restore point (up to 10 minutes)...', option: profile-standard}
+  - !run: {exeDir: true, exe: 'PowerShell.exe', args: '-NoProfile -ExecutionPolicy Bypass -File Save-State.ps1 -Step RestorePoint', wait: true, option: profile-standard, errorAction: Ignore}
+
+  # Upgrade only: undoes what an earlier version changed, so the profile below starts from
+  # the values of Windows and ends the same as on a new install.
+  - !run: {exeDir: true, exe: 'PowerShell.exe', args: '-NoProfile -ExecutionPolicy Bypass -File Restore-Defaults.ps1', wait: true, errorAction: Ignore}
 
   # ---------------------------------------------------------------
   # PRELUDE - release file and registry locks before anything writes
@@ -120,14 +132,13 @@ actions:
 
   # ---------------------------------------------------------------
   # 6. POSTINSTALL, COMPRESSION, THEN FINAL CLEANUP
-  #    CompactOS runs before 70-final: that stage deletes %TEMP%,
-  #    where AME extracts the task files, so no !task can follow it.
-  #    WinRE / DISM / OneDrive are already removed earlier, so the tree
-  #    being compressed is close to final.
+  #    70-final must stay the last file: its last step empties %TEMP%, and the
+  #    scripts of the playbook run from there. Recovery, old components and
+  #    OneDrive are already gone, so what is compressed here is close to final.
   # ---------------------------------------------------------------
   - !task: {path: 'Tasks\60-postinstall.yml'}
 
-  - !status: {status: 'AtomOS: enabling CompactOS...', options: [profile-light, profile-tiny]}
+  - !status: {status: 'AtomOS: enabling CompactOS (5 to 20 minutes)...', options: [profile-light, profile-tiny]}
   - !task: {path: 'Tasks\72-compact.yml', options: [profile-light, profile-tiny]}
 
   - !status: {status: 'AtomOS: final cleanup and restart...'}

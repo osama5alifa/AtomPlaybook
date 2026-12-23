@@ -113,20 +113,104 @@ foreach ($name in $defined) {
 }
 
 # ---------------------------------------------------------------
-# 3. Scripts - line endings, .reg headers, PowerShell syntax
+# 3. Commands - what PowerShell really receives from AME
+# ---------------------------------------------------------------
+# AME starts PowerShell.exe with -C "<command>" and escapes nothing, so a plain
+# double quote inside a command is lost on the way. Parsing the YAML text hides
+# that. Here the exact argument string is built and split the way Windows does it.
+Add-Type -Namespace Atom -Name CommandLine -MemberDefinition @'
+[DllImport("shell32.dll", SetLastError = true, CharSet = CharSet.Unicode)]
+private static extern IntPtr CommandLineToArgvW(string line, out int count);
+[DllImport("kernel32.dll")]
+private static extern IntPtr LocalFree(IntPtr memory);
+public static string[] Split(string line) {
+    int count;
+    IntPtr list = CommandLineToArgvW(line, out count);
+    if (list == IntPtr.Zero) throw new System.ComponentModel.Win32Exception();
+    try {
+        string[] result = new string[count];
+        for (int i = 0; i < count; i++) result[i] = Marshal.PtrToStringUni(Marshal.ReadIntPtr(list, i * IntPtr.Size));
+        return result;
+    } finally { LocalFree(list); }
+}
+'@
+
+function Get-DeliveredCommand([string]$arguments) {
+    $parts = @([Atom.CommandLine]::Split("PowerShell.exe $arguments"))
+    for ($i = 1; $i -lt $parts.Count; $i++) {
+        if ($parts[$i] -match '^-(c|command)$') { return ($parts[($i + 1)..($parts.Count - 1)] -join ' ') }
+    }
+}
+
+$commandCount = 0
+$brokenCount = 0
+$node = Get-Command node.exe -ErrorAction SilentlyContinue
+$reader = Join-Path $PSScriptRoot 'read-tasks.js'
+if (-not $node -or -not (Test-Path -LiteralPath (Join-Path $PSScriptRoot 'node_modules\yaml'))) {
+    Add-Problem "The YAML files were not parsed. Install Node.js, then run: npm install --prefix tools"
+} else {
+    [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
+    $json = & $node.Source $reader $configuration
+    Add-Type -AssemblyName System.Web.Extensions
+    $serializer = New-Object System.Web.Script.Serialization.JavaScriptSerializer
+    $serializer.MaxJsonLength = [int]::MaxValue
+    $playbook = $serializer.DeserializeObject(($json -join "`n"))
+    foreach ($problem in $playbook.problems) { Add-Problem "Configuration\$($problem.file):$($problem.line): $($problem.message)" }
+
+    foreach ($action in $playbook.actions) {
+        $where = "Configuration\$($action.file):$($action.line)"
+        $data = $action.data
+
+        if ($action.type -eq 'cmd') {
+            # Without TrustedInstaller AME adds no outer quotes, and cmd then strips the first and the last one.
+            $trusted = -not $data.ContainsKey('runas') -or $data.runas -eq 'trustedInstaller'
+            if (-not $trusted -and $data.command.StartsWith('"') -and ($data.command.Split('"').Count - 1) -gt 2) {
+                Add-Problem "${where}: cmd removes the outer quotes of this command."
+            }
+            continue
+        }
+
+        if ($action.type -eq 'powerShell') {
+            $commandCount++
+            $written = $data.command
+            $delivered = Get-DeliveredCommand "-NoP -ExecutionPolicy Bypass -NonInteractive -C `"$written`""
+            # \" is the correct way to pass a double quote.
+            $expected = $written.Replace('\"', '"')
+        } elseif ($action.type -eq 'run' -and $data.exe -match '^powershell' -and $data.args -match '\s-(c|command)\s') {
+            $delivered = Get-DeliveredCommand $data.args
+            $expected = $delivered
+        } else { continue }
+
+        $tokens = $null
+        $parseErrors = $null
+        [void][System.Management.Automation.Language.Parser]::ParseInput([string]$delivered, [ref]$tokens, [ref]$parseErrors)
+        if ($parseErrors.Count) {
+            $brokenCount++
+            Add-Problem "${where}: this step never runs, PowerShell gets a broken command: $($parseErrors[0].Message)"
+        } elseif ($delivered -cne $expected) {
+            Add-Problem "${where}: PowerShell gets a different text than the YAML shows. Use single quotes or \`"."
+        }
+    }
+    Write-Host "Inline PowerShell steps: $commandCount, broken: $brokenCount."
+}
+
+# ---------------------------------------------------------------
+# 4. Scripts - line endings, .reg headers, PowerShell syntax
 # ---------------------------------------------------------------
 $shipped = @('Executables', 'PostInstall', 'tools') | ForEach-Object { Join-Path $Root $_ } | Where-Object { Test-Path -LiteralPath $_ }
 $files = @($shipped | ForEach-Object { Get-ChildItem -LiteralPath $_ -Recurse -File })
 
 foreach ($file in $files) {
     $relative = Get-Relative $file.FullName
+    # Windows PowerShell cannot open paths of 260 characters or more without this prefix
+    $readPath = if ($file.FullName.Length -ge 260) { "\\?\$($file.FullName)" } else { $file.FullName }
     switch ($file.Extension.ToLower()) {
         { $_ -in '.bat', '.cmd' } {
-            $text = [System.IO.File]::ReadAllText($file.FullName)
+            $text = [System.IO.File]::ReadAllText($readPath)
             if ($text -match "`r(?!`n)") { Add-Problem "${relative}: carriage returns without line feeds, cmd cannot run it." }
         }
         '.reg' {
-            $lines = @(Get-Content -LiteralPath $file.FullName)
+            $lines = @(Get-Content -LiteralPath $readPath)
             $header = if ($lines.Count) { $lines[0].Trim() } else { '' }
             if ($header -ne 'Windows Registry Editor Version 5.00' -and $header -ne 'REGEDIT4') { Add-Problem "${relative}: bad .reg header." }
             for ($i = 1; $i -lt $lines.Count; $i++) {

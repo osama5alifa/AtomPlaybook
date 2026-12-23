@@ -8,7 +8,6 @@ actions:
 
   # KILL ALL EDGE PROCESSES
   - !taskKill: {name: 'msedge', errorAction: Ignore}
-  - !taskKill: {name: 'msedgewebview2', errorAction: Ignore}
   - !taskKill: {name: 'MicrosoftEdge*', errorAction: Ignore}
   - !taskKill: {name: 'MicrosoftEdgeUpdate', errorAction: Ignore}
   - !taskKill: {name: 'MicrosoftEdgeElevationService', errorAction: Ignore}
@@ -16,22 +15,11 @@ actions:
   - !taskKill: {name: 'msedgeupdater', errorAction: Ignore}
   - !taskKill: {name: 'MicrosoftEdgeUpdateCom', errorAction: Ignore}
 
-  # DELETE EDGE SERVICES
-  - !service: {name: 'edgeupdate', operation: delete, errorAction: Ignore}
-  - !service: {name: 'edgeupdatem', operation: delete, errorAction: Ignore}
+  # DELETE EDGE SERVICES. The two of Edge Update are handled below, with the updater
   - !service: {name: 'MicrosoftEdgeElevationService', operation: delete, errorAction: Ignore}
-  - !service: {name: 'MicrosoftEdgeUpdateService', operation: delete, errorAction: Ignore}
 
-  # UNINSTALL EDGE VIA SETUP.EXE (hidden window + kill spawned browser)
-  - !powerShell:
-    command: >-
-      $edgeUpdate = "${env:ProgramFiles(x86)}\Microsoft\EdgeUpdate\MicrosoftEdgeUpdate.exe";
-      if (Test-Path $edgeUpdate) {
-        Start-Process $edgeUpdate -ArgumentList '/uninstall','/system-level','/force-uninstall' -WindowStyle Hidden -Wait
-      }
-      Start-Sleep -Seconds 3;
-      Get-Process -Name 'msedge','MicrosoftEdgeUpdate' -ErrorAction SilentlyContinue | Stop-Process -Force
-    errorAction: Ignore
+  # UNINSTALL EDGE with its own setup program
+  - !run: {exeDir: true, exe: 'PowerShell.exe', args: '-NoProfile -ExecutionPolicy Bypass -File Remove-Edge.ps1 -Step Uninstall', wait: true, errorAction: Ignore}
 
   # REMOVE EDGE APPX PACKAGES
   - !appx: {name: 'Microsoft.MicrosoftEdge.Stable*', type: family, errorAction: Ignore}
@@ -42,120 +30,21 @@ actions:
   - !appx: {name: 'Microsoft.MicrosoftEdge.Canary*', type: family, errorAction: Ignore}
   - !appx: {name: 'Microsoft.MicrosoftEdgeDev*', type: family, errorAction: Ignore}
 
-  # REMOVE EDGE FILES - ALL LOCATIONS
+  # REMOVE EDGE FILES
   # Do not delete System32\MicrosoftEdge*.exe: they belong to the Windows web engine
   # (edgehtml), which draws the Windows 10 search window. They are not the browser.
-  - !powerShell:
-    command: >-
-      $paths = @(
-        "$env:SystemDrive\Users\Public\Desktop\Microsoft Edge.lnk",
-        "$env:ProgramData\Microsoft\Windows\Start Menu\Programs\Microsoft Edge.lnk",
-        "$env:APPDATA\Microsoft\Windows\Start Menu\Programs\Microsoft Edge.lnk",
-        "${env:ProgramFiles(x86)}\Microsoft\Edge",
-        "${env:ProgramFiles(x86)}\Microsoft\EdgeUpdate",
-        "${env:ProgramFiles(x86)}\Microsoft\EdgeCore",
-        "${env:ProgramFiles}\Microsoft\Edge",
-        "${env:ProgramFiles}\Microsoft\EdgeUpdate",
-        "${env:ProgramFiles}\Microsoft\EdgeCore",
-        "$env:LOCALAPPDATA\Microsoft\Edge",
-        "$env:LOCALAPPDATA\Microsoft\EdgeUpdate",
-        "$env:LOCALAPPDATA\Microsoft\EdgeCrashReports",
-        "$env:APPDATA\Microsoft\Edge",
-        "$env:SystemRoot\SystemApps\Microsoft.MicrosoftEdge_*",
-        "$env:SystemRoot\SystemApps\MicrosoftEdge_*",
-        "$env:ProgramData\Microsoft\Edge",
-        "$env:ProgramData\Microsoft\EdgeUpdate",
-        "$env:SystemRoot\Temp\MicrosoftEdge",
-        "$env:TEMP\MicrosoftEdge"
-      );
-      foreach ($p in $paths) {
-        if (Test-Path $p) {
-          try { Remove-Item $p -Recurse -Force -ErrorAction SilentlyContinue } catch {}
-        }
-      }
-    errorAction: Ignore
+  - !run: {exeDir: true, exe: 'PowerShell.exe', args: '-NoProfile -ExecutionPolicy Bypass -File Remove-Edge.ps1 -Step Folders', wait: true, errorAction: Ignore}
 
-  # FORCE DELETE - take ownership of anything the uninstaller left locked
-  - !powerShell:
-    command: >-
-      $dirs = @(
-        "${env:ProgramFiles(x86)}\Microsoft\Edge",
-        "${env:ProgramFiles(x86)}\Microsoft\EdgeUpdate",
-        "${env:ProgramFiles(x86)}\Microsoft\EdgeCore",
-        "${env:ProgramFiles}\Microsoft\Edge",
-        "$env:LOCALAPPDATA\Microsoft\Edge",
-        "$env:APPDATA\Microsoft\Edge",
-        "$env:ProgramData\Microsoft\Edge",
-        "$env:SystemRoot\SystemApps\Microsoft.MicrosoftEdge_8wekyb3d8bbwe"
-      );
-      foreach ($d in $dirs) {
-        if (Test-Path $d) {
-          takeown.exe /F $d /R /A /D Y 2>$null | Out-Null;
-          icacls.exe $d /grant *S-1-5-32-544:F /T /C 2>$null | Out-Null;
-          Remove-Item $d -Recurse -Force -ErrorAction SilentlyContinue
-        }
-      }
-    errorAction: Ignore
+  # KEEP WEBVIEW2 - many apps and the Windows 11 search window draw with it. It is not
+  # the browser and is never deleted. Windows 11 with search kept installs it when missing.
+  - !run: {exeDir: true, exe: 'PowerShell.exe', args: '-NoProfile -ExecutionPolicy Bypass -File Remove-Edge.ps1 -Step WebView2', wait: true, errorAction: Ignore}
 
-  # KEEP WEBVIEW2 FOR WINDOWS 11 SEARCH
-  # The Windows 11 search window (SearchHost) draws its page with WebView2.
-  # WebView2 is not the Edge browser: it is the runtime in EdgeWebView, whose
-  # files are hardlinks, so deleting EdgeCore above leaves it intact. The
-  # updater uninstall can still remove it or its registration ('pv'). Runs only
-  # on Windows 11 when search is kept (31-search writes KeepSearch=1). If the
-  # runtime or its registration is missing, install the Microsoft standalone
-  # runtime, then delete the updater it brings. Edge itself stays removed.
-  - !powerShell:
-    command: |
-      $atom = 'HKLM:\SOFTWARE\Project Atom'
-      $keep = (Get-ItemProperty -Path $atom -ErrorAction SilentlyContinue).KeepSearch -eq 1
-      if ([Environment]::OSVersion.Version.Build -lt 22000 -or -not $keep) { return }
-      $root = "${env:ProgramFiles(x86)}\Microsoft\EdgeWebView\Application"
-      $client = 'HKLM:\SOFTWARE\WOW6432Node\Microsoft\EdgeUpdate\Clients\{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}'
-      $test = {
-          $exe = Get-ChildItem -Path $root -Filter 'msedgewebview2.exe' -Recurse -ErrorAction SilentlyContinue | Select-Object -First 1
-          $pv = (Get-ItemProperty -Path $client -ErrorAction SilentlyContinue).pv
-          [bool]($exe -and $pv)
-      }
-      if (& $test) {
-          Set-ItemProperty -Path $atom -Name 'WebView2' -Value 'kept' -Type String -Force -ErrorAction SilentlyContinue
-          return
-      }
-      # Microsoft's evergreen standalone installer (fwlink): x64 2124701, ARM64 2099616
-      $link = if ($env:PROCESSOR_ARCHITECTURE -eq 'ARM64') { '2099616' } else { '2124701' }
-      $setup = "$env:SystemRoot\Temp\AtomWebView2Setup.exe"
-      $state = 'install failed'
-      try {
-          [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
-          Invoke-WebRequest -Uri "https://go.microsoft.com/fwlink/?linkid=$link" -OutFile $setup -UseBasicParsing -TimeoutSec 300 -ErrorAction Stop
-          $p = Start-Process -FilePath $setup -ArgumentList '/silent','/install' -WindowStyle Hidden -PassThru
-          if ($p -and -not $p.WaitForExit(600000)) { $p.Kill() }
-          if (& $test) { $state = 'reinstalled' }
-      } catch { $state = 'download failed' }
-      Remove-Item -Path $setup -Force -ErrorAction SilentlyContinue
-      # Remove the updater the installer brought back; WebView2 runs without it
-      Get-Process -Name 'MicrosoftEdgeUpdate*' -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
-      foreach ($s in 'edgeupdate', 'edgeupdatem', 'MicrosoftEdgeElevationService') {
-          & sc.exe stop $s 2>$null | Out-Null
-          & sc.exe delete $s 2>$null | Out-Null
-      }
-      Get-ScheduledTask -ErrorAction SilentlyContinue | Where-Object { $_.TaskName -like '*EdgeUpdate*' } | Unregister-ScheduledTask -Confirm:$false -ErrorAction SilentlyContinue
-      foreach ($d in "${env:ProgramFiles(x86)}\Microsoft\EdgeUpdate", "$env:ProgramFiles\Microsoft\EdgeUpdate") {
-          if (Test-Path $d) { Remove-Item $d -Recurse -Force -ErrorAction SilentlyContinue }
-      }
-      Set-ItemProperty -Path $atom -Name 'WebView2' -Value $state -Type String -Force -ErrorAction SilentlyContinue
-    errorAction: Ignore
-
-  # EDGE UPDATE SCHEDULED TASKS
-  - !scheduledTask: {path: '\Microsoft\EdgeUpdate\MicrosoftEdgeUpdateTaskMachineCore', operation: delete, errorAction: Ignore}
-  - !scheduledTask: {path: '\Microsoft\EdgeUpdate\MicrosoftEdgeUpdateTaskMachineUA', operation: delete, errorAction: Ignore}
-  - !powerShell:
-    command: 'Get-ScheduledTask | Where-Object { $_.TaskPath -match ''EdgeUpdate'' } | Unregister-ScheduledTask -Confirm:$false -ErrorAction SilentlyContinue'
-    errorAction: Ignore
+  # EDGE UPDATE - services, tasks and files. Lite and Standard keep the program for the
+  # security updates of WebView2; the policies below stop it from installing Edge.
+  - !run: {exeDir: true, exe: 'PowerShell.exe', args: '-NoProfile -ExecutionPolicy Bypass -File Remove-Edge.ps1 -Step Updater', wait: true, errorAction: Ignore}
 
   # REMOVE EDGE REGISTRY
   - !registryKey: {path: 'HKLM\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\Microsoft Edge', operation: delete, errorAction: Ignore}
-  - !registryKey: {path: 'HKLM\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\Microsoft Edge Update', operation: delete, errorAction: Ignore}
   - !registryKey: {path: 'HKLM\SOFTWARE\Microsoft\Edge', operation: delete, errorAction: Ignore}
   - !registryKey: {path: 'HKLM\SOFTWARE\WOW6432Node\Microsoft\Edge', operation: delete, errorAction: Ignore}
   - !registryKey: {path: 'HKCR\MSEdgePDF', operation: delete, errorAction: Ignore}
@@ -169,31 +58,17 @@ actions:
   # Prevent Edge reinstall
   - !registryValue: {path: 'HKLM\Software\Policies\Microsoft\EdgeUpdate', value: 'InstallDefault', data: '0', type: REG_DWORD, errorAction: Ignore}
   - !registryValue: {path: 'HKLM\Software\Policies\Microsoft\EdgeUpdate', value: 'UpdateDefault', data: '0', type: REG_DWORD, errorAction: Ignore}
+  # WebView2 may still be installed and updated
+  - !registryValue: {path: 'HKLM\SOFTWARE\Policies\Microsoft\EdgeUpdate', value: 'Install{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}', type: REG_DWORD, data: '1', errorAction: Ignore}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Policies\Microsoft\EdgeUpdate', value: 'Update{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}', type: REG_DWORD, data: '1', errorAction: Ignore}
   - !registryValue: {path: 'HKLM\Software\Policies\Microsoft\EdgeUpdate', value: 'CreateDesktopShortcutDefault', data: '0', type: REG_DWORD, errorAction: Ignore}
   - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\EdgeUpdate', value: 'DoNotUpdateToEdgeWithChromium', data: '1', type: REG_DWORD, errorAction: Ignore}
-
-  # Strip NoRemove/NoModify from Edge Uninstall key (allows removal)
-  - !registryValue: {path: 'HKLM\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\Microsoft Edge', value: 'NoRemove', operation: delete, errorAction: Ignore}
-  - !registryValue: {path: 'HKLM\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\Microsoft Edge', value: 'NoModify', operation: delete, errorAction: Ignore}
-  - !registryValue: {path: 'HKLM\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\Microsoft Edge', value: 'NoRepair', operation: delete, errorAction: Ignore}
-
-  # Allow uninstall via EdgeUpdateDev policy
-  - !registryValue: {path: 'HKLM\SOFTWARE\Policies\Microsoft\EdgeUpdateDev', value: 'AllowUninstall', data: '1', type: REG_DWORD, errorAction: Ignore}
 
   # Block Edge via App execution aliases
   - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\Advanced\AppExecutionAlias\msedge', value: 'AppExecutionAlias', data: '', operation: delete, errorAction: Ignore}
   - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\Advanced\AppExecutionAlias\msedgebeta', value: 'AppExecutionAlias', data: '', operation: delete, errorAction: Ignore}
   - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\Advanced\AppExecutionAlias\msedgecanary', value: 'AppExecutionAlias', data: '', operation: delete, errorAction: Ignore}
   - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\Advanced\AppExecutionAlias\msedgewebview', value: 'AppExecutionAlias', data: '', operation: delete, errorAction: Ignore}
-
-  # REMOVE EDGE SCHEDULED TASKS
-  - !cmd:
-    command: 'schtasks /Delete /TN "\Microsoft\EdgeUpdate\*" /F 2>nul'
-    errorAction: Ignore
-  - !powerShell:
-    command: 'Get-ScheduledTask | Where-Object { $_.TaskName -like ''*MicrosoftEdge*'' -or $_.TaskName -like ''*EdgeUpdate*'' -or $_.TaskPath -like ''*MicrosoftEdge*'' } | ForEach-Object { Unregister-ScheduledTask -TaskName $_.TaskName -Confirm:$false -ErrorAction SilentlyContinue }'
-    runas: currentUserElevated
-    errorAction: Ignore
 
   # BLOCK EDGE PROTOCOL HANDLERS
   - !registryKey: {path: 'HKLM\SOFTWARE\Classes\microsoft-edge', operation: delete, errorAction: Ignore}
@@ -206,82 +81,15 @@ actions:
   - !registryKey: {path: 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Appx\AppxAllUserStore\Deprovisioned\Microsoft.MicrosoftEdge.Beta_8wekyb3d8bbwe', operation: add, errorAction: Ignore}
   - !registryKey: {path: 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Appx\AppxAllUserStore\Deprovisioned\Microsoft.MicrosoftEdge.Canary_8wekyb3d8bbwe', operation: add, errorAction: Ignore}
   - !registryKey: {path: 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Appx\AppxAllUserStore\Deprovisioned\Microsoft.MicrosoftEdge.Dev_8wekyb3d8bbwe', operation: add, errorAction: Ignore}
-  - !registryKey: {path: 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Appx\AppxAllUserStore\Deprovisioned\Microsoft.MicrosoftEdgeDevToolsClient_8wekyb3d8bbwe', operation: add, errorAction: Ignore}
 
-  # Fake Edge executable in SystemApps to block re-registration
-  - !powerShell:
-    command: >-
-      $fakePath = "$env:SystemRoot\SystemApps\Microsoft.MicrosoftEdge_8wekyb3d8bbwe\MicrosoftEdge.exe";
-      $null = New-Item -Path (Split-Path $fakePath -Parent) -ItemType Directory -Force -ErrorAction SilentlyContinue;
-      Set-Content -Path $fakePath -Value "" -Encoding ASCII -ErrorAction SilentlyContinue;
-      attrib +R +S +H $fakePath;
-    errorAction: Ignore
+  # An empty program in SystemApps, so the old Edge app is not registered again
+  - !run: {exeDir: true, exe: 'PowerShell.exe', args: '-NoProfile -ExecutionPolicy Bypass -File Remove-Edge.ps1 -Step Placeholder', wait: true, option: profile-tiny, errorAction: Ignore}
 
-  # Delete EdgeUpdate task files from disk (not just unregister)
-  - !powerShell:
-    command: >-
-      $taskFiles = @(
-        "$env:SystemRoot\System32\Tasks\MicrosoftEdgeUpdateTaskMachineCore",
-        "$env:SystemRoot\System32\Tasks\MicrosoftEdgeUpdateTaskMachineUA",
-        "$env:SystemRoot\System32\Tasks\MicrosoftEdgeUpdateBrowserReplacementTask",
-        "$env:SystemRoot\System32\Tasks\MicrosoftEdgeUpdateTaskMachineCoreSystem",
-        "$env:SystemRoot\System32\Tasks\Microsoft\EdgeUpdate"
-      );
-      foreach ($tf in $taskFiles) {
-        if (Test-Path $tf) {
-          try { takeown.exe /F $tf /A 2>&1 | Out-Null } catch {}
-          try { icacls.exe $tf /grant Administrators:F 2>&1 | Out-Null } catch {}
-          try { Remove-Item $tf -Recurse -Force -ErrorAction SilentlyContinue } catch {}
-        }
-      }
-    errorAction: Ignore
+  # Tiny: Windows may not write to the program folder of Edge. Lite and Standard: the folder
+  # must be gone, because an empty one makes updates of Windows fail with 0x800f0922
+  - !run: {exeDir: true, exe: 'PowerShell.exe', args: '-NoProfile -ExecutionPolicy Bypass -File Remove-Edge.ps1 -Step Block', wait: true, errorAction: Ignore}
 
-  # NTFS deny permissions on Edge directories — blocks re-creation
-  # EdgeCore is left open on Windows 11 when search is kept: a reinstalled
-  # WebView2 keeps hardlinks there, and a deny with /T would reach them.
-  - !powerShell:
-    command: >-
-      $keepWv = ([Environment]::OSVersion.Version.Build -ge 22000) -and ((Get-ItemProperty -Path 'HKLM:\SOFTWARE\Project Atom' -ErrorAction SilentlyContinue).KeepSearch -eq 1);
-      $edgeDirs = @(
-        "${env:ProgramFiles(x86)}\Microsoft\Edge",
-        "${env:ProgramFiles(x86)}\Microsoft\EdgeUpdate",
-        "${env:ProgramFiles(x86)}\Microsoft\EdgeCore",
-        "$env:ProgramFiles\Microsoft\Edge",
-        "$env:ProgramFiles\Microsoft\EdgeUpdate",
-        "$env:ProgramFiles\Microsoft\EdgeCore"
-      );
-      if ($keepWv) { $edgeDirs = $edgeDirs | Where-Object { $_ -notlike '*\EdgeCore' } };
-      foreach ($d in $edgeDirs) {
-        if (-not (Test-Path $d)) { $null = New-Item -Path $d -ItemType Directory -Force -ErrorAction SilentlyContinue }
-        if (Test-Path $d) {
-          try { icacls.exe $d /deny "SYSTEM:(OI)(CI)(F)" /T /C 2>&1 | Out-Null } catch {}
-        }
-      }
-    errorAction: Ignore
-
-  # Block Edge telemetry/update servers in hosts file
-  - !powerShell:
-    command: >-
-      $hostsPath = "$env:SystemRoot\System32\drivers\etc\hosts";
-      $entries = @(
-        "0.0.0.0 edge.microsoft.com",
-        "0.0.0.0 msedge.api.cdp.microsoft.com",
-        "0.0.0.0 msedge.api.microsoft.com",
-        "0.0.0.0 edge.copilot.microsoft.com",
-        "0.0.0.0 dl.delivery.mp.microsoft.com",
-        "0.0.0.0 dl.delivery.mp.microsoft.com.footprintdns.com",
-        "0.0.0.0 msedge.f.dl.delivery.mp.microsoft.com",
-        "0.0.0.0 config.edge.skype.com",
-        "0.0.0.0 edge.microsoft.com.edgesuite.net",
-        "0.0.0.0 browser.events.data.microsoft.com",
-        "0.0.0.0 settings-win.data.microsoft.com"
-      );
-      $content = Get-Content $hostsPath -Raw -ErrorAction SilentlyContinue;
-      $changed = $false;
-      foreach ($e in $entries) {
-        if ($content -notmatch [regex]::Escape($e)) {
-          Add-Content $hostsPath "`n$e" -ErrorAction SilentlyContinue;
-          $changed = $true;
-        }
-      }
-    errorAction: Ignore
+  # Tiny: servers of the browser in the hosts file. Lite and Standard take that block out,
+  # because WebView2 uses them too. Windows Update and Store servers are not
+  # among them: those belong to Tiny, see 18-updates
+  - !run: {exeDir: true, exe: 'PowerShell.exe', args: '-NoProfile -ExecutionPolicy Bypass -File Remove-Edge.ps1 -Step Servers', wait: true, errorAction: Ignore}

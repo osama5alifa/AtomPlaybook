@@ -1,24 +1,19 @@
 ---
 title: CompactOS and LZX
-description: CompactOS on Lite and Tiny, forced LZX pass on Tiny
+description: CompactOS on Lite and Tiny, LZX on Tiny
 privilege: TrustedInstaller
 actions:
 
-  - !status: {status: 'AtomOS: enabling CompactOS...'}
+  - !status: {status: 'AtomOS: enabling CompactOS (5 to 20 minutes)...'}
 
-  - !cmd: {command: 'compact.exe /CompactOS:always', errorAction: Ignore, weight: 40}
+  - !cmd: {command: 'compact.exe /CompactOS:always', wait: true, errorAction: Ignore, weight: 40}
 
   - !status: {status: 'AtomOS: CompactOS enabled.'}
 
   # ===============================================================
-  # TINY ONLY - forced LZX pass over the system volume.
-  # Honest note: modern Windows ships most system files already
-  # compressed, so this is slow and reclaims less than the cleanup
-  # pass. It runs anyway because Tiny is the "everything on" tier.
+  # TINY ONLY - LZX instead of the CompactOS format. Slow: 30 to 90 minutes.
+  # Files that are read before Windows is up keep the CompactOS format.
   # ===============================================================
-  - !status: {status: 'AtomOS Tiny: LZX pass over Windows, Program Files and ProgramData (30-60 min)...', option: profile-tiny}
-  - !cmd: {command: 'compact.exe /C /S:"%SystemRoot%" /A /I /Q /EXE:LZX', errorAction: Ignore, weight: 150, option: profile-tiny}
-  - !cmd: {command: 'compact.exe /C /S:"%ProgramFiles%" /A /I /Q /EXE:LZX', errorAction: Ignore, weight: 80, option: profile-tiny}
-  - !cmd: {command: 'compact.exe /C /S:"%ProgramFiles(x86)%" /A /I /Q /EXE:LZX', errorAction: Ignore, weight: 80, option: profile-tiny}
-  - !cmd: {command: 'compact.exe /C /S:"%ProgramData%" /A /I /Q /EXE:LZX', errorAction: Ignore, weight: 40, option: profile-tiny}
+  - !status: {status: 'AtomOS Tiny: LZX pass over Windows, Program Files and ProgramData (30 to 90 minutes)...', option: profile-tiny}
+  - !run: {exeDir: true, exe: 'PowerShell.exe', args: '-NoProfile -ExecutionPolicy Bypass -File Compress-System.ps1', wait: true, weight: 350, option: profile-tiny, errorAction: Ignore}
   - !status: {status: 'AtomOS Tiny: LZX compression complete.', option: profile-tiny}

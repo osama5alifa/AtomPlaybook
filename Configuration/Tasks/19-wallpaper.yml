@@ -4,26 +4,11 @@ description: Apply the AtomOS wallpaper and disable Spotlight
 privilege: TrustedInstaller
 actions:
 
-  - !status: {status: 'Applying wallpaper (Privacy+ method)...'}
+  - !status: {status: 'Applying wallpaper...'}
 
-  # RESET AERO.THEME PERMISSIONS
-  - !cmd: {command: 'icacls "%WINDIR%\Resources\Themes\aero.theme" /reset /t', errorAction: Ignore}
+  # WALLPAPER, LOCK SCREEN AND THEME
+  - !run: {exeDir: true, exe: 'PowerShell.exe', args: '-NoProfile -ExecutionPolicy Bypass -File WALLPAPER-APPLY.ps1', wait: true, errorAction: Ignore}
 
-  # APPLY WALLPAPER + START MENU CLEANUP (single script)
-  - !run:
-    exeDir: true
-    exe: 'PowerShell.exe'
-    args: '-NoProfile -ExecutionPolicy Bypass -File WALLPAPER-APPLY.ps1'
-    wait: true
-    runas: currentUserElevated
-    errorAction: Ignore
-
-  # DISABLE SPOTLIGHT (registry, separate for reliability)
-  - !registryValue: {path: 'HKCU\SOFTWARE\Policies\Microsoft\Windows\CloudContent', value: 'DisableSpotlightCollectionOnDesktop', type: REG_DWORD, data: 1, errorAction: Ignore}
-  - !registryValue: {path: 'HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\ContentDeliveryManager', value: 'RotatingLockScreenEnabled', type: REG_DWORD, data: 0, errorAction: Ignore}
-  - !registryValue: {path: 'HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\ContentDeliveryManager', value: 'RotatingLockScreenOverlayEnabled', type: REG_DWORD, data: 0, errorAction: Ignore}
-  - !registryValue: {path: 'HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\ContentDeliveryManager', value: 'SubscribedContent-338387Enabled', type: REG_DWORD, data: 0, errorAction: Ignore}
-  - !registryValue: {path: 'HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\ContentDeliveryManager', value: 'SubscribedContent-353694Enabled', type: REG_DWORD, data: 0, errorAction: Ignore}
-  - !registryValue: {path: 'HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\ContentDeliveryManager', value: 'SubscribedContent-353696Enabled', type: REG_DWORD, data: 0, errorAction: Ignore}
-  - !registryValue: {path: 'HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\ContentDeliveryManager', value: 'SubscribedContent-310093Enabled', type: REG_DWORD, data: 0, errorAction: Ignore}
-  - !registryValue: {path: 'HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\ContentDeliveryManager', value: 'SystemPaneSuggestionsEnabled', type: REG_DWORD, data: 0, errorAction: Ignore}
+  # DISABLE SPOTLIGHT on the desktop. Standard leaves the choice to the user.
+  # 14-privacy does the lock screen
+  - !registryValue: {path: 'HKCU\SOFTWARE\Policies\Microsoft\Windows\CloudContent', value: 'DisableSpotlightCollectionOnDesktop', type: REG_DWORD, data: 1, options: [profile-tiny, profile-light], errorAction: Ignore}

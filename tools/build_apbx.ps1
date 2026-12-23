@@ -24,7 +24,7 @@ if (Test-Path -LiteralPath $output) { Remove-Item -LiteralPath $output -Force }
 
 Push-Location -LiteralPath $Root
 try {
-    & $sevenZip a -tzip -pmalte -mem=ZipCrypto -bso0 -bsp0 $output 'playbook.conf' 'Configuration' 'Executables' 'Images' 'PostInstall'
+    & $sevenZip a -tzip -pmalte -mem=ZipCrypto -bso0 -bsp0 $output 'playbook.conf' 'playbook.png' 'Configuration' 'Executables' 'Images' 'PostInstall'
     if ($LASTEXITCODE -ne 0) { Write-Host "7-Zip failed with exit code $LASTEXITCODE."; exit 1 }
     & $sevenZip t -pmalte -bso0 -bsp0 $output
     if ($LASTEXITCODE -ne 0) { Write-Host 'The archive failed its integrity test.'; exit 1 }

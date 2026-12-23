@@ -7,7 +7,7 @@ REG ADD "HKCU\Software\Microsoft\Windows\CurrentVersion\Search" /v SearchboxTask
 REG ADD "HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced" /v ShowTaskViewButton /t REG_DWORD /d 0 /f >nul 2>&1
 
 :: Disable News and Interests / Widgets on taskbar
-REG ADD "HKCU\Software\Microsoft\Windows\CurrentVersion\Feeds" /v ShellFeedsTaskbarViewMode /t REG_DWORD /d 0 /f >nul 2>&1
+REG ADD "HKCU\Software\Microsoft\Windows\CurrentVersion\Feeds" /v ShellFeedsTaskbarViewMode /t REG_DWORD /d 2 /f >nul 2>&1
 
 :: Restart Explorer to apply changes
 taskkill /f /im explorer.exe >nul 2>&1

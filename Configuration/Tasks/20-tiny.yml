@@ -12,22 +12,25 @@ actions:
   # compatibility decision: WSL2, Docker, Hyper-V and some anti-cheats
   # stop working. This is why it is Tiny-only.
   # ===============================================================
-  - !run: {exe: 'bcdedit', args: '/set {current} hypervisorlaunchtype off', errorAction: Ignore}
+  - !run: {exe: 'bcdedit', args: '/set {current} hypervisorlaunchtype off', wait: true, timeout: 60000, errorAction: Ignore}
   - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Control\Session Manager\Memory Management', value: 'FeatureSettingsOverride', type: REG_DWORD, data: '3', errorAction: Ignore}
   - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Control\Session Manager\Memory Management', value: 'FeatureSettingsOverrideMask', type: REG_DWORD, data: '3', errorAction: Ignore}
+
+  # Windows can hide the password field when a PIN is set. On PCs that keep the PIN in the
+  # protected area above, it may stop working, so the password stays available
+  - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\PasswordLess\Device', value: 'DevicePasswordLessBuildVersion', type: REG_DWORD, data: '0', errorAction: Ignore}
 
   # ===============================================================
   # 2. SYSMAIN - OFF
   # Tiny keeps SysMain fully disabled, so memory compression and page
   # combining are not requested: those commands switch SysMain back on.
-  # 70-final disables it once more at the end.
   # ===============================================================
   - !service: {name: 'SysMain', operation: change, startup: 4, errorAction: Ignore}
 
   # ===============================================================
   # 3. HIBERNATION
   # ===============================================================
-  - !run: {exe: 'powercfg', args: '/h off', errorAction: Ignore}
+  - !run: {exe: 'powercfg', args: '/h off', wait: true, timeout: 60000, errorAction: Ignore}
   - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Control\Power', value: 'HibernateEnabledDefault', type: REG_DWORD, data: '0', errorAction: Ignore}
 
   # ===============================================================
@@ -37,77 +40,28 @@ actions:
   # can cause out-of-memory crashes - revert with
   # PostInstall\0 Start\10 Enable Paging File - USE IF YOU ARE FACING WEIRD CRASHES.bat
   # ===============================================================
-  - !powerShell:
-    command: |
-      $mm = 'HKLM:\SYSTEM\CurrentControlSet\Control\Session Manager\Memory Management'
-      Set-ItemProperty -Path $mm -Name 'AutomaticManagedPagefile' -Value 0 -Type DWord -Force -ErrorAction SilentlyContinue
-      Set-ItemProperty -Path $mm -Name 'PagingFiles' -Value ([string[]]@()) -Force -ErrorAction SilentlyContinue
-      Set-ItemProperty -Path 'HKLM:\SYSTEM\CurrentControlSet\Control\CrashControl' -Name 'CrashDumpEnabled' -Value 0 -Type DWord -Force -ErrorAction SilentlyContinue
-    errorAction: Ignore
+  - !run: {exeDir: true, exe: 'PowerShell.exe', args: '-NoProfile -ExecutionPolicy Bypass -File Set-TinyStorage.ps1 -Step Pagefile', wait: true, errorAction: Ignore}
 
   # ===============================================================
   # 5. RECOVERY SURFACE
-  # WinRE is disabled first (reagentc), so Windows stops referencing an
-  # image we are about to delete. ~500 MB back. System Restore goes too.
+  # WinRE is switched off first. Its image is deleted only when that worked,
+  # so Windows never points to a file that is gone. System Restore goes too.
   # ===============================================================
-  - !run: {exe: 'reagentc.exe', args: '/disable', errorAction: Ignore}
-  - !powerShell:
-    command: |
-      $paths = @(
-        "$env:SystemRoot\System32\Recovery\Winre.wim",
-        "$env:SystemDrive\Recovery",
-        "$env:SystemDrive\`$WinREAgent"
-      )
-      foreach ($p in $paths) {
-        if (Test-Path $p) { Remove-Item $p -Recurse -Force -ErrorAction SilentlyContinue }
-      }
-    errorAction: Ignore
-
-  - !run: {exe: 'bcdedit', args: '/set {current} recoveryenabled no', errorAction: Ignore}
+  - !run: {exeDir: true, exe: 'PowerShell.exe', args: '-NoProfile -ExecutionPolicy Bypass -File Set-TinyStorage.ps1 -Step Recovery', wait: true, errorAction: Ignore}
+  - !run: {exe: 'bcdedit', args: '/set {current} recoveryenabled no', wait: true, timeout: 60000, errorAction: Ignore}
   - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\SystemRestore', value: 'DisableSR', type: REG_DWORD, data: '1', errorAction: Ignore}
   - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\SystemRestore', value: 'RPSessionInterval', type: REG_DWORD, data: '0', errorAction: Ignore}
   - !registryValue: {path: 'HKLM\SOFTWARE\Policies\Microsoft\Windows NT\SystemRestore', value: 'DisableConfig', type: REG_DWORD, data: '1', errorAction: Ignore}
-
-  # ===============================================================
-  # OLD WINDOWS PARTS - WordPad, IE mode, PowerShell ISE
-  # Removed before the component cleanup so their space is reclaimed.
-  # A capability that is absent on a build is simply skipped.
-  # ===============================================================
-  - !powerShell:
-    command: |
-      Get-WindowsCapability -Online -ErrorAction SilentlyContinue |
-          Where-Object { $_.State -eq 'Installed' -and $_.Name -match '^(Microsoft\.Windows\.WordPad|Browser\.InternetExplorer|Microsoft\.Windows\.PowerShell\.ISE)~' } |
-          ForEach-Object { Remove-WindowsCapability -Online -Name $_.Name -ErrorAction SilentlyContinue | Out-Null }
-    errorAction: Ignore
-
-  # ===============================================================
-  # 6. COMPONENT STORE - safe cleanup before compression
-  # StartComponentCleanup only. No /ResetBase: that would make every
-  # installed update permanent and uninstallable.
-  # ===============================================================
-  - !run: {exe: 'DISM.exe', args: '/Online /Cleanup-Image /StartComponentCleanup /NoRestart', wait: true, errorAction: Ignore}
 
   # ===============================================================
   # 6. BACKGROUND DELIVERY AND MAINTENANCE
   # ===============================================================
   - !registryValue: {path: 'HKLM\SOFTWARE\Policies\Microsoft\Windows\DeliveryOptimization', value: 'DODownloadMode', type: REG_DWORD, data: '0', errorAction: Ignore}
   - !service: {name: 'DoSvc', operation: change, startup: 4, errorAction: Ignore}
-  - !service: {name: 'WaaSMedicSvc', operation: change, startup: 4, errorAction: Ignore}
   - !registryValue: {path: 'HKLM\SOFTWARE\Policies\Microsoft\Windows\StorageSense', value: 'AllowStorageSenseGlobal', type: REG_DWORD, data: '0', errorAction: Ignore}
-  - !registryValue: {path: 'HKLM\SOFTWARE\Policies\Microsoft\Windows\Maintenance', value: 'NoAutomaticMaintenance', type: REG_DWORD, data: '1', errorAction: Ignore}
 
   # ===============================================================
-  # 7. INPUT PATH
-  # A shorter class-driver queue delivers input sooner at the cost of
-  # burst tolerance. 21 is the smallest value that survives keyboard
-  # rollover; the keyboard thread runs at realtime priority.
-  # ===============================================================
-  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Services\mouclass\Parameters', value: 'MouseDataQueueSize', type: REG_DWORD, data: '21', errorAction: Ignore}
-  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Services\kbdclass\Parameters', value: 'KeyboardDataQueueSize', type: REG_DWORD, data: '21', errorAction: Ignore}
-  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Services\kbdclass\Parameters', value: 'ThreadPriority', type: REG_DWORD, data: '31', errorAction: Ignore}
-
-  # ===============================================================
-  # 8. FULLSCREEN OPTIMISATIONS
+  # 7. FULLSCREEN OPTIMISATIONS
   # Tiny forces the legacy exclusive-fullscreen path. Lite leaves the
   # compositor decision to the game, because FSO off breaks alt-tab and
   # some borderless-window titles.
@@ -119,17 +73,13 @@ actions:
   - !registryValue: {path: 'HKCU\System\GameConfigStore', value: 'GameDVR_EFSEFeatureFlags', type: REG_DWORD, data: '0', errorAction: Ignore}
 
   # ===============================================================
-  # 9. SCHEDULED TASK SURFACE
+  # 8. SCHEDULED TASK SURFACE
   # ===============================================================
-  - !scheduledTask: {path: '\Microsoft\Windows\Defrag\ScheduledDefrag', operation: delete, errorAction: Ignore}
-  - !scheduledTask: {path: '\Microsoft\Windows\DiskFootprint\Diagnostics', operation: delete, errorAction: Ignore}
-  - !scheduledTask: {path: '\Microsoft\Windows\Autochk\Proxy', operation: delete, errorAction: Ignore}
-  - !scheduledTask: {path: '\Microsoft\Windows\Sysmain\HybridDriveCachePrepopulate', operation: delete, errorAction: Ignore}
-  - !scheduledTask: {path: '\Microsoft\Windows\Sysmain\ResPriStaticDbSync', operation: delete, errorAction: Ignore}
-  - !scheduledTask: {path: '\Microsoft\Windows\Sysmain\WsSwapAssessmentTask', operation: delete, errorAction: Ignore}
-  - !scheduledTask: {path: '\Microsoft\Windows\Windows Error Reporting\QueueReporting', operation: delete, errorAction: Ignore}
-  - !scheduledTask: {path: '\Microsoft\Windows\Application Experience\PcaPatchDbTask', operation: delete, errorAction: Ignore}
-  - !scheduledTask: {path: '\Microsoft\Windows\Application Experience\StartupAppTask', operation: delete, errorAction: Ignore}
+  - !scheduledTask: {path: '\Microsoft\Windows\Defrag\ScheduledDefrag', operation: disable, errorAction: Ignore}
+  - !scheduledTask: {path: '\Microsoft\Windows\DiskFootprint\Diagnostics', operation: disable, errorAction: Ignore}
+  - !scheduledTask: {path: '\Microsoft\Windows\Sysmain\HybridDriveCachePrepopulate', operation: disable, errorAction: Ignore}
+  - !scheduledTask: {path: '\Microsoft\Windows\Sysmain\ResPriStaticDbSync', operation: disable, errorAction: Ignore}
+  - !scheduledTask: {path: '\Microsoft\Windows\Sysmain\WsSwapAssessmentTask', operation: disable, errorAction: Ignore}
 
   # Pieces of the Windows shell package: only when Search is unticked
   - !appx: {name: '*Microsoft.Windows.AugLoop.CBS*', type: family, errorAction: Ignore, option: '!keep-search'}

@@ -87,5 +87,13 @@ reg delete "HKLM\SYSTEM\CurrentControlSet\Control\GraphicsDrivers" /v "RMDisable
 reg delete "HKLM\SYSTEM\CurrentControlSet\Control\GraphicsDrivers" /v "RmDisableRegistryCaching" /f >nul 2>&1
 reg add "HKLM\SYSTEM\CurrentControlSet\Services\GpuEnergyDrv" /v "Start" /t REG_DWORD /d 2 /f >nul 2>&1
 fsutil behavior set memoryusage 1 >nul 2>&1
+:: Left behind by an older version of the preset
+reg delete "HKLM\SYSTEM\CurrentControlSet\Services\GpuEnergyDr" /f >nul 2>&1
+for /f %%t in ('reg query "HKLM\SYSTEM\CurrentControlSet\Control\Class\{4d36e968-e325-11ce-bfc1-08002be10318}" /t REG_SZ /s /e /f "Intel" ^| findstr "HKEY"') do (
+  for %%v in (Disable_OverlayDSQualityEnhancement IncreaseFixedSegment AdaptiveVsyncEnable DisablePFonDP EnableCompensationForDVI NoFastLinkTrainingForeDP ACPowerPolicyVersion DCPowerPolicyVersion) do reg delete "%%t" /v "%%v" /f >nul 2>&1
+)
+for /f "delims=" %%n in ('powershell -NoProfile -Command "@((Get-CimInstance Win32_VideoController).PNPDeviceID) -like 'PCI*'"') do (
+  reg delete "HKLM\SYSTEM\CurrentControlSet\Enum\%%n\Device Parameters\Interrupt Management\Affinity Policy" /v "DevicePriority" /f >nul 2>&1
+)
 echo Done. Restart the PC.
 pause

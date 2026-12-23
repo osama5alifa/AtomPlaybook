@@ -1,6 +1,6 @@
 ﻿---
 title: Defender
-description: Remove the Windows Defender stack - user-mode services always, kernel driver payloads only on AtomOS Tiny
+description: Remove the Windows Defender stack - services, driver entries, tasks and the Security app; on Tiny the program folders too
 privilege: TrustedInstaller
 actions:
 
@@ -20,14 +20,15 @@ actions:
   - !service: {name: 'WdNisSvc', operation: delete, deleteUsingRegistry: true, errorAction: Ignore}
   - !service: {name: 'SecurityHealthService', operation: delete, deleteUsingRegistry: true, errorAction: Ignore}
   - !service: {name: 'SgrmBroker', operation: delete, deleteUsingRegistry: true, errorAction: Ignore}
-  - !service: {name: 'SgrmAgent', operation: delete, deleteUsingRegistry: true, errorAction: Ignore}
-  - !service: {name: 'MsSecCore', operation: delete, deleteUsingRegistry: true, errorAction: Ignore}
-  - !service: {name: 'webthreatdefusersvc', operation: delete, deleteUsingRegistry: true, errorAction: Ignore}
+  # Exists once per user, so AME cannot delete it
+  - !service: {name: 'webthreatdefusersvc', operation: change, startup: 4, errorAction: Ignore}
   - !service: {name: 'webthreatdefsvc', operation: delete, deleteUsingRegistry: true, errorAction: Ignore}
   - !service: {name: 'MDCoreSvc', operation: delete, deleteUsingRegistry: true, errorAction: Ignore}
-  # Driver service keys - removes the load path without touching WRP files by default
+  # Driver entries. Without them the drivers do not load, so WdFilter.sys and WdBoot.sys
+  # can stay on the disk: deleting boot drivers is not worth 1 MB.
   - !service: {name: 'WdFilter', operation: delete, device: true, deleteUsingRegistry: true, errorAction: Ignore}
   - !service: {name: 'WdBoot', operation: delete, device: true, deleteUsingRegistry: true, errorAction: Ignore}
+  - !service: {name: 'WdNisDrv', operation: delete, device: true, deleteUsingRegistry: true, errorAction: Ignore}
 
   # DELETE DEFENDER SCHEDULED TASKS
   - !scheduledTask: {path: '\Microsoft\Windows\Windows Defender\Windows Defender Cache Maintenance', operation: delete, errorAction: Ignore}
@@ -39,8 +40,6 @@ actions:
   - !registryValue: {path: 'HKLM\SOFTWARE\Policies\Microsoft\Windows Defender', value: 'DisableAntiSpyware', type: REG_DWORD, data: '1', errorAction: Ignore}
   - !registryValue: {path: 'HKLM\SOFTWARE\Policies\Microsoft\Windows Defender\Real-Time Protection', value: 'DisableBehaviorMonitoring', type: REG_DWORD, data: '1', errorAction: Ignore}
   - !registryValue: {path: 'HKLM\SOFTWARE\Policies\Microsoft\Windows Defender\Real-Time Protection', value: 'DisableScanOnRealtimeEnable', type: REG_DWORD, data: '1', errorAction: Ignore}
-  - !registryValue: {path: 'HKLM\SOFTWARE\Policies\Microsoft\Microsoft Antimalware\Real-Time Protection', value: 'DisableOnAccessProtection', type: REG_DWORD, data: '1', errorAction: Ignore}
-  - !registryValue: {path: 'HKLM\SOFTWARE\Policies\Microsoft\Microsoft Antimalware\Real-Time Protection', value: 'DisableScanOnRealtimeEnable', type: REG_DWORD, data: '1', errorAction: Ignore}
   - !registryValue: {path: 'HKLM\SOFTWARE\Policies\Microsoft\Windows Defender', value: 'PUAProtection', type: REG_DWORD, data: '0', errorAction: Ignore}
 
   # DISABLE SMARTSCREEN
@@ -64,11 +63,14 @@ actions:
   - !registryKey: {path: 'HKLM\SOFTWARE\Classes\Drive\ShellEx\ContextMenuHandlers\EPP', operation: delete, errorAction: Ignore}
   - !registryKey: {path: 'HKLM\SOFTWARE\Classes\Directory\ShellEx\ContextMenuHandlers\EPP', operation: delete, errorAction: Ignore}
 
+  # No icon for a Security app that is gone
+  - !registryValue: {path: 'HKLM\SOFTWARE\Policies\Microsoft\Windows Defender Security Center\Systray', value: 'HideSystray', type: REG_DWORD, data: '1', errorAction: Ignore}
+
   # REMOVE DEFENDER RUN ENTRIES
   - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Run', value: 'SecurityHealth', operation: delete, errorAction: Ignore}
 
   # DISABLE WTDS (Windows Threat Defense Service)
-  - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\WTDS\Components', value: 'ServiceEnabled', type: REG_DWORD, data: '0', errorAction: Ignore}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Policies\Microsoft\Windows\WTDS\Components', value: 'ServiceEnabled', type: REG_DWORD, data: '0', errorAction: Ignore}
 
   # DISABLE DEFENDER SPYNET
   - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\Windows Defender\Spynet', value: 'SubmitSamplesConsent', type: REG_DWORD, data: '0', errorAction: Ignore}
@@ -78,64 +80,20 @@ actions:
   - !appx: {name: '*SecHealthUI*', type: family, errorAction: Ignore}
   - !appx: {name: 'Microsoft.Windows.Apprep.ChxApp*', type: family, errorAction: Ignore}
 
-  # DISABLE WINDOWS DEFENDER FEATURE VIA DISM
-  - !run: {exe: 'DISM.exe', args: '/Online /Disable-Feature /FeatureName:"Windows-Defender-Default-Definitions" /NoRestart', errorAction: Ignore}
+  # DISABLE WINDOWS DEFENDER FEATURE VIA DISM. Tiny and Lite do it after the component
+  # cleanup, because it can wait for a restart and block that
+  - !run: {exeDir: true, exe: 'PowerShell.exe', args: '-NoProfile -ExecutionPolicy Bypass -File Clean-Servicing.ps1 -Step Defender', wait: true, option: profile-standard, errorAction: Ignore}
 
-  # DELETE DEFENDER FILES - user-mode only
-  - !powerShell:
-    command: >-
-      $paths = @(
-        "$env:SystemRoot\System32\SecurityHealthSystray.exe",
-        "$env:SystemRoot\System32\SecurityHealthService.exe",
-        "$env:SystemRoot\System32\SecurityHealthAgent.dll",
-        "$env:SystemRoot\System32\SecurityHealthHost.exe",
-        "$env:SystemRoot\System32\SecurityHealthCore.dll",
-        "$env:SystemRoot\System32\SecurityHealthProxyStub.dll",
-        "$env:SystemRoot\System32\SecurityHealthUdk.dll",
-        "$env:SystemRoot\System32\drivers\WdNisDrv.sys"
-      );
-      foreach ($p in $paths) { if (Test-Path $p) { Remove-Item $p -Force -ErrorAction SilentlyContinue } }
-    errorAction: Ignore
+  # DELETE DEFENDER FILES
+  - !run: {exeDir: true, exe: 'PowerShell.exe', args: '-NoProfile -ExecutionPolicy Bypass -File Remove-DefenderFiles.ps1 -Step Files', wait: true, errorAction: Ignore}
 
   # BLOCK SECHEALTH UI REINSTALL (Deprovisioned)
   - !registryKey: {path: 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Appx\AppxAllUserStore\Deprovisioned\Microsoft.Windows.SecHealthUI_cw5n1h2txyewy', operation: add, errorAction: Ignore}
 
   # ===============================================================
-  # AtomOS TINY ONLY - complete driver removal (WdFilter / WdBoot)
+  # AtomOS TINY ONLY - program folders and exploit protection
   # ===============================================================
-  - !status: {status: 'AtomOS Tiny: deleting Defender driver payloads...', option: profile-tiny}
-
-  - !run: {exe: 'bcdedit', args: '/set {current} disableelamdrivers yes', errorAction: Ignore, option: profile-tiny}
-
-  - !powerShell:
-    command: >-
-      $files = @(
-        "$env:SystemRoot\System32\drivers\WdFilter.sys",
-        "$env:SystemRoot\System32\drivers\WdBoot.sys",
-        "$env:SystemRoot\System32\drivers\WdNisDrv.sys",
-        "$env:SystemRoot\System32\drivers\WdBootStub.sys",
-        "$env:SystemRoot\System32\drivers\WdmCompanionFilter.sys"
-      );
-      foreach ($f in $files) {
-        if (Test-Path $f) {
-          try { takeown.exe /F $f /A 2>&1 | Out-Null } catch {}
-          try { icacls.exe $f /grant *S-1-5-32-544:F 2>&1 | Out-Null } catch {}
-          try { Remove-Item $f -Force -ErrorAction Stop } catch {}
-        }
-      }
-    errorAction: Ignore
-    option: profile-tiny
-
-  - !powerShell:
-    command: >-
-      $dirs = @(
-        "$env:ProgramData\Microsoft\Windows Defender",
-        "$env:ProgramFiles\Windows Defender",
-        "$env:ProgramFiles\Windows Defender Advanced Threat Protection"
-      );
-      foreach ($d in $dirs) { if (Test-Path $d) { Remove-Item $d -Recurse -Force -ErrorAction SilentlyContinue } }
-    errorAction: Ignore
-    option: profile-tiny
+  - !run: {exeDir: true, exe: 'PowerShell.exe', args: '-NoProfile -ExecutionPolicy Bypass -File Remove-DefenderFiles.ps1 -Step Folders', wait: true, option: profile-tiny, errorAction: Ignore}
 
   - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Control\Session Manager\kernel', value: 'DisableExceptionChainValidation', type: REG_DWORD, data: '1', errorAction: Ignore, option: profile-tiny}
   - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Control\Session Manager\kernel', value: 'DisableControlFlowGuardXfg', type: REG_DWORD, data: '1', errorAction: Ignore, option: profile-tiny}

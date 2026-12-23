@@ -1,4 +1,4 @@
-# Upgrade helper for Lite and Standard with Defender kept: removes what an older
+﻿# Upgrade helper for Lite and Standard with Defender kept: removes what an older
 # AtomOS left behind that anti-cheat software objects to. A value is only touched
 # while it still holds exactly what the old playbook wrote. Nothing is forced on;
 # removing the value hands the decision back to Windows.
@@ -6,14 +6,15 @@
 #   -WhatIf   only list what would change. Changes nothing.
 param([switch]$WhatIf)
 
+. (Join-Path $PSScriptRoot 'Atom-Common.ps1')
+
 $ErrorActionPreference = 'Stop'
-$atomKey = 'HKLM:\SOFTWARE\Project Atom'
 $changes = 0
 
 $previous = (Get-ItemProperty -Path $atomKey -ErrorAction SilentlyContinue).PreviousInstall -eq 1
 if (-not $previous) {
     if (-not $WhatIf) {
-        Write-Output 'AtomOS: no earlier install detected, nothing to restore.'
+        Write-AtomLog 'Anti-cheat support' 'SKIPPED' 'no earlier AtomOS on this PC'
         exit 0
     }
     Write-Output 'WhatIf: no earlier install detected, a real run would stop here. Checking anyway.'
@@ -36,7 +37,7 @@ function Invoke-Change([string]$description, [scriptblock]$action) {
         Write-Output "AtomOS: $description"
         $script:changes++
     } catch {
-        Write-Output "AtomOS: FAILED to $description - $($_.Exception.Message)"
+        Write-AtomLog 'Anti-cheat support' 'FAILED' "$description - $($_.Exception.Message)"
     }
 }
 
@@ -70,7 +71,7 @@ Remove-OldValue "$control\Session Manager\kernel" 'DisableControlFlowGuardXfg' 1
 
 # Boot settings written by old Tiny
 $boot = (& bcdedit.exe /enum '{current}' 2>$null) -join "`n"
-if ($boot -match '(?im)^\s*hypervisorlaunchtype\s+Off\s*$') {
+if ($boot -match '(?im)^\s*hypervisorlaunchtype\s+(?!Auto)\S') {
     Invoke-Change 'set hypervisorlaunchtype to auto' {
         & bcdedit.exe /set '{current}' hypervisorlaunchtype auto | Out-Null
         if ($LASTEXITCODE -ne 0) { throw "bcdedit exit code $LASTEXITCODE" }
@@ -103,7 +104,7 @@ if ((Get-Value $autoUpdate 'NoAutoUpdate') -eq 1) {
 if ($WhatIf) {
     Write-Output "WhatIf: $changes change(s) would be made. Nothing was changed."
 } else {
-    Write-Output "AtomOS: $changes anti-cheat setting(s) restored."
+    Write-AtomLog 'Anti-cheat support' 'OK' "$changes setting(s) put back"
     if (Test-Path $atomKey) { Set-ItemProperty -Path $atomKey -Name 'AntiCheatRestored' -Value $changes -Type DWord -Force }
 }
 exit 0

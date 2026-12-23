@@ -1,18 +1,20 @@
-# Installs the browser picked in AME Wizard: winget first, then the vendor installer.
+﻿# Installs the browser picked in AME Wizard: winget first, then the vendor installer.
 # Everything runs silently: nothing here may show a window that waits for a click.
-# Edge is already gone at this point, so failures are recorded.
+# Edge is already gone at this point. When both ways fail, the installer goes to the Desktop.
 param(
     [Parameter(Mandatory = $true)]
     [ValidateSet('brave', 'firefox', 'chrome')]
     [string]$Browser
 )
 
+. (Join-Path $PSScriptRoot 'Atom-Common.ps1')
+
 $ErrorActionPreference = 'SilentlyContinue'
 $ProgressPreference = 'SilentlyContinue'
 $timeout = 600   # seconds per method
 
-# Brave and Chrome ship with the playbook. The bundled Firefox stub has no silent
-# mode, so Firefox falls back to Mozilla's full installer, which does (/S).
+# Brave and Chrome ship with the playbook. The small Firefox installer has no silent
+# mode, so Firefox is downloaded as Mozilla's full installer, which does (/S).
 $catalog = @{
     brave   = @{ Id = 'Brave.Brave';     Path = 'BraveSoftware\Brave-Browser\Application\brave.exe'; Installer = 'Brave.exe';         Arguments = '/silent /install' }
     firefox = @{ Id = 'Mozilla.Firefox'; Path = 'Mozilla Firefox\firefox.exe';                       Url = 'https://download.mozilla.org/?product=firefox-latest-ssl&os=win64&lang=en-US'; Arguments = '/S' }
@@ -28,11 +30,9 @@ function Test-BrowserInstalled {
 }
 
 function Save-Result([string]$result) {
-    $key = 'HKLM:\SOFTWARE\Project Atom'
-    if (-not (Test-Path $key)) { New-Item -Path $key -Force | Out-Null }
-    Set-ItemProperty -Path $key -Name 'Browser' -Value $Browser -Type String -Force
-    Set-ItemProperty -Path $key -Name 'BrowserInstall' -Value $result -Type String -Force
-    Write-Output "AtomOS: browser '$Browser' - $result"
+    Set-AtomValue $atomKey 'Browser' $Browser String
+    Set-AtomValue $atomKey 'BrowserInstall' $result String
+    Write-AtomLog "Browser: $Browser" $(if ($result -like 'failed*') { 'FAILED' } else { 'OK' }) $result
 }
 
 if (Test-BrowserInstalled) { Save-Result 'already installed'; exit 0 }
@@ -45,7 +45,7 @@ if (Get-Command winget.exe -ErrorAction SilentlyContinue) {
         $null = $process.Handle   # needed so ExitCode can be read after the wait
         if (-not $process.WaitForExit($timeout * 1000)) { $process.Kill() }
         elseif ($process.ExitCode -eq 0 -and (Test-BrowserInstalled)) { Save-Result 'winget'; exit 0 }
-        else { Write-Output "AtomOS: winget ended with exit code $($process.ExitCode)." }
+        else { Write-AtomLog "Browser: $Browser" 'INFO' "winget ended with exit code $($process.ExitCode)" }
     }
 }
 
@@ -57,10 +57,11 @@ if ($choice.Url) {
     [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
     Invoke-WebRequest -Uri $choice.Url -OutFile $installer -UseBasicParsing -TimeoutSec 300
 } else {
-    $installer = Join-Path (Split-Path $PSScriptRoot -Parent) "PostInstall\4 Essentials\Browsers Installers\$($choice.Installer)"
+    $installer = Join-Path (Split-Path $PSScriptRoot -Parent) "Executables\Browsers\$($choice.Installer)"
 }
 
-if ((Test-Path -LiteralPath $installer) -and (Get-AuthenticodeSignature -LiteralPath $installer).Status -eq 'Valid') {
+$signed = (Test-Path -LiteralPath $installer) -and (Get-AuthenticodeSignature -LiteralPath $installer).Status -eq 'Valid'
+if ($signed) {
     $process = Start-Process -FilePath $installer -ArgumentList $choice.Arguments -PassThru -WindowStyle Hidden
 
     # Installers can hand over to a child process, so wait for the browser itself.
@@ -69,5 +70,15 @@ if ((Test-Path -LiteralPath $installer) -and (Get-AuthenticodeSignature -Literal
     if (Test-BrowserInstalled) { Save-Result 'vendor installer'; exit 0 }
 }
 
-Save-Result 'failed'
+$copy = Join-Path ([Environment]::GetFolderPath('Desktop')) "Install $Browser"
+if ($signed) {
+    $copy += '.exe'
+    Copy-Item -LiteralPath $installer -Destination $copy -Force
+} elseif ($choice.Url) {
+    # No connection now, and without a browser the user could not download it later
+    $copy += '.cmd'
+    $file = "%TEMP%\atom-$Browser-setup.exe"
+    [IO.File]::WriteAllLines($copy, @('@echo off', "curl.exe -f -L -o `"$file`" `"$($choice.Url)`" && `"$file`" || pause"), [Text.Encoding]::ASCII)
+}
+Save-Result $(if (Test-Path -LiteralPath $copy) { 'failed, the installer is on the Desktop' } else { 'failed' })
 exit 1

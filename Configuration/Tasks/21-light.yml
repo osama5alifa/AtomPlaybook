@@ -1,38 +1,29 @@
 ---
 title: AtomOS Lite
-description: Flagship tier - stability guardrails kept, updates deferred, no restore points or hibernation
+description: Flagship tier - low background load, updates deferred, no restore points, hibernation on laptops only
 privilege: TrustedInstaller
 actions:
 
   # Kill the legacy Help pane (requested)
-  - !cmd: {command: 'taskkill /f /im HelpPane.exe 2>nul & takeown /f "%WinDir%\HelpPane.exe" 2>nul & icacls "%WinDir%\HelpPane.exe" /deny Everyone:(X) 2>nul', errorAction: Ignore}
+  - !cmd: {command: 'taskkill /f /im HelpPane.exe 2>nul & takeown /f "%WinDir%\HelpPane.exe" 2>nul & icacls "%WinDir%\HelpPane.exe" /deny *S-1-1-0:(X) 2>nul', wait: true, timeout: 60000, errorAction: Ignore}
 
-  - !status: {status: 'AtomOS Lite: restoring the stability guardrails...'}
+  - !status: {status: 'AtomOS Lite: applying the daily-use layer...'}
 
   # ===============================================================
-  # 1. GUARDRAIL SERVICES
-  # The shared spine disables everything that is not needed to run a
-  # game. Lite puts back what a daily driver needs: time sync, drive
-  # optimisation and Windows Hello. Restore points and VSS stay off.
+  # 1. SYSTEM
+  # Services are decided in 10-services and 23-tuned. A service that is manual in
+  # Windows stays manual here: time sync, Windows Hello, backups and VPN cost
+  # nothing until they are used.
   # ===============================================================
-  - !service: {name: 'VSS', operation: change, startup: 4, errorAction: Ignore}
-  - !service: {name: 'W32Time', operation: change, startup: 2, errorAction: Ignore}
-  - !service: {name: 'defragsvc', operation: change, startup: 3, errorAction: Ignore}
-  - !service: {name: 'WbioSrvc', operation: change, startup: 3, errorAction: Ignore}
-  - !service: {name: 'WaaSMedicSvc', operation: change, startup: 3, errorAction: Ignore}
-  # Brightness slider needs this service
-  - !service: {name: 'DisplayEnhancementService', operation: change, startup: 3, errorAction: Ignore}
-  # WSL2 and Hyper-V networking, and WSL files in Explorer. Manual: they run only when used
-  - !service: {name: 'SharedAccess', operation: change, startup: 3, errorAction: Ignore}
-  - !service: {name: 'P9RdrService', operation: change, startup: 3, errorAction: Ignore}
 
   # Paths longer than 260 characters, for source trees and package managers
   - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Control\FileSystem', value: 'LongPathsEnabled', type: REG_DWORD, data: '1', errorAction: Ignore}
 
   - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\SystemRestore', value: 'DisableSR', type: REG_DWORD, data: '1', errorAction: Ignore}
 
-  # Hibernation off: hiberfil.sys takes several GB and Fast Startup is already off
-  - !run: {exe: 'powercfg', args: '/h off', errorAction: Ignore}
+  # Hibernation off on desktops: hiberfil.sys takes several GB and Fast Startup is off.
+  # Laptops keep it, so an empty battery does not cost open work
+  - !run: {exeDir: true, exe: 'PowerShell.exe', args: '-NoProfile -ExecutionPolicy Bypass -File Set-DevicePower.ps1 -Step Hibernation', wait: true, errorAction: Ignore}
 
   # Game Bar kept: no background recording; Game Bar and manual capture still work
   - !registryValue: {path: 'HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\GameDVR', value: 'HistoricalCaptureEnabled', type: REG_DWORD, data: '0', errorAction: Ignore, option: store-xbox-keep}
@@ -50,21 +41,27 @@ actions:
   - !registryValue: {path: 'HKLM\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate', value: 'DeferFeatureUpdatesPeriodInDays', type: REG_DWORD, data: '365', errorAction: Ignore}
   - !registryValue: {path: 'HKLM\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate', value: 'DeferQualityUpdates', type: REG_DWORD, data: '1', errorAction: Ignore}
   - !registryValue: {path: 'HKLM\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate', value: 'DeferQualityUpdatesPeriodInDays', type: REG_DWORD, data: '7', errorAction: Ignore}
-  - !registryValue: {path: 'HKLM\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate', value: 'BranchReadinessLevel', type: REG_DWORD, data: '20', errorAction: Ignore}
+
+  # Takes out the server block that an earlier Tiny put into the hosts file
+  - !run: {exeDir: true, exe: 'PowerShell.exe', args: '-NoProfile -ExecutionPolicy Bypass -File Block-WindowsUpdate.ps1 -Step Unblock', wait: true, errorAction: Ignore}
 
   # A gaming box does not want OEM drivers pushed mid-season. Still honoured on 26H2.
   - !registryValue: {path: 'HKLM\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate', value: 'ExcludeWUDriversInQualityUpdate', type: REG_DWORD, data: '1', errorAction: Ignore}
 
-  # ===============================================================
-  # 3. RECOVERY AND DIAGNOSTICS THAT LITE KEEPS
-  # Crash dumps stay enabled so a bug can be diagnosed instead of
-  # guessed at.
-  # ===============================================================
-  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Control\CrashControl', value: 'CrashDumpEnabled', type: REG_DWORD, data: '7', errorAction: Ignore}
-  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Control\CrashControl', value: 'AutoReboot', type: REG_DWORD, data: '0', errorAction: Ignore}
-  - !run: {exe: 'bcdedit', args: '/set {current} bootstatuspolicy displayallfailures', errorAction: Ignore}
+  # Updates come from Microsoft only: no upload to or download from other PCs
+  - !registryValue: {path: 'HKLM\SOFTWARE\Policies\Microsoft\Windows\DeliveryOptimization', value: 'DODownloadMode', type: REG_DWORD, data: '0', errorAction: Ignore}
+
+  # Defender kept: scheduled scans use at most about 25% CPU (Windows default is 50)
+  - !registryValue: {path: 'HKLM\SOFTWARE\Policies\Microsoft\Windows Defender\Scan', value: 'AvgCPULoadFactor', type: REG_DWORD, data: '25', errorAction: Ignore, option: defender-keep}
+
+  # Defender kept: its tray icon does not start. Protection and the Windows Security app stay
+  - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Run', value: 'SecurityHealth', operation: delete, errorAction: Ignore, option: defender-keep}
 
   # ===============================================================
-  # 4. EDGE is handled by main.yml now: any profile that picked a
-  # replacement browser removes it, and Tiny always does.
+  # 3. RECOVERY AND DIAGNOSTICS THAT LITE KEEPS
+  # Small crash dumps (3): enough to find the driver that caused a crash. Windows
+  # sizes the paging file by the kind of dump, so small dumps also save disk space.
   # ===============================================================
+  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Control\CrashControl', value: 'CrashDumpEnabled', type: REG_DWORD, data: '3', errorAction: Ignore}
+  - !registryValue: {path: 'HKLM\SYSTEM\CurrentControlSet\Control\CrashControl', value: 'AutoReboot', type: REG_DWORD, data: '0', errorAction: Ignore}
+  - !run: {exe: 'bcdedit', args: '/set {current} bootstatuspolicy ignoreshutdownfailures', wait: true, timeout: 60000, errorAction: Ignore}

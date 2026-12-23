@@ -8,14 +8,23 @@ fltmc >nul 2>&1 || (
   exit /b
 )
 echo Reverting Audit Events...
-auditpol /set /subcategory:"Process Termination" /success:enable /failure:enable
-auditpol /set /subcategory:"RPC Events" /success:enable /failure:enable
-auditpol /set /subcategory:"Filtering Platform Connection" /success:enable /failure:enable
-auditpol /set /subcategory:"DPAPI Activity" /success:enable /failure:disable
-auditpol /set /subcategory:"IPsec Driver" /success:enable /failure:enable
-auditpol /set /subcategory:"Other System Events" /success:enable /failure:enable
-auditpol /set /subcategory:"Security State Change" /success:enable /failure:enable
-auditpol /set /subcategory:"Security System Extension" /success:enable /failure:enable
-auditpol /set /subcategory:"System Integrity" /success:enable /failure:enable
+:: Process Termination
+auditpol /set /subcategory:{0CCE922C-69AE-11D9-BED3-505054503030} /success:disable /failure:disable
+:: RPC Events
+auditpol /set /subcategory:{0CCE922E-69AE-11D9-BED3-505054503030} /success:disable /failure:disable
+:: Filtering Platform Connection
+auditpol /set /subcategory:{0CCE9226-69AE-11D9-BED3-505054503030} /success:disable /failure:disable
+:: DPAPI Activity
+auditpol /set /subcategory:{0CCE922D-69AE-11D9-BED3-505054503030} /success:disable /failure:disable
+:: IPsec Driver
+auditpol /set /subcategory:{0CCE9213-69AE-11D9-BED3-505054503030} /success:disable /failure:disable
+:: Other System Events
+auditpol /set /subcategory:{0CCE9214-69AE-11D9-BED3-505054503030} /success:enable /failure:enable
+:: Security State Change
+auditpol /set /subcategory:{0CCE9210-69AE-11D9-BED3-505054503030} /success:enable /failure:disable
+:: Security System Extension
+auditpol /set /subcategory:{0CCE9211-69AE-11D9-BED3-505054503030} /success:disable /failure:disable
+:: System Integrity
+auditpol /set /subcategory:{0CCE9212-69AE-11D9-BED3-505054503030} /success:enable /failure:enable
 echo Done.
 pause

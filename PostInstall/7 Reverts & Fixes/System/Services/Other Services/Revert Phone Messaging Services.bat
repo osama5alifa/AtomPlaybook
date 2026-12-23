@@ -8,6 +8,7 @@ fltmc >nul 2>&1 || (
   exit /b
 )
 echo Reverting Phone Messaging Services...
-for %%s in (PhoneSvc MessagingService_34048 EntAppSvc SEMgrSvc) do ( sc config %%s start= demand >nul 2>&1 )
+for %%s in (PhoneSvc EntAppSvc SEMgrSvc) do ( sc config %%s start= demand >nul 2>&1 )
+for %%s in (MessagingService) do reg query "HKLM\SYSTEM\CurrentControlSet\Services\%%s" >nul 2>&1 && reg add "HKLM\SYSTEM\CurrentControlSet\Services\%%s" /v "Start" /t REG_DWORD /d 3 /f >nul 2>&1
 echo Done.
 pause

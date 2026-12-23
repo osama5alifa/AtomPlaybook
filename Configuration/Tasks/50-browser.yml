@@ -6,8 +6,9 @@ actions:
 
   - !status: {status: 'Installing the selected browser...'}
 
-  # Install-Browser.ps1 tries winget, then the vendor installer shipped in
-  # PostInstall, and records the result under HKLM\SOFTWARE\Project Atom.
+  # Install-Browser.ps1 tries winget, then the vendor installer in
+  # Executables\Browsers, and records the result under HKLM\SOFTWARE\Project Atom.
+  # If both fail, the installer is put on the Desktop.
   - !run: {exeDir: true, exe: 'PowerShell.exe', args: '-NoProfile -ExecutionPolicy Bypass -File Install-Browser.ps1 -Browser brave', wait: true, runas: currentUserElevated, errorAction: Ignore, option: browser-brave}
   - !run: {exeDir: true, exe: 'PowerShell.exe', args: '-NoProfile -ExecutionPolicy Bypass -File Install-Browser.ps1 -Browser firefox', wait: true, runas: currentUserElevated, errorAction: Ignore, option: browser-firefox}
   - !run: {exeDir: true, exe: 'PowerShell.exe', args: '-NoProfile -ExecutionPolicy Bypass -File Install-Browser.ps1 -Browser chrome', wait: true, runas: currentUserElevated, errorAction: Ignore, option: browser-chrome}

@@ -6,11 +6,8 @@ actions:
 
   - !status: {status: 'Running aggressive cleanup...'}
 
-  # ResetBase removes superseded components. Lite and Tiny only - Standard keeps
-  # updates uninstallable. This is the biggest single WinSxS reduction.
-  - !run: {exe: 'DISM.exe', args: '/Online /Cleanup-Image /StartComponentCleanup /ResetBase /NoRestart', wait: true, errorAction: Ignore, options: [profile-tiny, profile-light]}
-
-  # MASTER CLEANUP — OneDrive, Edge, WinRE, Paging, Reserved Storage, Disk, WinSxS
+  # Temporary files and caches on every profile. Restore points, event logs and an
+  # earlier Windows stay on Standard.
   # Run directly as TrustedInstaller (AME's default runas). NSudoLC was an
   # extra unsigned launcher in front of this; when Smart App Control or
   # Defender blocked it, the whole cleanup silently did nothing.
@@ -20,9 +17,19 @@ actions:
     args: '-NoProfile -ExecutionPolicy Bypass -File CLEANUP.ps1'
     wait: true
     errorAction: Ignore
+    option: profile-standard
 
-  # FULL WINSXS + EXTREME CLEANUP (AtomOS Tiny only: WinRE, paging file,
-  # reserved storage and component-store cleanup)
+  # Lite: more folders, and superseded components are removed (ResetBase). This is the
+  # biggest single WinSxS reduction. Updates can no longer be uninstalled.
+  - !run:
+    exeDir: true
+    exe: 'PowerShell.exe'
+    args: '-NoProfile -ExecutionPolicy Bypass -File CLEANUP.ps1 -FullWinSxS'
+    wait: true
+    errorAction: Ignore
+    option: profile-light
+
+  # Tiny: the same without DISM, which must not run after 24-shrink
   - !status: {status: 'AtomOS Tiny: running extreme cleanup...', option: profile-tiny}
   - !run:
     exeDir: true
@@ -32,203 +39,77 @@ actions:
     errorAction: Ignore
     option: profile-tiny
 
-  # ===============================================================
-  # 4. WINDOWS UPDATE REPAIR (Standard only)
-  # Runs after cleanup so the reset caches are not wiped again.
-  # ===============================================================
-  - !status: {status: 'AtomOS Standard: repairing Windows Update...', option: profile-standard}
-  - !service: {name: 'wuauserv', operation: change, startup: 3, errorAction: Ignore, option: profile-standard}
-  - !service: {name: 'BITS', operation: change, startup: 3, errorAction: Ignore, option: profile-standard}
-  - !service: {name: 'CryptSvc', operation: change, startup: 2, errorAction: Ignore, option: profile-standard}
-  - !service: {name: 'msiserver', operation: change, startup: 3, errorAction: Ignore, option: profile-standard}
-  - !service: {name: 'UsoSvc', operation: change, startup: 2, errorAction: Ignore, option: profile-standard}
-  - !service: {name: 'WaaSMedicSvc', operation: change, startup: 3, errorAction: Ignore, option: profile-standard}
-  - !service: {name: 'TrustedInstaller', operation: change, startup: 3, errorAction: Ignore, option: profile-standard}
-  - !service: {name: 'AppXSvc', operation: change, startup: 3, errorAction: Ignore, option: profile-standard}
-  - !service: {name: 'ClipSVC', operation: change, startup: 3, errorAction: Ignore, option: profile-standard}
-  - !service: {name: 'StateRepository', operation: change, startup: 2, errorAction: Ignore, option: profile-standard}
-  - !service: {name: 'TokenBroker', operation: change, startup: 3, errorAction: Ignore, option: profile-standard}
-  - !service: {name: 'InstallService', operation: change, startup: 3, errorAction: Ignore, option: profile-standard}
-  - !registryValue: {path: 'HKLM\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate\AU', value: 'NoAutoUpdate', operation: delete, errorAction: Ignore, option: profile-standard}
-  - !registryValue: {path: 'HKLM\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate\AU', value: 'AUOptions', operation: delete, errorAction: Ignore, option: profile-standard}
-  - !registryValue: {path: 'HKLM\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate', value: 'DisableWindowsUpdateAccess', operation: delete, errorAction: Ignore, option: profile-standard}
-  - !cmd: {command: 'schtasks /Change /TN "\Microsoft\Windows\WindowsUpdate\Scheduled Start" /Enable 2>nul & schtasks /Change /TN "\Microsoft\Windows\UpdateOrchestrator\Schedule Scan" /Enable 2>nul', errorAction: Ignore, option: profile-standard}
-  - !powerShell:
-    command: |
-      $svc = @('wuauserv','bits','cryptsvc','msiserver','usosvc','waasmedicsvc','trustedinstaller','appxsvc','clipsvc','staterepository','tokenbroker','installservice')
-      foreach ($s in $svc) { Stop-Service $s -Force -ErrorAction SilentlyContinue }
-      $stamp = Get-Date -Format 'yyyyMMdd-HHmmss'
-      foreach ($p in @("$env:SystemRoot\SoftwareDistribution", "$env:SystemRoot\System32\catroot2")) {
-          if (Test-Path $p) { Rename-Item -Path $p -NewName ((Split-Path $p -Leaf) + '.atom-' + $stamp) -ErrorAction SilentlyContinue }
-      }
-      foreach ($s in $svc) { Start-Service $s -ErrorAction SilentlyContinue }
-      & usoclient.exe StartScan 2>$null
-    errorAction: Ignore
-    option: profile-standard
-
-  # DISK CLEANUP — ADDITIONAL TEMP FILES, LOGS, CACHE
-  - !status: {status: 'Cleaning disk space...'}
-  - !cmd:
-    command: 'del /q /f /s "%TEMP%\*" 2>nul & del /q /f /s "%WINDIR%\Temp\*" 2>nul & del /q /f /s "%WINDIR%\Prefetch\*" 2>nul & del /q /f /s "%WINDIR%\Logs\*.log" 2>nul & del /q /f /s "%LOCALAPPDATA%\Microsoft\Windows\INetCache\*" 2>nul & del /q /f /s "%LOCALAPPDATA%\Microsoft\Windows\Temporary Internet Files\*" 2>nul & del /q /f /s "%WINDIR%\Minidump\*" 2>nul & del /q /f /s "%WINDIR%\MEMORY.DMP" 2>nul & del /q /f /s "%LOCALAPPDATA%\CrashDumps\*" 2>nul'
-    errorAction: Ignore
-
-  # DISABLE SCHEDULED TASKS
+  # SCHEDULED TASKS - telemetry and diagnostics. The PI folder is not switched off as a
+  # whole: it also holds the task that installs new Secure Boot certificates.
   - !status: {status: 'Disabling scheduled tasks...'}
-  - !cmd:
-    command: 'schtasks /Change /TN "\Microsoft\Windows\Power Efficiency Diagnostics\AnalyzeSystem" /Disable 2>nul & schtasks /Change /TN "\Microsoft\Windows\MemoryDiagnostic\ProcessMemoryDiagnosticEvents" /Disable 2>nul & schtasks /Change /TN "\Microsoft\Windows\MemoryDiagnostic\RunFullMemoryDiagnostic" /Disable 2>nul & schtasks /Change /TN "\Microsoft\Windows\Windows Error Reporting\QueueReporting" /Disable 2>nul & schtasks /Change /TN "\Microsoft\Windows\Application Experience\AitAgent" /Disable 2>nul & schtasks /Change /TN "\Microsoft\Windows\DiskDiagnostic\Microsoft-Windows-DiskDiagnosticDataCollector" /Disable 2>nul & schtasks /Change /TN "\Microsoft\Windows\Application Experience\Microsoft Compatibility Appraiser" /Disable 2>nul & schtasks /Change /TN "\Microsoft\Windows\Customer Experience Improvement Program\Consolidator" /Disable 2>nul & schtasks /Change /TN "\Microsoft\Windows\Customer Experience Improvement Program\UsbCeip" /Disable 2>nul & schtasks /Change /TN "\Microsoft\Windows\Customer Experience Improvement Program\KernelCeipTask" /Disable 2>nul'
-    errorAction: Ignore
-
-  - !cmd:
-    command: 'schtasks /Change /TN "\Microsoft\Windows\WindowsUpdate\Scheduled Start" /Disable 2>nul & schtasks /Change /TN "\Microsoft\Windows\UpdateOrchestrator\StartOobeAppsScanAfterUpdate" /Disable 2>nul & schtasks /Change /TN "\Microsoft\Windows\UpdateOrchestrator\Start Oobe Expedite Work" /Disable 2>nul & schtasks /Change /TN "\Microsoft\Windows\UpdateOrchestrator\Schedule Scan" /Disable 2>nul'
-    errorAction: Ignore
-    option: profile-tiny
-
-  # Bulk disable remaining tasks via PowerShell (wildcard)
-  - !powerShell:
-    command: 'Get-ScheduledTask | Where-Object { $_.TaskPath -match ''\\Microsoft\\Windows\\Application Experience\\'' -or $_.TaskPath -match ''\\Microsoft\\Windows\\Autochk\\'' -or $_.TaskPath -match ''\\Microsoft\\Windows\\CloudExperienceHost\\'' -or $_.TaskPath -match ''\\Microsoft\\Windows\\Customer Experience Improvement Program\\'' -or $_.TaskPath -match ''\\Microsoft\\Windows\\DiskDiagnostic\\'' -or $_.TaskPath -match ''\\Microsoft\\Windows\\Feedback\\'' -or $_.TaskPath -match ''\\Microsoft\\Windows\\Maps\\'' -or $_.TaskPath -match ''\\Microsoft\\Windows\\Office\\'' -or $_.TaskPath -match ''\\Microsoft\\Windows\\PI\\'' -or $_.TaskPath -match ''\\Microsoft\\Windows\\Power Efficiency Diagnostics\\'' -or $_.TaskPath -match ''\\Microsoft\\Windows\\Windows Error Reporting\\'' } | Disable-ScheduledTask -ErrorAction SilentlyContinue'
-    runas: currentUserElevated
-    errorAction: Ignore
-
-  - !powerShell:
-    command: 'Get-ScheduledTask | Where-Object { $_.TaskPath -match ''\\Microsoft\\XblGameSave\\'' } | Disable-ScheduledTask -ErrorAction SilentlyContinue'
-    runas: currentUserElevated
-    errorAction: Ignore
-
-  - !powerShell:
-    command: 'Get-ScheduledTask | Where-Object { $_.TaskPath -match ''\\Microsoft\\Windows\\WindowsUpdate\\'' -or $_.TaskPath -match ''\\Microsoft\\Windows\\UpdateOrchestrator\\'' } | Disable-ScheduledTask -ErrorAction SilentlyContinue'
-    runas: currentUserElevated
-    errorAction: Ignore
-    option: profile-tiny
+  - !scheduledTask: {path: '\Microsoft\Windows\Application Experience\AitAgent', operation: disable, errorAction: Ignore}
+  - !scheduledTask: {path: '\Microsoft\Windows\Application Experience\MareBackup', operation: disable, errorAction: Ignore}
+  # The appraiser decides whether Windows Update offers the next version. Tiny has no updates
+  - !scheduledTask: {path: '\Microsoft\Windows\Application Experience\Microsoft Compatibility Appraiser', operation: disable, option: profile-tiny, errorAction: Ignore}
+  - !scheduledTask: {path: '\Microsoft\Windows\Application Experience\Microsoft Compatibility Appraiser Exp', operation: disable, option: profile-tiny, errorAction: Ignore}
+  - !scheduledTask: {path: '\Microsoft\Windows\Application Experience\PcaPatchDbTask', operation: disable, errorAction: Ignore}
+  - !scheduledTask: {path: '\Microsoft\Windows\Application Experience\ProgramDataUpdater', operation: disable, errorAction: Ignore}
+  - !scheduledTask: {path: '\Microsoft\Windows\Application Experience\StartupAppTask', operation: disable, errorAction: Ignore}
+  - !scheduledTask: {path: '\Microsoft\Windows\Autochk\Proxy', operation: disable, errorAction: Ignore}
+  - !scheduledTask: {path: '\Microsoft\Windows\Customer Experience Improvement Program\Consolidator', operation: disable, errorAction: Ignore}
+  - !scheduledTask: {path: '\Microsoft\Windows\Customer Experience Improvement Program\KernelCeipTask', operation: disable, errorAction: Ignore}
+  - !scheduledTask: {path: '\Microsoft\Windows\Customer Experience Improvement Program\UsbCeip', operation: disable, errorAction: Ignore}
+  - !scheduledTask: {path: '\Microsoft\Windows\DiskDiagnostic\Microsoft-Windows-DiskDiagnosticDataCollector', operation: disable, errorAction: Ignore}
+  - !scheduledTask: {path: '\Microsoft\Windows\Feedback\Siuf\DmClient', operation: disable, errorAction: Ignore}
+  - !scheduledTask: {path: '\Microsoft\Windows\Feedback\Siuf\DmClientOnScenarioDownload', operation: disable, errorAction: Ignore}
+  - !scheduledTask: {path: '\Microsoft\Windows\Flighting\FeatureConfig\UsageDataFlushing', operation: disable, errorAction: Ignore}
+  - !scheduledTask: {path: '\Microsoft\Windows\Flighting\FeatureConfig\UsageDataReceiver', operation: disable, errorAction: Ignore}
+  - !scheduledTask: {path: '\Microsoft\Windows\Flighting\FeatureConfig\UsageDataReporting', operation: disable, errorAction: Ignore}
+  - !scheduledTask: {path: '\Microsoft\Windows\PI\Sqm-Tasks', operation: disable, errorAction: Ignore}
+  - !scheduledTask: {path: '\Microsoft\Windows\Power Efficiency Diagnostics\AnalyzeSystem', operation: disable, errorAction: Ignore}
+  - !scheduledTask: {path: '\Microsoft\Windows\Windows Error Reporting\QueueReporting', operation: disable, errorAction: Ignore}
+  - !scheduledTask: {path: '\Microsoft\Windows\Maps\MapsToastTask', operation: disable, options: [profile-tiny, profile-light], errorAction: Ignore}
+  - !scheduledTask: {path: '\Microsoft\Windows\Maps\MapsUpdateTask', operation: disable, options: [profile-tiny, profile-light], errorAction: Ignore}
+  - !scheduledTask: {path: '\Microsoft\Windows\MemoryDiagnostic\ProcessMemoryDiagnosticEvents', operation: disable, options: [profile-tiny, profile-light], errorAction: Ignore}
+  - !scheduledTask: {path: '\Microsoft\Windows\MemoryDiagnostic\RunFullMemoryDiagnostic', operation: disable, options: [profile-tiny, profile-light], errorAction: Ignore}
+  - !scheduledTask: {path: '\Microsoft\Windows\Diagnosis\Scheduled', operation: disable, options: [profile-tiny, profile-light], errorAction: Ignore}
+  - !scheduledTask: {path: '\Microsoft\Windows\Maintenance\WinSAT', operation: disable, options: [profile-tiny, profile-light], errorAction: Ignore}
+  - !scheduledTask: {path: '\Microsoft\Windows\RetailDemo\CleanupOfflineContent', operation: disable, options: [profile-tiny, profile-light], errorAction: Ignore}
 
   # TELEMETRY OPT-OUT ENVIRONMENT VARIABLES
-  - !cmd: {command: 'setx DOTNET_CLI_TELEMETRY_OPTOUT 1', errorAction: Ignore}
-  - !cmd: {command: 'setx POWERSHELL_TELEMETRY_OPTOUT 1', errorAction: Ignore}
+  - !cmd: {command: 'setx DOTNET_CLI_TELEMETRY_OPTOUT 1 /M', wait: true, timeout: 60000, errorAction: Ignore}
+  - !cmd: {command: 'setx POWERSHELL_TELEMETRY_OPTOUT 1 /M', wait: true, timeout: 60000, errorAction: Ignore}
 
   # FORCE GROUP POLICY UPDATE
-  - !run: {exe: 'gpupdate.exe', wait: true, errorAction: Ignore}
+  - !run: {exe: 'gpupdate.exe', args: '/wait:120', wait: true, timeout: 180000, errorAction: Ignore}
 
-  # BLOCK WINDOWS FROM REINSTALLING BLOATWARE
-  - !status: {status: 'Blocking bloatware reinstallation via Windows Update...', options: [profile-tiny, profile-light]}
-  - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\WindowsUpdate\Orchestrator\UScheduler_Oobe', value: 'BlockedOobeUpdaters', type: REG_SZ, data: '["MS_Outlook","MS_Copilot","MS_CopilotUpdate","MS_WindowsCopilot","MS_WindowsAIX","MS_WindowsPhoton","MS_DevHome"]', errorAction: Ignore, options: [profile-tiny, profile-light]}
-  - !run: {exe: 'schtasks', args: '/Delete /TN "\Microsoft\Windows\AppxAllUserStore\UScheduler" /F', errorAction: Ignore, options: [profile-tiny, profile-light]}
+  # NO SILENT RETURN of the new Outlook and Dev Home. Windows 11 installs what has a key
+  # here; Windows 10 reads the list of blocked names.
+  - !registryKey: {path: 'HKLM\SOFTWARE\Microsoft\WindowsUpdate\Orchestrator\UScheduler_Oobe\OutlookUpdate', operation: delete, options: [profile-tiny, profile-light], errorAction: Ignore}
+  - !registryKey: {path: 'HKLM\SOFTWARE\Microsoft\WindowsUpdate\Orchestrator\UScheduler_Oobe\DevHomeUpdate', operation: delete, errorAction: Ignore}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\WindowsUpdate\Orchestrator\UScheduler_Oobe', value: 'BlockedOobeUpdaters', type: REG_SZ, data: '["MS_Outlook"]', options: [profile-tiny, profile-light], errorAction: Ignore}
 
   # OEM INFO
   - !status: {status: 'Setting OEM information...'}
   - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\OEMInformation', value: 'Manufacturer', type: REG_SZ, data: 'Project Atom', errorAction: Ignore}
-  - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\OEMInformation', value: 'Model', type: REG_SZ, data: '', errorAction: Ignore}
-  - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\OEMInformation', value: 'SupportURL', type: REG_SZ, data: '', errorAction: Ignore}
+  # Standard keeps the support details of the PC maker
+  - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\OEMInformation', value: 'Model', type: REG_SZ, data: '', options: [profile-tiny, profile-light], errorAction: Ignore}
+  - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\OEMInformation', value: 'SupportURL', type: REG_SZ, data: '', options: [profile-tiny, profile-light], errorAction: Ignore}
   - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion', value: 'RegisteredOwner', type: REG_SZ, data: 'Project Atom', errorAction: Ignore}
   - !registryValue: {path: 'HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion', value: 'RegisteredOrganization', type: REG_SZ, data: '', errorAction: Ignore}
 
-  # SET C: DRIVE LABEL
-  - !status: {status: 'Setting C: drive label to Project Atom...'}
-  - !run: {exe: 'label', args: 'C: "Project Atom"', errorAction: Ignore}
+  # NAME OF THE WINDOWS DRIVE
+  - !status: {status: 'Naming the Windows drive Project Atom...'}
+  - !run: {exe: 'label', args: '%SystemDrive% "Project Atom"', wait: true, timeout: 60000, errorAction: Ignore}
 
-  # APP INSTALLER (winget) - no profile removes it. Re-register it if something
-  # else broke it, so winget and the browser step keep working.
-  - !powerShell:
-    command: |
-      $pkg = Get-AppxPackage -AllUsers Microsoft.DesktopAppInstaller -ErrorAction SilentlyContinue
-      if (-not $pkg) {
-        $dir = Get-ChildItem "$env:ProgramFiles\WindowsApps" -Directory -Filter 'Microsoft.DesktopAppInstaller_*' -ErrorAction SilentlyContinue | Select-Object -First 1
-        if ($dir) {
-          $manifest = Join-Path $dir.FullName 'AppxManifest.xml'
-          if (Test-Path $manifest) { Add-AppxPackage -DisableDevelopmentMode -Register $manifest -ErrorAction SilentlyContinue }
-        }
-      }
-    errorAction: Ignore
-  # ===============================================================
-  # SHORTCUT CLEANUP
-  # Remove Start Menu, Desktop and taskbar shortcuts whose target no
-  # longer exists (Store, Xbox, Edge, OneDrive, Copilot, Terminal, ...).
-  # ===============================================================
-  - !powerShell:
-    command: |
-      $roots = @(
-        "$env:APPDATA\Microsoft\Windows\Start Menu\Programs",
-        "$env:ProgramData\Microsoft\Windows\Start Menu\Programs",
-        "$env:USERPROFILE\Desktop",
-        "$env:PUBLIC\Desktop",
-        "$env:APPDATA\Microsoft\Internet Explorer\Quick Launch\User Pinned\TaskBar"
-      )
-      $w = New-Object -ComObject WScript.Shell
-      foreach ($root in $roots) {
-          if (-not (Test-Path $root)) { continue }
-          Get-ChildItem -Path $root -Recurse -Filter *.lnk -Force -ErrorAction SilentlyContinue | ForEach-Object {
-              $target = $null
-              try { $target = $w.CreateShortcut($_.FullName).TargetPath } catch {}
-              if ($target -and -not (Test-Path $target)) {
-                  Remove-Item -LiteralPath $_.FullName -Force -ErrorAction SilentlyContinue
-              }
-          }
-      }
-      # Terminal and Edge shortcuts always go, even if the stub target survives
-      foreach ($root in $roots) {
-          if (-not (Test-Path $root)) { continue }
-          Get-ChildItem -Path $root -Recurse -Filter *.lnk -Force -ErrorAction SilentlyContinue |
-              Where-Object { $_.Name -match 'Windows Terminal|Microsoft Edge' } |
-              ForEach-Object { Remove-Item -LiteralPath $_.FullName -Force -ErrorAction SilentlyContinue }
-      }
-    runas: currentUserElevated
-    errorAction: Ignore
+  # APP INSTALLER (winget) - no profile removes it. Registers it again if something else
+  # broke it. On Tiny its Store source goes, because the Store servers are blocked there.
+  - !run: {exeDir: true, exe: 'PowerShell.exe', args: '-NoProfile -ExecutionPolicy Bypass -File Repair-Winget.ps1', wait: true, runas: currentUserElevated, errorAction: Ignore}
 
-  # Tiny: last word on SysMain, in case an earlier step switched it back on
-  - !service: {name: 'SysMain', operation: change, startup: 4, errorAction: Ignore, option: profile-tiny}
+  # SHORTCUTS in the Start menu and on the taskbar whose program is gone
+  - !run: {exeDir: true, exe: 'PowerShell.exe', args: '-NoProfile -ExecutionPolicy Bypass -File Set-Shell.ps1 -Step Shortcuts', wait: true, runas: currentUserElevated, errorAction: Ignore}
 
-  # WRITE A VERIFICATION REPORT — proves what actually landed.
-  # Inline on purpose: the extraction folder may already be deleted here.
+  - !run: {exeDir: true, exe: 'PowerShell.exe', args: '-NoProfile -ExecutionPolicy Bypass -File Save-State.ps1 -Step After', wait: true, errorAction: Ignore}
+
+  # REPORT - C:\AtomOS-Report.txt compares what the playbook wrote with what is there now
+  # and lists the steps that failed.
   - !status: {status: 'AtomOS: verifying the result...'}
-  - !powerShell:
-    command: |
-      $r = @()
-      $r += "AtomOS verification report"
-      $r += ("Generated : " + (Get-Date -Format 'yyyy-MM-dd HH:mm:ss'))
-      $r += ("Windows   : " + (Get-CimInstance Win32_OperatingSystem).Caption + " build " + [Environment]::OSVersion.Version.Build)
-      $r += ""
-      $r += ("C: free            : " + [math]::Round((Get-PSDrive C).Free / 1GB, 1) + " GB")
-      $res = ((& DISM.exe /Online /Get-ReservedStorageState 2>$null) -join ' ')
-      $r += ("Reserved storage   : " + $(if ($res -match 'Disabled') { 'DISABLED' } else { 'still enabled/unknown' }))
-      $pf = Get-CimInstance Win32_PageFileUsage
-      $r += ("Pagefile           : " + $(if ($pf) { 'PRESENT (' + $pf.AllocatedBaseSize + ' MB)' } else { 'ABSENT' }))
-      $r += ("hiberfil.sys       : " + $(if (Test-Path "$env:SystemDrive\hiberfil.sys") { 'PRESENT' } else { 'absent' }))
-      $re = ((& reagentc.exe /info 2>$null) -join ' ')
-      $r += ("WinRE              : " + $(if ($re -match 'Disabled') { 'DISABLED' } else { 'enabled/unknown' }))
-      $co = ((& compact.exe /CompactOS:query 2>$null) -join ' ')
-      $r += ("CompactOS          : " + $(if ($co -match 'Always') { 'ALWAYS' } else { 'not set' }))
-      $r += ("Memory compression : " + (Get-MMAgent).MemoryCompression)
-      $r += ("Windows Update     : " + $(if (Get-Service -Name wuauserv -ErrorAction SilentlyContinue) { 'service present' } else { 'removed' }))
-      $r += ("SysMain start type : " + (Get-Service -Name SysMain -ErrorAction SilentlyContinue).StartType)
-      $r += ("Edge               : " + $(if (Test-Path "${env:ProgramFiles(x86)}\Microsoft\Edge\Application\msedge.exe") { 'PRESENT' } else { 'absent' }))
-      $atomKey = Get-ItemProperty -Path 'HKLM:\SOFTWARE\Project Atom' -ErrorAction SilentlyContinue
-      $r += ("Search kept        : " + $(if ($atomKey.KeepSearch -eq 1) { 'yes' } else { 'no' }) + " | WSearch " + (Get-Service -Name WSearch -ErrorAction SilentlyContinue).StartType + " | SearchHost block " + $(if ((Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Image File Execution Options\SearchHost.exe' -ErrorAction SilentlyContinue).Debugger) { 'SET' } else { 'none' }))
-      $wvPv = (Get-ItemProperty 'HKLM:\SOFTWARE\WOW6432Node\Microsoft\EdgeUpdate\Clients\{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}' -ErrorAction SilentlyContinue).pv
-      $wvExe = Get-ChildItem "${env:ProgramFiles(x86)}\Microsoft\EdgeWebView\Application" -Filter 'msedgewebview2.exe' -Recurse -ErrorAction SilentlyContinue | Select-Object -First 1
-      $r += ("WebView2           : " + $(if ($wvExe -and $wvPv) { 'present ' + $wvPv } elseif ($wvExe) { 'files only, not registered' } else { 'absent' }) + $(if ($atomKey.WebView2) { ' (' + $atomKey.WebView2 + ')' } else { '' }))
-      $r += ("OneDrive setup     : " + $(if (Test-Path "$env:SystemRoot\System32\OneDriveSetup.exe") { 'PRESENT' } else { 'absent' }))
-      $r += ("Copilot packages   : " + $(@(Get-AppxPackage -AllUsers *Copilot*).Count))
-      $r += ("App Installer      : " + $(if (Get-AppxPackage -AllUsers Microsoft.DesktopAppInstaller -ErrorAction SilentlyContinue) { 'present' } else { 'MISSING' }))
-      $r += ("winget             : " + $(if (Get-Command winget -ErrorAction SilentlyContinue) { 'yes' } else { 'no' }))
-      $r += ("Atom tasks         : " + $(@(Get-ScheduledTask -TaskPath '\Atom\' -ErrorAction SilentlyContinue).Count))
-      $nic = Get-NetAdapter -Physical -ErrorAction SilentlyContinue | Select-Object -First 1
-      if ($nic) {
-        $im = (Get-NetAdapterAdvancedProperty -Name $nic.Name -RegistryKeyword '*InterruptModeration' -ErrorAction SilentlyContinue).RegistryValue
-        $r += ("NIC                : " + $nic.InterfaceDescription + " | driver " + $nic.DriverVersion + " | InterruptModeration=" + $(if ($null -ne $im) { $im } else { 'n/a' }))
-        $r += ("NIC RSC            : " + $(if ((Get-NetAdapterRsc -Name $nic.Name -ErrorAction SilentlyContinue | Where-Object { $_.IPv4Enabled -or $_.IPv6Enabled }).Count -gt 0) { 'still enabled' } else { 'disabled' }))
-      }
-      $top = Get-CimInstance Win32_PerfFormattedData_PerfProc_Process -ErrorAction SilentlyContinue |
-             Where-Object { $_.Name -notin @('_Total','Idle') } |
-             Sort-Object PercentProcessorTime -Descending | Select-Object -First 3
-      $r += ("CPU top            : " + (($top | ForEach-Object { $_.Name + ' ' + $_.PercentProcessorTime + '%' }) -join ', '))
-      $r += ("C: used            : " + [math]::Round((Get-PSDrive C).Used / 1GB, 1) + " GB")
-      $big = @("$env:SystemRoot\WinSxS", "$env:SystemDrive\Windows.old", "$env:SystemRoot\Installer", "$env:ProgramData\Package Cache", "$env:SystemRoot\SoftwareDistribution")
-      foreach ($b in $big) {
-        if (Test-Path $b) {
-          $sz = (Get-ChildItem $b -Recurse -File -Force -ErrorAction SilentlyContinue | Measure-Object Length -Sum).Sum
-          if ($sz -gt 0) { $r += ("Size " + (Split-Path $b -Leaf).PadRight(20) + ": " + [math]::Round($sz / 1GB, 2) + " GB") }
-        }
-      }
-      Set-Content -Path "$env:SystemDrive\AtomOS-Report.txt" -Value ($r -join "`r`n") -Encoding UTF8 -Force
-    errorAction: Ignore
+  - !run: {exeDir: true, exe: 'PowerShell.exe', args: '-NoProfile -ExecutionPolicy Bypass -File Write-Report.ps1', wait: true, errorAction: Ignore}
 
   # RESTART EXPLORER
   - !status: {status: 'Done. Restarting Explorer...'}
@@ -238,4 +119,10 @@ actions:
       Start-Sleep -Seconds 2
       Start-Process explorer
     runas: currentUserElevated
+    wait: true
+    timeout: 60000
     errorAction: Ignore
+
+  # TEMPORARY FILES - the last step, because the playbook itself runs from %TEMP%.
+  # Its own folder and the one of AME Wizard stay: the wizard still needs them.
+  - !run: {exeDir: true, exe: 'PowerShell.exe', args: '-NoProfile -ExecutionPolicy Bypass -File CLEANUP.ps1 -Temp', wait: true, errorAction: Ignore}

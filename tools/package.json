@@ -1,0 +1,7 @@
+{
+  "private": true,
+  "description": "YAML parser for read-tasks.js. Install with: npm install --prefix tools",
+  "dependencies": {
+    "yaml": "2.9.1"
+  }
+}

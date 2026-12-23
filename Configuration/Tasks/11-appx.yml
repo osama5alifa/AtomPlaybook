@@ -1,171 +1,154 @@
 ---
 title: Bloatware Removal
-description: Remove telemetry, consumer and inbox bloat packages (all profiles)
+description: Remove ads, games and trials on every profile, and most preinstalled apps on Tiny and Lite
 privilege: TrustedInstaller
 actions:
-
-  # Snapshot installed families so 24-shrink can delete the staged payload of
-  # exactly the apps this run removes.
-  - !powerShell:
-    command: |
-      (Get-AppxPackage -AllUsers -ErrorAction SilentlyContinue).PackageFamilyName |
-        Sort-Object -Unique |
-        Set-Content -Path "$env:SystemRoot\Temp\atom-appx-before.txt" -Encoding UTF8 -Force
-    errorAction: Ignore
 
   - !status: {status: 'Removing AppX packages...'}
 
   # Parts of the Windows shell that search needs are NOT in this list. They are
   # removed in 30-toggles and 20-tiny, and only when Search is unticked.
+  # Lines with [profile-tiny, profile-light] name apps that people use every day or that
+  # help them (remote help, accessibility): Standard keeps those.
 
-  - !appx: {name: '*Microsoft.Windows.SecureAssessmentBrowser*', type: family, errorAction: Ignore}
-  - !appx: {name: '*Microsoft.Windows.PeopleExperienceHost*', type: family, errorAction: Ignore}
-  - !appx: {name: '*Microsoft.WindowsCamera*', type: family, errorAction: Ignore}
-  - !appx: {name: '*MicrosoftWindows.Client.WebExperience*', type: family, errorAction: Ignore}
+  - !appx: {name: '*Microsoft.Windows.SecureAssessmentBrowser*', type: family, options: [profile-tiny, profile-light], errorAction: Ignore}
+  - !appx: {name: '*Microsoft.Windows.PeopleExperienceHost*', type: family, options: [profile-tiny, profile-light], errorAction: Ignore}
+  - !appx: {name: '*Microsoft.WindowsCamera*', type: family, options: [profile-tiny, profile-light], errorAction: Ignore}
   - !appx: {name: '*Microsoft.WidgetsPlatformRuntime*', type: family, errorAction: Ignore}
-  - !appx: {name: '*Microsoft.WindowsAlarms*', type: family, errorAction: Ignore}
-  - !appx: {name: '*Microsoft.WindowsMaps*', type: family, errorAction: Ignore}
-  - !appx: {name: '*Microsoft.MicrosoftStickyNotes*', type: family, errorAction: Ignore}
+  - !appx: {name: '*Microsoft.StartExperiencesApp*', type: family, errorAction: Ignore}
+  - !appx: {name: '*Microsoft.WindowsAlarms*', type: family, options: [profile-tiny, profile-light], errorAction: Ignore}
+  - !appx: {name: '*Microsoft.WindowsMaps*', type: family, options: [profile-tiny, profile-light], errorAction: Ignore}
+  - !appx: {name: '*Microsoft.MicrosoftStickyNotes*', type: family, options: [profile-tiny, profile-light], errorAction: Ignore}
   - !appx: {name: '*microsoft.windowscommunicationsapps*', type: family, errorAction: Ignore}
   - !appx: {name: '*Microsoft.People*', type: family, errorAction: Ignore}
   - !appx: {name: '*Microsoft.BingNews*', type: family, errorAction: Ignore}
-  - !appx: {name: '*Microsoft.BingWeather*', type: family, errorAction: Ignore}
+  - !appx: {name: '*Microsoft.BingWeather*', type: family, options: [profile-tiny, profile-light], errorAction: Ignore}
   - !appx: {name: '*Microsoft.MicrosoftSolitaireCollection*', type: family, errorAction: Ignore}
   - !appx: {name: '*Microsoft.WindowsFeedbackHub*', type: family, errorAction: Ignore}
-  - !appx: {name: '*Microsoft.GetHelp*', type: family, errorAction: Ignore}
+  - !appx: {name: '*Microsoft.GetHelp*', type: family, options: [profile-tiny, profile-light], errorAction: Ignore}
   - !appx: {name: '*Microsoft.Getstarted*', type: family, errorAction: Ignore}
-  - !appx: {name: '*Microsoft.Todos*', type: family, errorAction: Ignore}
-  - !appx: {name: '*Microsoft.PowerAutomateDesktop*', type: family, errorAction: Ignore}
+  - !appx: {name: '*Microsoft.Todos*', type: family, options: [profile-tiny, profile-light], errorAction: Ignore}
+  - !appx: {name: '*Microsoft.PowerAutomateDesktop*', type: family, options: [profile-tiny, profile-light], errorAction: Ignore}
   - !appx: {name: '*Microsoft.549981C3F5F10*', type: family, errorAction: Ignore}
-  - !appx: {name: '*MicrosoftCorporationII.QuickAssist*', type: family, errorAction: Ignore}
-  - !appx: {name: '*MicrosoftCorporationII.MicrosoftFamily*', type: family, errorAction: Ignore}
-  - !appx: {name: '*Microsoft.ZuneMusic*', type: family, errorAction: Ignore}
-  - !appx: {name: '*Microsoft.ZuneVideo*', type: family, errorAction: Ignore}
-  - !appx: {name: '*Microsoft.WindowsSoundRecorder*', type: family, errorAction: Ignore}
-  - !appx: {name: '*Microsoft.Windows.Photos*', type: family, errorAction: Ignore}
-  - !appx: {name: '*Microsoft.WindowsTerminal*', type: family, errorAction: Ignore}
-  - !appx: {name: '*Microsoft.WindowsTerminalPreview*', type: family, errorAction: Ignore}
+  - !appx: {name: '*MicrosoftCorporationII.QuickAssist*', type: family, options: [profile-tiny, profile-light], errorAction: Ignore}
+  - !appx: {name: '*MicrosoftCorporationII.MicrosoftFamily*', type: family, options: [profile-tiny, profile-light], errorAction: Ignore}
+  - !appx: {name: '*Microsoft.ZuneMusic*', type: family, options: [profile-tiny, profile-light], errorAction: Ignore}
+  - !appx: {name: '*Microsoft.ZuneVideo*', type: family, options: [profile-tiny, profile-light], errorAction: Ignore}
+  - !appx: {name: '*Microsoft.WindowsSoundRecorder*', type: family, options: [profile-tiny, profile-light], errorAction: Ignore}
+  - !appx: {name: '*Microsoft.Windows.Photos*', type: family, options: [profile-tiny, profile-light], errorAction: Ignore}
+  - !appx: {name: '*Microsoft.WindowsTerminal*', type: family, options: [profile-tiny, profile-light], errorAction: Ignore}
   - !appx: {name: '*Clipchamp.Clipchamp*', type: family, errorAction: Ignore}
-  - !appx: {name: '*Microsoft.Whiteboard*', type: family, errorAction: Ignore}
+  - !appx: {name: '*Microsoft.Whiteboard*', type: family, options: [profile-tiny, profile-light], errorAction: Ignore}
   - !appx: {name: '*Microsoft.MicrosoftTeamsforSurfaceHub*', type: family, errorAction: Ignore}
   - !appx: {name: '*MicrosoftCorporationII.MailforSurfaceHub*', type: family, errorAction: Ignore}
-  - !appx: {name: '*Microsoft.MicrosoftPowerBIForWindows*', type: family, errorAction: Ignore}
+  - !appx: {name: '*Microsoft.MicrosoftPowerBIForWindows*', type: family, options: [profile-tiny, profile-light], errorAction: Ignore}
   - !appx: {name: '*Microsoft.SkypeApp*', type: family, errorAction: Ignore}
   - !appx: {name: '*Microsoft.MicrosoftOfficeHub*', type: family, errorAction: Ignore}
-  - !appx: {name: '*Microsoft.Office.Excel*', type: family, errorAction: Ignore}
-  - !appx: {name: '*Microsoft.Office.PowerPoint*', type: family, errorAction: Ignore}
-  - !appx: {name: '*Microsoft.Office.Word*', type: family, errorAction: Ignore}
-  - !appx: {name: '*Microsoft.Office.OneNote*', type: family, errorAction: Ignore}
-  - !appx: {name: '*OutlookForWindows*', type: family, errorAction: Ignore}
+  - !appx: {name: '*Microsoft.Office.Excel*', type: family, options: [profile-tiny, profile-light], errorAction: Ignore}
+  - !appx: {name: '*Microsoft.Office.PowerPoint*', type: family, options: [profile-tiny, profile-light], errorAction: Ignore}
+  - !appx: {name: '*Microsoft.Office.Word*', type: family, options: [profile-tiny, profile-light], errorAction: Ignore}
+  - !appx: {name: '*Microsoft.Office.OneNote*', type: family, options: [profile-tiny, profile-light], errorAction: Ignore}
+  - !appx: {name: '*OutlookForWindows*', type: family, options: [profile-tiny, profile-light], errorAction: Ignore}
   - !appx: {name: '*OutlookPWA*', type: family, errorAction: Ignore}
   - !appx: {name: '*Microsoft.Microsoft3DViewer*', type: family, errorAction: Ignore}
   - !appx: {name: '*Microsoft.Advertising*', type: family, errorAction: Ignore}
-  - !appx: {name: '*MixedReality.Portal*', type: family, errorAction: Ignore}
-  - !appx: {name: '*Microsoft.MSPaint*', type: family, errorAction: Ignore}
-  - !appx: {name: '*MicrosoftTeams*', type: family, errorAction: Ignore}
-  - !appx: {name: '*MSTeams*', type: family, errorAction: Ignore}
+  - !appx: {name: '*Microsoft.MSPaint*', type: family, options: [profile-tiny, profile-light], errorAction: Ignore}
+  - !appx: {name: '*MicrosoftTeams*', type: family, options: [profile-tiny, profile-light], errorAction: Ignore}
+  - !appx: {name: '*MSTeams*', type: family, options: [profile-tiny, profile-light], errorAction: Ignore}
   - !appx: {name: '*DevHome*', type: family, errorAction: Ignore}
   - !appx: {name: '*WindowsBackup*', type: app, unregister: true, errorAction: Ignore}
   - !appx: {name: '*Flipgrid*', type: family, errorAction: Ignore}
-  - !appx: {name: '*Microsoft.YourPhone*', type: family, errorAction: Ignore}
-  - !appx: {name: '*MicrosoftWindows.CrossDevice*', type: family, errorAction: Ignore}
-  - !appx: {name: '*Microsoft.Windows.Ai.Copilot*', type: family, errorAction: Ignore}
-  - !appx: {name: '*Microsoft.Windows.Ai.Copilot.Provider*', type: family, errorAction: Ignore}
+  - !appx: {name: '*Microsoft.YourPhone*', type: family, options: [profile-tiny, profile-light], errorAction: Ignore}
+  - !appx: {name: '*MicrosoftWindows.CrossDevice*', type: family, options: [profile-tiny, profile-light], errorAction: Ignore}
   - !appx: {name: '*MicrosoftWindows.Client.AIX*', type: family, errorAction: Ignore}
   - !appx: {name: '*MicrosoftWindows.Recall*', type: family, errorAction: Ignore}
-  - !appx: {name: '*CopilotChat*', type: family, errorAction: Ignore}
-  - !appx: {name: '*Disney*', type: family, errorAction: Ignore}
-  - !appx: {name: '*Spotify*', type: family, errorAction: Ignore}
-  - !appx: {name: '*Microsoft.WindowsCalculator*', type: family, errorAction: Ignore}
-  - !appx: {name: '*Microsoft.WindowsCalculator*', type: app, errorAction: Ignore}
-  - !appx: {name: '*Microsoft.Windows.DevHome*', type: family, errorAction: Ignore}
-  - !appx: {name: '*ScreenSketch*', type: family, errorAction: Ignore}
+  - !appx: {name: '*Disney*', type: family, options: [profile-tiny, profile-light], errorAction: Ignore}
+  - !appx: {name: '*Spotify*', type: family, options: [profile-tiny, profile-light], errorAction: Ignore}
+  - !appx: {name: '*Microsoft.WindowsCalculator*', type: family, options: [profile-tiny, profile-light], errorAction: Ignore}
+  - !appx: {name: '*ScreenSketch*', type: family, options: [profile-tiny, profile-light], errorAction: Ignore}
   - !appx: {name: '*Copilot*', type: family, errorAction: Ignore}
-  - !appx: {name: '*Microsoft.Copilot*', type: family, errorAction: Ignore}
-  - !appx: {name: '*Windows.Copilot*', type: family, errorAction: Ignore}
   - !appx: {name: '*Copilot*', type: app, errorAction: Ignore}
-  - !appx: {name: '*Microsoft.Copilot*', type: app, errorAction: Ignore}
-  - !appx: {name: '*Widget*', type: family, errorAction: Ignore}
   - !appx: {name: '*WebExperience*', type: family, errorAction: Ignore}
   - !appx: {name: '*Microsoft.MixedReality*', type: family, errorAction: Ignore}
-  - !appx: {name: '*NcsiUwpApp*', type: family, errorAction: Ignore}
-  - !appx: {name: '*Microsoft.AVCEncoderVideoExtension*', type: family, errorAction: Ignore}
-  - !appx: {name: '*Microsoft.AV1VideoExtension*', type: family, errorAction: Ignore}
-  - !appx: {name: '*Microsoft.MPEG2VideoExtension*', type: family, errorAction: Ignore}
-  - !appx: {name: '*Microsoft.ApplicationCompatibilityEnhancements*', type: family, errorAction: Ignore}
-  - !appx: {name: '*Microsoft.HEIFImageExtension*', type: family, errorAction: Ignore}
-  - !appx: {name: '*Microsoft.HEVCVideoExtension*', type: family, errorAction: Ignore}
-  - !appx: {name: '*Microsoft.VP9VideoExtensions*', type: family, errorAction: Ignore}
-  - !appx: {name: '*Microsoft.WebpImageExtension*', type: family, errorAction: Ignore}
-  - !appx: {name: '*Microsoft.WebMediaExtensions*', type: family, errorAction: Ignore}
-  - !appx: {name: '*Microsoft.RawImageExtension*', type: family, errorAction: Ignore}
+  # Sign-in pages of public Wi-Fi, fixes for old programs, and the Windows Hello setup below
+  - !appx: {name: '*NcsiUwpApp*', type: family, option: profile-tiny, errorAction: Ignore}
+  - !appx: {name: '*Microsoft.AVCEncoderVideoExtension*', type: family, options: [profile-tiny, profile-light], errorAction: Ignore}
+  - !appx: {name: '*Microsoft.AV1VideoExtension*', type: family, options: [profile-tiny, profile-light], errorAction: Ignore}
+  - !appx: {name: '*Microsoft.MPEG2VideoExtension*', type: family, options: [profile-tiny, profile-light], errorAction: Ignore}
+  - !appx: {name: '*Microsoft.ApplicationCompatibilityEnhancements*', type: family, option: profile-tiny, errorAction: Ignore}
+  - !appx: {name: '*Microsoft.HEIFImageExtension*', type: family, options: [profile-tiny, profile-light], errorAction: Ignore}
+  - !appx: {name: '*Microsoft.HEVCVideoExtension*', type: family, options: [profile-tiny, profile-light], errorAction: Ignore}
+  - !appx: {name: '*Microsoft.VP9VideoExtensions*', type: family, options: [profile-tiny, profile-light], errorAction: Ignore}
+  - !appx: {name: '*Microsoft.WebpImageExtension*', type: family, options: [profile-tiny, profile-light], errorAction: Ignore}
+  - !appx: {name: '*Microsoft.WebMediaExtensions*', type: family, options: [profile-tiny, profile-light], errorAction: Ignore}
+  - !appx: {name: '*Microsoft.RawImageExtension*', type: family, options: [profile-tiny, profile-light], errorAction: Ignore}
   - !appx: {name: '*Edge.GameAssist*', type: family, errorAction: Ignore}
-  - !appx: {name: '*ContentDeliveryManager*', type: family, errorAction: Ignore}
-  - !appx: {name: '*Microsoft.ECApp*', type: family, errorAction: Ignore}
-  - !appx: {name: '*Microsoft.Lockapp*', type: family, errorAction: Ignore}
-  - !appx: {name: '*Microsoft.BioEnrollment*', type: family, errorAction: Ignore}
-  - !appx: {name: '*c5e2524a-ea46-4f67-841f-6a9465d9d515*', type: family, errorAction: Ignore}
-  - !appx: {name: '*F46D4000-FD22-4DB4-AC8E-4E1DDDE828FE*', type: family, errorAction: Ignore}
-  - !appx: {name: '*Microsoft.Windows.AssignedAccessLockApp*', type: family, errorAction: Ignore}
-  - !appx: {name: '*NarratorQuickStart*', type: family, errorAction: Ignore}
-  - !appx: {name: '*XGpuEjectDialog*', type: family, errorAction: Ignore}
-  - !appx: {name: '*ParentalControls*', type: family, errorAction: Ignore}
-  - !appx: {name: '*Microsoft.Windows.CallingShellApp*', type: family, errorAction: Ignore}
-  - !appx: {name: '*Livtop*', type: family, errorAction: Ignore}
-  - !appx: {name: '*InpApp*', type: family, errorAction: Ignore}
-  - !appx: {name: '*Speion*', type: family, errorAction: Ignore}
-  - !appx: {name: '*Voiess*', type: family, errorAction: Ignore}
-  - !appx: {name: '*Filons*', type: family, errorAction: Ignore}
-  - !appx: {name: '*DesktopSpotlight*', type: app, errorAction: Ignore}
-  - !appx: {name: '*IrisService*', type: app, errorAction: Ignore}
-  - !appx: {name: '*CrossDeviceResume*', type: app, errorAction: Ignore}
+  - !appx: {name: '*ContentDeliveryManager*', type: family, options: [profile-tiny, profile-light], errorAction: Ignore}
+  - !appx: {name: '*Microsoft.ECApp*', type: family, options: [profile-tiny, profile-light], errorAction: Ignore}
+  - !appx: {name: '*Microsoft.Lockapp*', type: family, options: [profile-tiny, profile-light], errorAction: Ignore}
+  - !appx: {name: '*Microsoft.BioEnrollment*', type: family, option: profile-tiny, errorAction: Ignore}
+  - !appx: {name: '*c5e2524a-ea46-4f67-841f-6a9465d9d515*', type: family, options: [profile-tiny, profile-light], errorAction: Ignore}
+  - !appx: {name: '*F46D4000-FD22-4DB4-AC8E-4E1DDDE828FE*', type: family, options: [profile-tiny, profile-light], errorAction: Ignore}
+  - !appx: {name: '*Microsoft.Windows.AssignedAccessLockApp*', type: family, options: [profile-tiny, profile-light], errorAction: Ignore}
+  - !appx: {name: '*NarratorQuickStart*', type: family, options: [profile-tiny, profile-light], errorAction: Ignore}
+  - !appx: {name: '*XGpuEjectDialog*', type: family, options: [profile-tiny, profile-light], errorAction: Ignore}
+  - !appx: {name: '*ParentalControls*', type: family, options: [profile-tiny, profile-light], errorAction: Ignore}
+  - !appx: {name: '*Microsoft.Windows.CallingShellApp*', type: family, options: [profile-tiny, profile-light], errorAction: Ignore}
+  - !appx: {name: '*Livtop*', type: family, options: [profile-tiny, profile-light], errorAction: Ignore}
+  - !appx: {name: '*InpApp*', type: family, options: [profile-tiny, profile-light], errorAction: Ignore}
+  - !appx: {name: '*Speion*', type: family, options: [profile-tiny, profile-light], errorAction: Ignore}
+  - !appx: {name: '*Voiess*', type: family, options: [profile-tiny, profile-light], errorAction: Ignore}
+  - !appx: {name: '*Filons*', type: family, options: [profile-tiny, profile-light], errorAction: Ignore}
+  - !appx: {name: '*DesktopSpotlight*', type: app, options: [profile-tiny, profile-light], errorAction: Ignore}
+  - !appx: {name: '*IrisService*', type: app, options: [profile-tiny, profile-light], errorAction: Ignore}
+  - !appx: {name: '*CrossDeviceResume*', type: app, options: [profile-tiny, profile-light], errorAction: Ignore}
   - !appx: {name: '*Global.ValueBanner*', type: app, errorAction: Ignore}
 
   # BLOCK REINSTALL - Deprovisioned keys (prevents Windows Update from re-offering)
   - !registryKey: {path: 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Appx\AppxAllUserStore\Deprovisioned\Microsoft.OneDrive_8wekyb3d8bbwe', operation: add, errorAction: Ignore}
   - !registryKey: {path: 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Appx\AppxAllUserStore\Deprovisioned\microsoft.microsoftskydrive_8wekyb3d8bbwe', operation: add, errorAction: Ignore}
   - !registryKey: {path: 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Appx\AppxAllUserStore\Deprovisioned\Microsoft.SkyDrive_8wekyb3d8bbwe', operation: add, errorAction: Ignore}
-  - !registryKey: {path: 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Appx\AppxAllUserStore\Deprovisioned\Microsoft.OutlookForWindows_8wekyb3d8bbwe', operation: add, errorAction: Ignore}
-  - !registryKey: {path: 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Appx\AppxAllUserStore\Deprovisioned\Microsoft.MSPaint_8wekyb3d8bbwe', operation: add, errorAction: Ignore}
-  - !registryKey: {path: 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Appx\AppxAllUserStore\Deprovisioned\Microsoft.Windows.Photos_8wekyb3d8bbwe', operation: add, errorAction: Ignore}
+  - !registryKey: {path: 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Appx\AppxAllUserStore\Deprovisioned\Microsoft.OutlookForWindows_8wekyb3d8bbwe', operation: add, options: [profile-tiny, profile-light], errorAction: Ignore}
+  - !registryKey: {path: 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Appx\AppxAllUserStore\Deprovisioned\Microsoft.MSPaint_8wekyb3d8bbwe', operation: add, options: [profile-tiny, profile-light], errorAction: Ignore}
+  - !registryKey: {path: 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Appx\AppxAllUserStore\Deprovisioned\Microsoft.Windows.Photos_8wekyb3d8bbwe', operation: add, options: [profile-tiny, profile-light], errorAction: Ignore}
   - !registryKey: {path: 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Appx\AppxAllUserStore\Deprovisioned\Microsoft.MicrosoftOfficeHub_8wekyb3d8bbwe', operation: add, errorAction: Ignore}
   - !registryKey: {path: 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Appx\AppxAllUserStore\Deprovisioned\Microsoft.MicrosoftSolitaireCollection_8wekyb3d8bbwe', operation: add, errorAction: Ignore}
-  - !registryKey: {path: 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Appx\AppxAllUserStore\Deprovisioned\Microsoft.MicrosoftStickyNotes_8wekyb3d8bbwe', operation: add, errorAction: Ignore}
+  - !registryKey: {path: 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Appx\AppxAllUserStore\Deprovisioned\Microsoft.MicrosoftStickyNotes_8wekyb3d8bbwe', operation: add, options: [profile-tiny, profile-light], errorAction: Ignore}
   - !registryKey: {path: 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Appx\AppxAllUserStore\Deprovisioned\Microsoft.BingNews_8wekyb3d8bbwe', operation: add, errorAction: Ignore}
-  - !registryKey: {path: 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Appx\AppxAllUserStore\Deprovisioned\Microsoft.BingWeather_8wekyb3d8bbwe', operation: add, errorAction: Ignore}
+  - !registryKey: {path: 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Appx\AppxAllUserStore\Deprovisioned\Microsoft.BingWeather_8wekyb3d8bbwe', operation: add, options: [profile-tiny, profile-light], errorAction: Ignore}
   - !registryKey: {path: 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Appx\AppxAllUserStore\Deprovisioned\Microsoft.BingSearch_8wekyb3d8bbwe', operation: add, errorAction: Ignore}
-  - !registryKey: {path: 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Appx\AppxAllUserStore\Deprovisioned\Microsoft.GetHelp_8wekyb3d8bbwe', operation: add, errorAction: Ignore}
+  - !registryKey: {path: 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Appx\AppxAllUserStore\Deprovisioned\Microsoft.GetHelp_8wekyb3d8bbwe', operation: add, options: [profile-tiny, profile-light], errorAction: Ignore}
   - !registryKey: {path: 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Appx\AppxAllUserStore\Deprovisioned\Microsoft.Getstarted_8wekyb3d8bbwe', operation: add, errorAction: Ignore}
-  - !registryKey: {path: 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Appx\AppxAllUserStore\Deprovisioned\Microsoft.Todos_8wekyb3d8bbwe', operation: add, errorAction: Ignore}
-  - !registryKey: {path: 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Appx\AppxAllUserStore\Deprovisioned\Microsoft.PowerAutomateDesktop_8wekyb3d8bbwe', operation: add, errorAction: Ignore}
-  - !registryKey: {path: 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Appx\AppxAllUserStore\Deprovisioned\MicrosoftCorporationII.QuickAssist_8wekyb3d8bbwe', operation: add, errorAction: Ignore}
-  - !registryKey: {path: 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Appx\AppxAllUserStore\Deprovisioned\MicrosoftCorporationII.MicrosoftFamily_8wekyb3d8bbwe', operation: add, errorAction: Ignore}
-  - !registryKey: {path: 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Appx\AppxAllUserStore\Deprovisioned\Microsoft.WindowsAlarms_8wekyb3d8bbwe', operation: add, errorAction: Ignore}
+  - !registryKey: {path: 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Appx\AppxAllUserStore\Deprovisioned\Microsoft.Todos_8wekyb3d8bbwe', operation: add, options: [profile-tiny, profile-light], errorAction: Ignore}
+  - !registryKey: {path: 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Appx\AppxAllUserStore\Deprovisioned\Microsoft.PowerAutomateDesktop_8wekyb3d8bbwe', operation: add, options: [profile-tiny, profile-light], errorAction: Ignore}
+  - !registryKey: {path: 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Appx\AppxAllUserStore\Deprovisioned\MicrosoftCorporationII.QuickAssist_8wekyb3d8bbwe', operation: add, options: [profile-tiny, profile-light], errorAction: Ignore}
+  - !registryKey: {path: 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Appx\AppxAllUserStore\Deprovisioned\MicrosoftCorporationII.MicrosoftFamily_8wekyb3d8bbwe', operation: add, options: [profile-tiny, profile-light], errorAction: Ignore}
+  - !registryKey: {path: 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Appx\AppxAllUserStore\Deprovisioned\Microsoft.WindowsAlarms_8wekyb3d8bbwe', operation: add, options: [profile-tiny, profile-light], errorAction: Ignore}
   - !registryKey: {path: 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Appx\AppxAllUserStore\Deprovisioned\Microsoft.WindowsFeedbackHub_8wekyb3d8bbwe', operation: add, errorAction: Ignore}
-  - !registryKey: {path: 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Appx\AppxAllUserStore\Deprovisioned\Microsoft.WindowsMaps_8wekyb3d8bbwe', operation: add, errorAction: Ignore}
-  - !registryKey: {path: 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Appx\AppxAllUserStore\Deprovisioned\Microsoft.ZuneMusic_8wekyb3d8bbwe', operation: add, errorAction: Ignore}
-  - !registryKey: {path: 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Appx\AppxAllUserStore\Deprovisioned\Microsoft.ZuneVideo_8wekyb3d8bbwe', operation: add, errorAction: Ignore}
-  - !registryKey: {path: 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Appx\AppxAllUserStore\Deprovisioned\Microsoft.WindowsSoundRecorder_8wekyb3d8bbwe', operation: add, errorAction: Ignore}
-  - !registryKey: {path: 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Appx\AppxAllUserStore\Deprovisioned\Microsoft.WindowsCamera_8wekyb3d8bbwe', operation: add, errorAction: Ignore}
+  - !registryKey: {path: 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Appx\AppxAllUserStore\Deprovisioned\Microsoft.WindowsMaps_8wekyb3d8bbwe', operation: add, options: [profile-tiny, profile-light], errorAction: Ignore}
+  - !registryKey: {path: 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Appx\AppxAllUserStore\Deprovisioned\Microsoft.ZuneMusic_8wekyb3d8bbwe', operation: add, options: [profile-tiny, profile-light], errorAction: Ignore}
+  - !registryKey: {path: 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Appx\AppxAllUserStore\Deprovisioned\Microsoft.ZuneVideo_8wekyb3d8bbwe', operation: add, options: [profile-tiny, profile-light], errorAction: Ignore}
+  - !registryKey: {path: 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Appx\AppxAllUserStore\Deprovisioned\Microsoft.WindowsSoundRecorder_8wekyb3d8bbwe', operation: add, options: [profile-tiny, profile-light], errorAction: Ignore}
+  - !registryKey: {path: 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Appx\AppxAllUserStore\Deprovisioned\Microsoft.WindowsCamera_8wekyb3d8bbwe', operation: add, options: [profile-tiny, profile-light], errorAction: Ignore}
   - !registryKey: {path: 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Appx\AppxAllUserStore\Deprovisioned\Clipchamp.Clipchamp_yxz26nhyzhsrt', operation: add, errorAction: Ignore}
-  - !registryKey: {path: 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Appx\AppxAllUserStore\Deprovisioned\Microsoft.Whiteboard_8wekyb3d8bbwe', operation: add, errorAction: Ignore}
+  - !registryKey: {path: 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Appx\AppxAllUserStore\Deprovisioned\Microsoft.Whiteboard_8wekyb3d8bbwe', operation: add, options: [profile-tiny, profile-light], errorAction: Ignore}
   - !registryKey: {path: 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Appx\AppxAllUserStore\Deprovisioned\Microsoft.SkypeApp_kzf8qxf38zg5c', operation: add, errorAction: Ignore}
   - !registryKey: {path: 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Appx\AppxAllUserStore\Deprovisioned\Microsoft.People_8wekyb3d8bbwe', operation: add, errorAction: Ignore}
   - !registryKey: {path: 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Appx\AppxAllUserStore\Deprovisioned\microsoft.windowscommunicationsapps_8wekyb3d8bbwe', operation: add, errorAction: Ignore}
   - !registryKey: {path: 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Appx\AppxAllUserStore\Deprovisioned\Microsoft.Advertising.Xaml_8wekyb3d8bbwe', operation: add, errorAction: Ignore}
   - !registryKey: {path: 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Appx\AppxAllUserStore\Deprovisioned\Microsoft.MixedReality.Portal_8wekyb3d8bbwe', operation: add, errorAction: Ignore}
-  - !registryKey: {path: 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Appx\AppxAllUserStore\Deprovisioned\Microsoft.Office.Word_8wekyb3d8bbwe', operation: add, errorAction: Ignore}
-  - !registryKey: {path: 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Appx\AppxAllUserStore\Deprovisioned\Microsoft.Office.Excel_8wekyb3d8bbwe', operation: add, errorAction: Ignore}
-  - !registryKey: {path: 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Appx\AppxAllUserStore\Deprovisioned\Microsoft.Office.PowerPoint_8wekyb3d8bbwe', operation: add, errorAction: Ignore}
-  - !registryKey: {path: 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Appx\AppxAllUserStore\Deprovisioned\Microsoft.Office.OneNote_8wekyb3d8bbwe', operation: add, errorAction: Ignore}
+  - !registryKey: {path: 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Appx\AppxAllUserStore\Deprovisioned\Microsoft.Office.Word_8wekyb3d8bbwe', operation: add, options: [profile-tiny, profile-light], errorAction: Ignore}
+  - !registryKey: {path: 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Appx\AppxAllUserStore\Deprovisioned\Microsoft.Office.Excel_8wekyb3d8bbwe', operation: add, options: [profile-tiny, profile-light], errorAction: Ignore}
+  - !registryKey: {path: 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Appx\AppxAllUserStore\Deprovisioned\Microsoft.Office.PowerPoint_8wekyb3d8bbwe', operation: add, options: [profile-tiny, profile-light], errorAction: Ignore}
+  - !registryKey: {path: 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Appx\AppxAllUserStore\Deprovisioned\Microsoft.Office.OneNote_8wekyb3d8bbwe', operation: add, options: [profile-tiny, profile-light], errorAction: Ignore}
   - !registryKey: {path: 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Appx\AppxAllUserStore\Deprovisioned\Microsoft.OutlookPWA_8wekyb3d8bbwe', operation: add, errorAction: Ignore}
-  - !registryKey: {path: 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Appx\AppxAllUserStore\Deprovisioned\MicrosoftTeams_8wekyb3d8bbwe', operation: add, errorAction: Ignore}
-  - !registryKey: {path: 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Appx\AppxAllUserStore\Deprovisioned\MSTeams_8wekyb3d8bbwe', operation: add, errorAction: Ignore}
+  - !registryKey: {path: 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Appx\AppxAllUserStore\Deprovisioned\MicrosoftTeams_8wekyb3d8bbwe', operation: add, options: [profile-tiny, profile-light], errorAction: Ignore}
+  - !registryKey: {path: 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Appx\AppxAllUserStore\Deprovisioned\MSTeams_8wekyb3d8bbwe', operation: add, options: [profile-tiny, profile-light], errorAction: Ignore}
   - !registryKey: {path: 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Appx\AppxAllUserStore\Deprovisioned\Microsoft.Windows.DevHome_8wekyb3d8bbwe', operation: add, errorAction: Ignore}
-  - !registryKey: {path: 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Appx\AppxAllUserStore\Deprovisioned\Microsoft.YourPhone_8wekyb3d8bbwe', operation: add, errorAction: Ignore}
-  - !registryKey: {path: 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Appx\AppxAllUserStore\Deprovisioned\MicrosoftWindows.CrossDevice_cw5n1h2txyewy', operation: add, errorAction: Ignore}
+  - !registryKey: {path: 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Appx\AppxAllUserStore\Deprovisioned\Microsoft.YourPhone_8wekyb3d8bbwe', operation: add, options: [profile-tiny, profile-light], errorAction: Ignore}
+  - !registryKey: {path: 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Appx\AppxAllUserStore\Deprovisioned\MicrosoftWindows.CrossDevice_cw5n1h2txyewy', operation: add, options: [profile-tiny, profile-light], errorAction: Ignore}
   - !registryKey: {path: 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Appx\AppxAllUserStore\Deprovisioned\Microsoft.Microsoft3DViewer_8wekyb3d8bbwe', operation: add, errorAction: Ignore}
-  - !registryKey: {path: 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Appx\AppxAllUserStore\Deprovisioned\Microsoft.MicrosoftPowerBIForWindows_8wekyb3d8bbwe', operation: add, errorAction: Ignore}
+  - !registryKey: {path: 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Appx\AppxAllUserStore\Deprovisioned\Microsoft.MicrosoftPowerBIForWindows_8wekyb3d8bbwe', operation: add, options: [profile-tiny, profile-light], errorAction: Ignore}
   - !registryKey: {path: 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Appx\AppxAllUserStore\Deprovisioned\MicrosoftCorporationII.MailforSurfaceHub_8wekyb3d8bbwe', operation: add, errorAction: Ignore}
   - !registryKey: {path: 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Appx\AppxAllUserStore\Deprovisioned\Microsoft.MicrosoftTeamsforSurfaceHub_8wekyb3d8bbwe', operation: add, errorAction: Ignore}
   - !registryKey: {path: 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Appx\AppxAllUserStore\Deprovisioned\Microsoft.Flipgrid_8wekyb3d8bbwe', operation: add, errorAction: Ignore}
@@ -180,7 +163,8 @@ actions:
 
   # ===============================================================
   # ONEDRIVE — removed on every profile, early, so the space is free
-  # before the compression pass. CLEANUP.ps1 does the deep sweep later.
+  # before the compression pass. Every user's OneDrive folder goes, with its files. The
+  # script first points a Desktop or Documents folder that is inside it back to the profile.
   # ===============================================================
   - !taskKill: {name: 'OneDrive', errorAction: Ignore}
   - !taskKill: {name: 'OneDriveSetup', errorAction: Ignore}
@@ -188,11 +172,4 @@ actions:
   - !appx: {name: '*OneDrive*', type: family, errorAction: Ignore}
   - !appx: {name: '*Microsoft.SkyDrive*', type: family, errorAction: Ignore}
   - !registryValue: {path: 'HKLM\SOFTWARE\Policies\Microsoft\Windows\OneDrive', value: 'DisableFileSyncNGSC', type: REG_DWORD, data: '1', errorAction: Ignore}
-  - !powerShell:
-    command: >-
-      $paths = @(
-        "$env:SystemRoot\System32\OneDriveSetup.exe",
-        "$env:SystemRoot\SysWOW64\OneDriveSetup.exe"
-      );
-      foreach ($p in $paths) { if (Test-Path $p) { Remove-Item $p -Force -ErrorAction SilentlyContinue } }
-    errorAction: Ignore
+  - !run: {exeDir: true, exe: 'PowerShell.exe', args: '-NoProfile -ExecutionPolicy Bypass -File Remove-OneDrive.ps1', wait: true, errorAction: Ignore}

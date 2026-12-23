@@ -9,8 +9,9 @@ fltmc >nul 2>&1 || (
   exit /b
 )
 echo Disable Phone Messaging Services...
-for %%s in (PhoneSvc MessagingService_34048 EntAppSvc SEMgrSvc) do (
+for %%s in (PhoneSvc EntAppSvc SEMgrSvc) do (
     sc stop %%s >nul 2>&1 & sc config %%s start= disabled >nul 2>&1
 )
+for %%s in (MessagingService) do reg query "HKLM\SYSTEM\CurrentControlSet\Services\%%s" >nul 2>&1 && reg add "HKLM\SYSTEM\CurrentControlSet\Services\%%s" /v "Start" /t REG_DWORD /d 4 /f >nul 2>&1
 echo Done.
 pause
