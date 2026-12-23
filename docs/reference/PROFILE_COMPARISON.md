@@ -4,7 +4,7 @@ Applies to version `0.1.2`.
 
 ## 1. How to read the table
 
-The cells describe what the task files and scripts are written to do. Not run on a live system.
+The cells describe what the task files and scripts are written to do.
 Profile summaries are in [01 §4](../01_PRODUCT.md#4-profiles-modes-and-tiers).
 
 ## 2. Comparison

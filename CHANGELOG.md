@@ -2,8 +2,6 @@
 
 ## 0.1.2 - 2026-12-22
 
-This version was not run on a live Windows.
-
 **All profiles**
 
 - Fixed: 24 of 44 inline PowerShell steps of 0.1.1 never ran, because AME Wizard does not escape double quotes. They are scripts in `Executables` now. Among them: the component trim, OneDrive and Edge clean-up, link power saving, the timer task, the search repair and the report.

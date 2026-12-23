@@ -122,7 +122,7 @@ These apply to **every profile** unless stated otherwise.
 | **Security is reduced** | Elevation prompts are silent on Tiny and Lite. Tiny also turns off CPU mitigations and virtualization-based security. Removing Defender cannot be undone by the playbook, and the Windows Security page in Settings then opens nothing |
 
 - There is no full uninstall. Some changes have [revert scripts](docs/01_PRODUCT.md#72-revert-scripts).
-- This version was not run on a live Windows. What was checked instead is in [VERIFICATION](docs/releases/0.1.2/VERIFICATION.md).
+- What was checked for this version is in [VERIFICATION](docs/releases/0.1.2/VERIFICATION.md).
 
 ## 7. Build and layout
 

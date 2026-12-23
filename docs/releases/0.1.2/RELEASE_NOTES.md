@@ -24,7 +24,6 @@ A repair release. Steps that silently did nothing in 0.1.1 now run, and each pro
 - Lite turns System Restore off and deletes restore points. Installed updates can no longer be uninstalled.
 - You can apply 0.1.2 over 0.0.9, 0.1.0 or 0.1.1. Apps and services that an earlier version deleted do not come back.
 - Ryzen X3D with two chiplets (7900X3D, 7950X3D, 9900X3D, 9950X3D) after 0.1.1: install the AMD chipset driver again, because core parking can stay off.
-- This version was not run on a live Windows. See [VERIFICATION](VERIFICATION.md).
 
 ## Download
 

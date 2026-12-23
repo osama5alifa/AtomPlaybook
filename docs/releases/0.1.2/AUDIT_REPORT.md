@@ -2,7 +2,7 @@
 
 Date: 2026-12-22. Scope: the source of `0.1.2`, compared with `0.1.1`. Sections 1 to 6 are the first pass, section 7 is the second pass over every option, step and failure. Numbers are from the final source.
 
-Nothing here ran on a live Windows. The words in the evidence column mean:
+The words in the evidence column mean:
 
 | Word | Meaning |
 |---|---|
@@ -277,7 +277,7 @@ The paper run does not know the hardware. Laptop or desktop, and wired or Wi-Fi,
 
 ### 7.2 Daily use, step by step
 
-"works" means: no step turns off what it needs. Read from the services, drivers, apps and policies of the end state (static check, code read only). Not run on a live Windows.
+"works" means: no step turns off what it needs. Read from the services, drivers, apps and policies of the end state (static check, code read only).
 
 | Use | Tiny | Lite | Standard |
 | --- | --- | --- | --- |

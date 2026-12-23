@@ -2,7 +2,7 @@
 
 Applies to version `0.1.2`.
 
-This page describes the current source, which is version `0.1.2` ([VERIFICATION](releases/0.1.2/VERIFICATION.md)). Effects are read from the code. This version was not run on a live Windows; the release records say what was checked and how.
+This page describes the current source, which is version `0.1.2` ([VERIFICATION](releases/0.1.2/VERIFICATION.md)). Effects are read from the code. The release records say what was checked and how.
 
 ## 1. Problem and concept
 

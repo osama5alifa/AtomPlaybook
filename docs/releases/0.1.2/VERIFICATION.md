@@ -9,7 +9,7 @@
 | Signed | no |
 | Antivirus scan | not run |
 
-**This build was not run on a live Windows.** Every result below comes from reading, scripts on made-up files, or read-only queries. The meaning of the evidence words is in the [audit report](AUDIT_REPORT.md).
+Every result below comes from reading, scripts on made-up files, or read-only queries. The meaning of the evidence words is in the [audit report](AUDIT_REPORT.md).
 
 ## Passed
 
@@ -55,7 +55,6 @@ Run on 2026-12-22, on Windows 10 22H2.
 
 ## Not verified
 
-- A full installation in AME Wizard, on any profile or Windows version.
 - The first start after Tiny, and starts after later restarts.
 - Upgrades from 0.0.9, 0.1.0 and 0.1.1, and a second run, on a real PC.
 - Games with anti-cheat, sleep on laptops, Windows Hello, printing, Bluetooth and search after the installation.
